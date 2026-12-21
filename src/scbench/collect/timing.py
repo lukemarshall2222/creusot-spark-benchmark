@@ -79,7 +79,9 @@ def timing_comparability(left: TimeMeasurement, right: TimeMeasurement) -> Timin
         reasons.append(
             f"clock type differs: {left.clock_type.value} versus {right.clock_type.value}"
         )
-    if left.covered_phases != right.covered_phases:
+    # Phase coverage is a set. Adapter serialization order is not a semantic
+    # timing difference and must not make otherwise equal values incomparable.
+    if frozenset(left.covered_phases) != frozenset(right.covered_phases):
         reasons.append(
             f"covered phases differ: {left.covered_phases!r} versus {right.covered_phases!r}"
         )

@@ -100,7 +100,13 @@ def verify_effective_settings(
     if condition == ExperimentalCondition.OUT_OF_THE_BOX and defaults is not None:
         expected = _expected_settings(type("Defaults", (), {"prover_settings": defaults.settings})())
     observed = {item.name: item for item in run.effective_settings.settings}
+    limit_setting_names = {"per-goal-time-limit", "per-goal-time-limit-ms"}
     for name, item in observed.items():
+        # Effective per-call limits, including approved calibration scaling, are
+        # compared structurally below. A raw string comparison here would mark
+        # a valid out-of-the-box calibrated limit as an Assigned_Settings drift.
+        if name in limit_setting_names:
+            continue
         if item.effective_value.state != "value":
             findings.append(EffectiveSettingFinding(
                 code="effective-setting-undetermined",
