@@ -342,7 +342,14 @@ class ProofCacheLocation(StrictModel):
     id: str = Field(min_length=1)
     tool: Tool
     path: str = Field(min_length=1)
-    proof_state_class: Literal["external-cache", "solution-session", "solution-certificate"]
+    proof_state_class: Literal[
+        "external-cache",
+        "solution-session",
+        "solution-certificate",
+        "manifest",
+        "interactive-proof",
+        "source",
+    ]
     writable_during_run: bool
 
 

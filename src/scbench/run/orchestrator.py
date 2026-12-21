@@ -1,0 +1,672 @@
+"""Run lifecycle orchestration from immutable plan through one terminal record."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+from scbench.adapters.protocol import DiscoveredArtifact, ProcessPlan, ToolAdapter
+from scbench.archive.fs import ArtifactArchive
+from scbench.archive.manifest import (
+    ArtifactExpectation,
+    ArtifactManifestEntry,
+    ArtifactState,
+    archive_expected_artifacts,
+    archive_solution_commit,
+    build_manifest,
+    commit_manifest,
+)
+from scbench.config.models import ExperimentConfiguration, TestConfiguration
+from scbench.core import (
+    EvidenceRef,
+    ExperimentalCondition,
+    Hash,
+    ProofCacheState,
+    RunStatus,
+    TaskOutcome,
+    Tool,
+    UtcInstant,
+)
+from scbench.corpus.models import ConfigurationVersionReference, TaskVersion, TaskVersionReference
+from scbench.execution.cache import LocationInspection, assess_proof_cache
+from scbench.execution.engine import ExecutionEngine, ExecutionResult, materialize_commit, utc_now_ms
+from scbench.execution.test_vectors import TestPhaseResult, TestResultStatus, TestVectorRunner
+from scbench.execution.probes import count_overlapping_measurements
+from scbench.ops.client import OperationState, OperationsStore, QueueEntry
+from scbench.run.models import (
+    AssignedSettings,
+    CheckResult,
+    EligibilitySnapshot,
+    EnvironmentRecord,
+    ExecutionPlan,
+    ExecutionStage,
+    MountPlan,
+    RunExecutionEvidence,
+    RunRecord,
+    RunRequest,
+)
+from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
+
+RUN_RECORD_SCHEMA_VERSION = "run-record-v1"
+
+
+class LifecycleState(StrEnum):
+    RECEIVED = "received"
+    PLANNED = "planned"
+    RUNNING = "running"
+    COLLECTING = "collecting"
+    ARCHIVING = "archiving"
+    NORMALIZING = "normalizing"
+    GATING = "gating"
+    RECORDED = "recorded"
+
+
+@dataclass(slots=True)
+class PipelineContext:
+    execution_id: UUID
+    lifecycle: LifecycleState
+    execution: ExecutionResult | None = None
+    discovered: tuple[DiscoveredArtifact, ...] = ()
+    manifest_entries: tuple[ArtifactManifestEntry, ...] = ()
+    normalized: Any | None = None
+    exclusion_reason_codes: list[str] = field(default_factory=list)
+
+
+PipelineStage = Callable[[PipelineContext], None]
+
+
+class PipelineRegistry:
+    """Ordered extension points for collect/archive/normalize/gate/record."""
+
+    order = ("collect", "archive", "normalize", "gate", "record")
+
+    def __init__(self) -> None:
+        self._stages: dict[str, list[PipelineStage]] = {name: [] for name in self.order}
+
+    def register(self, stage: str, callback: PipelineStage) -> None:
+        if stage not in self._stages:
+            raise ValueError(f"unknown run pipeline stage {stage!r}")
+        self._stages[stage].append(callback)
+
+    def run(self, stage: str, context: PipelineContext) -> None:
+        for callback in self._stages[stage]:
+            callback(context)
+
+
+@dataclass(frozen=True)
+class RunExecutionInputs:
+    request: RunRequest
+    task: TaskVersion
+    configuration: ExperimentConfiguration
+    configuration_hash: Hash
+    assigned_settings: AssignedSettings
+    adapter: ToolAdapter
+    repository: Path
+    workspace: Path
+    platform: str = "linux/amd64"
+    pre_start_checks: tuple[CheckResult, ...] = ()
+    environment: EnvironmentRecord | None = None
+    cache_inspections: tuple[LocationInspection, ...] = ()
+    test_runner: TestVectorRunner | None = None
+
+
+@dataclass(frozen=True)
+class RunOutcome:
+    record: RunRecord
+    envelope: RecordEnvelope[Any]
+    execution: ExecutionResult | None
+
+
+def _timestamp_epoch_ms(value: UtcInstant) -> int:
+    return int(value.root.timestamp() * 1_000)
+
+
+def _configuration_reference(configuration: ExperimentConfiguration, digest: Hash) -> ConfigurationVersionReference:
+    return ConfigurationVersionReference(version=configuration.configuration_version, content_hash=digest)
+
+
+def _task_setting(configuration: ExperimentConfiguration, request: RunRequest) -> Any:
+    assert request.task_version is not None
+    tool = request.valid_tool()
+    condition = request.valid_condition()
+    if tool is None or condition is None:
+        raise ValueError("orchestrator requires a request that passed pre-start checks")
+    settings_id = next(
+        reference.settings_id
+        for reference in request_task_settings(request, configuration)
+        if reference.tool == tool and reference.condition == condition
+    )
+    task_settings = configuration.task_settings[settings_id]
+    return next(entry for entry in task_settings.entries if entry.tool == tool and entry.condition == condition)
+
+
+def request_task_settings(request: RunRequest, configuration: ExperimentConfiguration) -> tuple[Any, ...]:
+    # TaskVersion references are resolved by RunExecutionInputs; this helper is
+    # replaced in _run_budget by the actual Task object. Kept separate to make
+    # malformed configuration fail before process launch.
+    assert request.task_version is not None
+    settings = configuration.task_settings.get(request.task_version.task_id)
+    if settings is None:
+        return ()
+    return tuple(
+        type("SettingsRef", (), {"settings_id": settings.task_id, "tool": entry.tool, "condition": entry.condition})
+        for entry in settings.entries
+    )
+
+
+def _run_budget(inputs: RunExecutionInputs) -> int:
+    tool = inputs.request.valid_tool()
+    condition = inputs.request.valid_condition()
+    for reference in inputs.task.prover_settings:
+        if reference.tool == tool and reference.condition == condition:
+            task_settings = inputs.configuration.task_settings[reference.settings_id]
+            entry = next(item for item in task_settings.entries if item.tool == tool and item.condition == condition)
+            return entry.run_wall_clock_budget.root
+    raise ValueError("no run budget exists for the resolved Task settings reference")
+
+
+def _test_configuration(configuration: ExperimentConfiguration, tool: Tool) -> TestConfiguration:
+    matches = [item for item in configuration.execution.test_configurations if item.tool == tool]
+    if len(matches) != 1:
+        raise ValueError(f"expected one Test_Configuration for {tool.value}, found {len(matches)}")
+    return matches[0]
+
+
+def _process_to_execution_plan(
+    process: ProcessPlan,
+    *,
+    request: RunRequest,
+    configuration: ExperimentConfiguration,
+    configuration_hash: Hash,
+    platform_name: str,
+) -> ExecutionPlan:
+    tool = request.valid_tool()
+    if tool is None:
+        raise ValueError("Run Tool is invalid")
+    pin = configuration.tools[tool]
+    image = next((item for item in pin.images if item.platform == platform_name), None)
+    if image is None:
+        raise ValueError(f"no platform image for {tool.value} on {platform_name}")
+    stages: list[ExecutionStage] = []
+    for stage in process.stages:
+        mounts: list[MountPlan] = []
+        inputs = set(stage.read_only_inputs)
+        outputs = set(stage.writable_outputs)
+        if "source" not in inputs:
+            inputs.add("source")
+        for name in sorted(inputs):
+            mounts.append(MountPlan(source=name, target=f"/scbench/{name}", read_only=True))
+        for name in sorted(outputs):
+            normalized = "proof" if name.startswith("proof") else name
+            mounts.append(MountPlan(source=normalized, target=f"/scbench/{normalized}", read_only=False))
+        # Empty writable home/XDG/cache are mounted in every stage and remain
+        # disjoint from proof evidence.
+        mounts.extend((
+            MountPlan(source="home", target="/home/scbench", read_only=False),
+            MountPlan(source="xdg", target="/xdg", read_only=False),
+            MountPlan(source="cache", target="/cache", read_only=False),
+        ))
+        stages.append(ExecutionStage(
+            stage_id=stage.stage_id,
+            argv=stage.argv,
+            environment=stage.environment,
+            mounts=tuple(mounts),
+        ))
+    hardware = next(iter(configuration.hardware_classes.values()), None)
+    return ExecutionPlan.create(
+        request_id=request.request_id,
+        configuration=_configuration_reference(configuration, configuration_hash),
+        platform=platform_name,
+        image_manifest_digest=image.manifest_digest,
+        image_index_digest=image.index_digest,
+        stages=tuple(stages),
+        cpuset=hardware.cpuset if hardware is not None else None,
+        tracer=configuration.tracer_policy.tracer,
+        network_allowed=False,
+        environment_allowlist=frozenset({"HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "PATH"}),
+    )
+
+
+def _all_regular_paths(root: Path) -> tuple[str, ...]:
+    return tuple(
+        sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+    )
+
+
+def _archive_stage_evidence(
+    archive: ArtifactArchive,
+    root: Path,
+    *,
+    prefix: str,
+    producer_stage: str,
+) -> tuple[ArtifactManifestEntry, ...]:
+    entries: list[ArtifactManifestEntry] = []
+    for relative in _all_regular_paths(root):
+        stored = archive.put_path(root, relative)
+        entries.append(ArtifactManifestEntry(
+            logical_kind="stage-evidence",
+            run_relative_path=f"{prefix}/{relative}",
+            media_type="application/octet-stream",
+            byte_size=stored.byte_size,
+            content_hash=stored.content_hash,
+            producer_stage=producer_stage,
+            expected=False,
+            state=ArtifactState.OBSERVED,
+        ))
+    return tuple(entries)
+
+
+def _artifact_expectations(adapter: ToolAdapter) -> tuple[ArtifactExpectation, ...]:
+    values: list[ArtifactExpectation] = []
+    for definition in adapter.manifest.artifact_definitions:
+        # Attempt-level Solver_Input expectations become exact in Task 13. Here
+        # every observed input is still archived, while no fabricated missing
+        # per-attempt row is created without a root/attempt identity.
+        required = definition.required and definition.logical_kind != "Solver_Input"
+        values.append(ArtifactExpectation(
+            logical_kind=definition.logical_kind,
+            path_pattern=definition.path_pattern,
+            media_type=definition.media_type,
+            required=required,
+            producer_stage=definition.producer_stage,
+        ))
+    return tuple(values)
+
+
+def _status(execution: ExecutionResult, normal_statuses: frozenset[int]) -> RunStatus:
+    if execution.timed_out:
+        return RunStatus.RUN_TIMEOUT
+    if execution.abnormal_exit:
+        return RunStatus.TOOL_ERROR
+    if not execution.stages:
+        return RunStatus.TOOL_ERROR
+    terminal = execution.stages[-1]
+    if terminal.signal is not None or terminal.exit_status not in normal_statuses:
+        return RunStatus.TOOL_ERROR
+    return RunStatus.COMPLETED
+
+
+def _normalized_task_outcome(normalized: Any, status: RunStatus) -> TaskOutcome | None:
+    if status != RunStatus.COMPLETED or normalized is None:
+        return None
+    value = getattr(normalized, "task_outcome", None)
+    if value is None:
+        return None
+    value = getattr(value, "value", value)
+    if getattr(value, "state", None) == "value":
+        return value.value
+    return None
+
+
+class RunOrchestrator:
+    def __init__(
+        self,
+        *,
+        engine: ExecutionEngine,
+        operations: OperationsStore,
+        results: ResultsStore,
+        archive: ArtifactArchive,
+        pipeline: PipelineRegistry | None = None,
+    ) -> None:
+        self.engine = engine
+        self.operations = operations
+        self.results = results
+        self.archive = archive
+        self.pipeline = pipeline or PipelineRegistry()
+        self._recovery_inputs: dict[UUID, RunExecutionInputs] = {}
+
+    def execute(self, inputs: RunExecutionInputs, *, execution_id: UUID | None = None) -> RunOutcome:
+        identifier = execution_id or uuid4()
+        existing = self._existing_terminal(identifier)
+        if existing is not None:
+            return RunOutcome(
+                record=RunRecord.model_validate(existing.decoded_payload()),
+                envelope=existing,
+                execution=None,
+            )
+        request_payload = inputs.request.model_dump(mode="json")
+        self.operations.enqueue(identifier, request_payload, idempotency_key=f"execution:{identifier}")
+        self._recovery_inputs[identifier] = inputs
+
+        condition = inputs.request.valid_condition()
+        tool = inputs.request.valid_tool()
+        if condition is None or tool is None or inputs.request.solution_commit is None:
+            raise ValueError("RunOrchestrator accepts only requests that passed pre-start checks")
+        if condition == ExperimentalCondition.CONTROLLED:
+            process_plan = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
+        else:
+            process_plan = inputs.adapter.plan_verification(inputs.request, inputs.assigned_settings)
+        plan = _process_to_execution_plan(
+            process_plan,
+            request=inputs.request,
+            configuration=inputs.configuration,
+            configuration_hash=inputs.configuration_hash,
+            platform_name=inputs.platform,
+        )
+        budget = _run_budget(inputs)
+        self.operations.transition(
+            identifier,
+            OperationState.RUNNING,
+            "planned-and-running",
+            {"plan_hash": plan.plan_hash.hex, "budget_ms": budget},
+        )
+        normal_statuses = inputs.configuration.execution.normal_completion_exit_statuses.get(
+            tool, inputs.adapter.manifest.normal_exit_statuses
+        )
+        execution = self.engine.execute(
+            plan,
+            execution_id=str(identifier),
+            repository=inputs.repository,
+            commit=inputs.request.solution_commit,
+            workspace=inputs.workspace,
+            budget_ms=budget,
+            network_allowed=plan.network_allowed,
+            environment_allowlist=plan.environment_allowlist,
+            normal_exit_statuses=normal_statuses,
+        )
+        self.operations.transition(identifier, OperationState.FINALIZING, "execution-ended")
+        status = _status(execution, normal_statuses)
+        context = PipelineContext(execution_id=identifier, lifecycle=LifecycleState.COLLECTING, execution=execution)
+
+        # Collection is deliberately restricted to the proving-stage output.
+        context.discovered = tuple(inputs.adapter.discover_artifacts(execution.proof_root))
+        self.pipeline.run("collect", context)
+
+        context.lifecycle = LifecycleState.ARCHIVING
+        proof_root = Path(execution.proof_root)
+        entries = list(archive_expected_artifacts(
+            self.archive,
+            proof_root,
+            _artifact_expectations(inputs.adapter),
+            observed_paths=_all_regular_paths(proof_root),
+        ))
+        entries.extend(_archive_stage_evidence(
+            self.archive,
+            Path(execution.translation_root),
+            prefix="translation",
+            producer_stage="front-end",
+        ))
+        entries.extend(_archive_stage_evidence(
+            self.archive,
+            Path(execution.staging_root) / "telemetry",
+            prefix="telemetry",
+            producer_stage="execution-engine",
+        ))
+        test_phase: TestPhaseResult | None = None
+        if inputs.test_runner is not None:
+            test_phase = inputs.test_runner.run(
+                task=inputs.task,
+                solution=execution.source.path,
+                vectors=inputs.task.test_vectors,
+                configuration=_test_configuration(inputs.configuration, tool),
+                verification_status=status,
+                output_root=execution.test_root,
+            )
+            test_root = Path(execution.test_root)
+            entries.extend(_archive_stage_evidence(
+                self.archive,
+                test_root,
+                prefix="test",
+                producer_stage="test",
+            ))
+        full_commit, committer_timestamp, source_entries = archive_solution_commit(
+            self.archive, inputs.repository, execution.source.commit_hash
+        )
+        entries.extend(source_entries)
+        context.manifest_entries = tuple(entries)
+        self.pipeline.run("archive", context)
+
+        context.lifecycle = LifecycleState.NORMALIZING
+        try:
+            context.normalized = inputs.adapter.normalize(context.discovered, inputs.configuration.rules)
+        except Exception:
+            context.normalized = None
+            context.exclusion_reason_codes.append("collection-failed")
+        self.pipeline.run("normalize", context)
+
+        goals = tuple(getattr(context.normalized, "root_goals", ()))
+        cache = assess_proof_cache(inputs.cache_inspections, goals)
+        manifest = build_manifest(
+            str(identifier),
+            context.manifest_entries,
+            solution_commit_hash=full_commit,
+            solution_committer_timestamp_utc=committer_timestamp,
+        )
+        manifest_ref = commit_manifest(self.archive, manifest)
+        if manifest.incomplete_artifacts:
+            context.exclusion_reason_codes.append("incomplete-artifacts")
+
+        context.lifecycle = LifecycleState.GATING
+        self.pipeline.run("gate", context)
+        flags = tuple(sorted(set(context.exclusion_reason_codes)))
+        final_stage = execution.stages[-1] if execution.stages else None
+        if test_phase is not None:
+            test_result_payloads = tuple(result.model_dump(mode="json") for result in test_phase.results)
+        else:
+            reason = (
+                f"verification Run_Status was {status.value}"
+                if status != RunStatus.COMPLETED
+                else "Test Vector runner was unavailable"
+            )
+            test_result_payloads = tuple(
+                {
+                    "test_vector_id": vector.test_vector_id,
+                    "status": TestResultStatus.NOT_EXECUTED.value,
+                    "reason": reason,
+                    "observed_output": None,
+                    "observed_error": None,
+                    "wall_time": None,
+                }
+                for vector in inputs.task.test_vectors
+            )
+            if status == RunStatus.COMPLETED:
+                flags = tuple(sorted(set(flags) | {"tests-not-executed"}))
+        start_ms = _timestamp_epoch_ms(execution.started_at)
+        end_ms = _timestamp_epoch_ms(execution.ended_at)
+        hardware_id = None
+        if inputs.environment is not None and inputs.environment.hardware_id.state == "value":
+            hardware_id = inputs.environment.hardware_id.value
+        overlap = (
+            count_overlapping_measurements(
+                self.results,
+                hardware_id=hardware_id,
+                start_ms=start_ms,
+                end_ms=end_ms,
+                exclude_execution_id=str(identifier),
+            )
+            if hardware_id is not None
+            else None
+        )
+        evidence = RunExecutionEvidence(
+            started_at=execution.started_at,
+            ended_at=execution.ended_at,
+            start_epoch_ms=start_ms,
+            end_epoch_ms=end_ms,
+            exit_status=final_stage.exit_status if final_stage else None,
+            termination_signal=final_stage.signal if final_stage else None,
+            source_tree_hash=execution.source.tree_hash,
+            artifact_manifest_ref=EvidenceRef(
+                artifact_hash=manifest_ref.content_hash,
+                artifact_path=f"manifests/{identifier}.canonical.json",
+            ),
+            proof_cache_state=cache.state,
+            proof_cache_locations=tuple(item.model_dump(mode="json") for item in cache.locations),
+            root_goal_cache_origins={item.root_goal_id: item.origin.value for item in cache.goals},
+            test_vector_results=test_result_payloads,
+            compiler_version=test_phase.compiler_version if test_phase else None,
+            compiler_flags=test_phase.compiler_flags if test_phase else (),
+            runtime_checks_enabled=test_phase.runtime_checks_enabled if test_phase else None,
+            effective_parallelism=(
+                getattr(getattr(context.normalized, "process_telemetry", None), "maximum_parallel_processes", None)
+                if context.normalized is not None else None
+            ),
+            overlapping_run_count=overlap.overlapping_runs if overlap is not None else 0,
+            overlapping_performance_record_count=(
+                overlap.overlapping_performance_records if overlap is not None else 0
+            ),
+            peak_concurrency=overlap.peak_concurrency if overlap is not None else 0,
+        )
+        record = RunRecord(
+            execution_id=identifier,
+            request=inputs.request,
+            task_version=TaskVersionReference(task_id=inputs.task.task_id, version=inputs.task.version),
+            tool=tool,
+            property_level=inputs.request.valid_property_level(),
+            experimental_condition=condition,
+            configuration=_configuration_reference(inputs.configuration, inputs.configuration_hash),
+            assigned_settings=inputs.assigned_settings,
+            execution_plan_hash=plan.plan_hash,
+            solution_commit=execution.source.commit_hash,
+            run_level_budget_ms=budget,
+            run_status=status,
+            task_outcome=_normalized_task_outcome(context.normalized, status),
+            environment=inputs.environment,
+            execution_evidence=evidence,
+            detail_objects={},
+            pre_start_checks=inputs.pre_start_checks,
+            eligibility_snapshot_at_finalization=EligibilitySnapshot(
+                determined_at=execution.ended_at,
+                headline_eligible=not flags,
+                exclusion_reason_codes=flags,
+            ),
+        )
+        self.pipeline.run("record", context)
+        envelope = self.results.append(
+            RecordType.RUN,
+            RUN_RECORD_SCHEMA_VERSION,
+            record,
+            idempotency_key=f"execution:{identifier}",
+        )
+        self.operations.finalize(identifier, envelope.record_id)
+        context.lifecycle = LifecycleState.RECORDED
+        self._recovery_inputs.pop(identifier, None)
+        return RunOutcome(record=record, envelope=envelope, execution=execution)
+
+    def recover_interrupted(self, execution_id: UUID) -> RunOutcome:
+        """Stop descendants and finalize one tool-error record after restart."""
+
+        existing = self._existing_terminal(execution_id)
+        if existing is not None:
+            return RunOutcome(RunRecord.model_validate(existing.decoded_payload()), existing, None)
+        inputs = self._recovery_inputs.get(execution_id)
+        if inputs is None:
+            raise KeyError(
+                "recovery inputs are unavailable; reconstruct RunExecutionInputs from the persisted plan journal"
+            )
+        self.engine.runtime.stop_execution(str(execution_id))
+        request = inputs.request
+        tool = request.valid_tool()
+        condition = request.valid_condition()
+        property_level = request.valid_property_level()
+        if tool is None or condition is None or property_level is None or request.solution_commit is None:
+            raise ValueError("persisted interrupted request is invalid")
+        if condition == ExperimentalCondition.CONTROLLED:
+            process = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
+        else:
+            process = inputs.adapter.plan_verification(request, inputs.assigned_settings)
+        plan = _process_to_execution_plan(
+            process,
+            request=request,
+            configuration=inputs.configuration,
+            configuration_hash=inputs.configuration_hash,
+            platform_name=inputs.platform,
+        )
+        source = materialize_commit(inputs.repository, request.solution_commit, inputs.workspace / "sources")
+        partial_root = inputs.workspace / str(execution_id) / "proof"
+        partial_root.mkdir(parents=True, exist_ok=True)
+        entries = list(archive_expected_artifacts(
+            self.archive,
+            partial_root,
+            _artifact_expectations(inputs.adapter),
+            observed_paths=_all_regular_paths(partial_root),
+        ))
+        full_commit, committer_timestamp, source_entries = archive_solution_commit(
+            self.archive, inputs.repository, source.commit_hash
+        )
+        entries.extend(source_entries)
+        manifest = build_manifest(
+            str(execution_id),
+            entries,
+            solution_commit_hash=full_commit,
+            solution_committer_timestamp_utc=committer_timestamp,
+        )
+        manifest_ref = commit_manifest(self.archive, manifest)
+        queue = self.operations.get(execution_id)
+        started = queue.updated_at
+        ended = utc_now_ms()
+        cache = assess_proof_cache(inputs.cache_inspections, ())
+        flags = ("incomplete-artifacts",) if manifest.incomplete_artifacts else ()
+        evidence = RunExecutionEvidence(
+            started_at=started,
+            ended_at=ended,
+            start_epoch_ms=_timestamp_epoch_ms(started),
+            end_epoch_ms=_timestamp_epoch_ms(ended),
+            source_tree_hash=source.tree_hash,
+            artifact_manifest_ref=EvidenceRef(
+                artifact_hash=manifest_ref.content_hash,
+                artifact_path=f"manifests/{execution_id}.canonical.json",
+            ),
+            proof_cache_state=cache.state,
+            proof_cache_locations=tuple(item.model_dump(mode="json") for item in cache.locations),
+            interruption_reason="worker restart interrupted an in-progress execution",
+        )
+        record = RunRecord(
+            execution_id=execution_id,
+            request=request,
+            task_version=TaskVersionReference(task_id=inputs.task.task_id, version=inputs.task.version),
+            tool=tool,
+            property_level=property_level,
+            experimental_condition=condition,
+            configuration=_configuration_reference(inputs.configuration, inputs.configuration_hash),
+            assigned_settings=inputs.assigned_settings,
+            execution_plan_hash=plan.plan_hash,
+            solution_commit=source.commit_hash,
+            run_level_budget_ms=_run_budget(inputs),
+            run_status=RunStatus.TOOL_ERROR,
+            task_outcome=None,
+            environment=inputs.environment,
+            execution_evidence=evidence,
+            detail_objects={},
+            pre_start_checks=inputs.pre_start_checks,
+            eligibility_snapshot_at_finalization=EligibilitySnapshot(
+                determined_at=ended,
+                headline_eligible=not flags,
+                exclusion_reason_codes=flags,
+            ),
+        )
+        return self.finalize_interrupted(execution_id, record)
+
+    def finalize_interrupted(
+        self,
+        execution_id: UUID,
+        record: RunRecord,
+    ) -> RunOutcome:
+        """Idempotently append the recovery record prepared from journal evidence."""
+
+        if record.execution_id != execution_id or record.run_status != RunStatus.TOOL_ERROR:
+            raise ValueError("recovery record must identify the interrupted execution as tool-error")
+        existing = self._existing_terminal(execution_id)
+        if existing is not None:
+            return RunOutcome(RunRecord.model_validate(existing.decoded_payload()), existing, None)
+        envelope = self.results.append(
+            RecordType.RUN,
+            RUN_RECORD_SCHEMA_VERSION,
+            record,
+            idempotency_key=f"execution:{execution_id}",
+        )
+        self.operations.finalize(execution_id, envelope.record_id)
+        return RunOutcome(record, envelope, None)
+
+    def recoverable(self) -> tuple[QueueEntry, ...]:
+        return self.operations.recoverable()
+
+    def _existing_terminal(self, execution_id: UUID) -> RecordEnvelope[Any] | None:
+        for envelope in self.results.records(RecordType.RUN):
+            payload = envelope.decoded_payload()
+            if str(payload.get("execution_id")) == str(execution_id):
+                return envelope
+        return None

@@ -15,6 +15,7 @@ from scbench.core import (
     ExperimentalCondition,
     Hash,
     PropertyLevel,
+    ProofCacheState,
     RunStatus,
     SourceLocation,
     StrictModel,
@@ -208,6 +209,8 @@ class ExecutionPlan(StrictModel):
     stages: tuple[ExecutionStage, ...] = Field(min_length=1)
     cpuset: frozenset[int] | None = None
     tracer: str = Field(min_length=1)
+    network_allowed: bool = False
+    environment_allowlist: frozenset[str] = Field(default_factory=frozenset)
     plan_hash: Hash
 
     @classmethod
@@ -215,8 +218,9 @@ class ExecutionPlan(StrictModel):
         values = dict(values)
         values.pop("plan_hash", None)
         hash_values = dict(values)
-        if isinstance(hash_values.get("cpuset"), (set, frozenset)):
-            hash_values["cpuset"] = sorted(hash_values["cpuset"])
+        for set_field in ("cpuset", "environment_allowlist"):
+            if isinstance(hash_values.get(set_field), (set, frozenset)):
+                hash_values[set_field] = sorted(hash_values[set_field])
         digest = Hash.from_hex(
             content_hash(EXECUTION_PLAN_HASH_DOMAIN, canonical_payload_bytes(hash_values))
         )
@@ -288,6 +292,37 @@ class EligibilitySnapshot(StrictModel):
     exclusion_reason_codes: tuple[str, ...] = ()
 
 
+class RunExecutionEvidence(StrictModel):
+    """Terminal process, cache, test, artifact, and host-overlap evidence."""
+
+    started_at: UtcInstant
+    ended_at: UtcInstant
+    start_epoch_ms: int = Field(ge=0)
+    end_epoch_ms: int = Field(ge=0)
+    exit_status: int | None = None
+    termination_signal: int | None = None
+    source_tree_hash: Hash
+    artifact_manifest_ref: EvidenceRef | None = None
+    proof_cache_state: ProofCacheState
+    proof_cache_locations: tuple[dict[str, Any], ...] = ()
+    root_goal_cache_origins: dict[str, str] = Field(default_factory=dict)
+    test_vector_results: tuple[dict[str, Any], ...] = ()
+    compiler_version: str | None = None
+    compiler_flags: tuple[str, ...] = ()
+    runtime_checks_enabled: bool | None = None
+    effective_parallelism: int | None = Field(default=None, ge=0)
+    overlapping_run_count: int = Field(default=0, ge=0)
+    overlapping_performance_record_count: int = Field(default=0, ge=0)
+    peak_concurrency: int = Field(default=0, ge=0)
+    interruption_reason: str | None = None
+
+    @model_validator(mode="after")
+    def validate_interval(self) -> Self:
+        if self.end_epoch_ms < self.start_epoch_ms:
+            raise ValueError("Run end cannot precede Run start")
+        return self
+
+
 class RunRecord(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -300,10 +335,12 @@ class RunRecord(StrictModel):
     configuration: ConfigurationVersionReference
     assigned_settings: AssignedSettings
     execution_plan_hash: Hash
+    solution_commit: str = Field(min_length=40, max_length=64)
     run_level_budget_ms: int = Field(ge=0)
     run_status: RunStatus
     task_outcome: TaskOutcome | None = None
     environment: EnvironmentRecord | None = None
+    execution_evidence: RunExecutionEvidence
     detail_objects: dict[str, DetailObjectRef] = Field(default_factory=dict)
     pre_start_checks: tuple[CheckResult, ...] = ()
     eligibility_snapshot_at_finalization: EligibilitySnapshot

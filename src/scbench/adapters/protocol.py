@@ -90,7 +90,14 @@ LiteralSourceKind = Literal["command-line", "project-file", "proof-configuration
 class ManifestStateLocation(StrictModel):
     location_id: str = Field(min_length=1)
     path_template: str = Field(min_length=1)
-    kind: Literal["proof-cache", "solution-session", "solution-certificate"]
+    kind: Literal[
+        "proof-cache",
+        "solution-session",
+        "solution-certificate",
+        "manifest",
+        "interactive-proof",
+        "source",
+    ]
     writable_during_run: bool
 
 

@@ -1644,7 +1644,10 @@
           "enum": [
             "external-cache",
             "solution-session",
-            "solution-certificate"
+            "solution-certificate",
+            "manifest",
+            "interactive-proof",
+            "source"
           ],
           "title": "Proof State Class",
           "type": "string"

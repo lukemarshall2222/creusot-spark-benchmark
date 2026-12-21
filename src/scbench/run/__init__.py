@@ -1,5 +1,13 @@
-"""Run request resolution, planning, and pre-start checks."""
+"""Run request resolution, planning, pre-start checks, and orchestration."""
 
+from scbench.run.orchestrator import (
+    LifecycleState,
+    PipelineContext,
+    PipelineRegistry,
+    RunExecutionInputs,
+    RunOrchestrator,
+    RunOutcome,
+)
 from scbench.run.models import (
     AssignedSettings,
     CheckFailure,
@@ -14,6 +22,7 @@ from scbench.run.models import (
     RefusedRunRecord,
     RunKind,
     RunRecord,
+    RunExecutionEvidence,
     RunRecordReference,
     RunRequest,
     RunRequester,
@@ -30,11 +39,18 @@ __all__ = [
     "EnvironmentRecord",
     "ExecutionPlan",
     "ExecutionStage",
+    "LifecycleState",
     "MountPlan",
     "MutationReference",
+    "PipelineContext",
+    "PipelineRegistry",
     "RefusedRunRecord",
     "RunKind",
     "RunRecord",
+    "RunExecutionEvidence",
+    "RunExecutionInputs",
+    "RunOrchestrator",
+    "RunOutcome",
     "RunRecordReference",
     "RunRequest",
     "RunRequester",

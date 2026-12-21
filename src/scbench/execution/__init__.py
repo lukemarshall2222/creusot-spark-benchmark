@@ -1,0 +1,81 @@
+"""Isolated execution, observation, proof-state, and Test Vector services."""
+
+from scbench.execution.cache import (
+    ColdProofPlan,
+    GoalCacheEvidence,
+    GoalCacheOrigin,
+    LocationInspection,
+    ProofCacheAssessment,
+    ProofStateClass,
+    assess_proof_cache,
+    build_cold_plan,
+    classify_goal_cache_origin,
+    classify_location,
+    cold_isolation_failures,
+    inspect_locations,
+)
+from scbench.execution.engine import (
+    ContainerRuntime,
+    ExecutionEngine,
+    ExecutionError,
+    ExecutionResult,
+    FakeContainerRuntime,
+    FakeStageBehavior,
+    MaterializedSource,
+    PodmanRuntime,
+    RuntimeStageRequest,
+    StageExecutionResult,
+    materialize_commit,
+    validate_stage_isolation,
+)
+from scbench.execution.observe import (
+    CgroupTotals,
+    EventTracer,
+    ObservationError,
+    ParallelismEvidence,
+    PinnedLaunchShim,
+    ProcessEvent,
+    ProcessEventKind,
+    ProcessObservation,
+    TracerKind,
+    derive_effective_parallelism,
+    read_cgroup_v2_totals,
+    validate_observation_capabilities,
+)
+from scbench.execution.probes import (
+    ConcurrencyCounts,
+    HostProbeResult,
+    ImageProbeResult,
+    build_environment_record,
+    count_overlapping_measurements,
+    environment_failures,
+    probe_host,
+    probe_image,
+)
+from scbench.execution.test_vectors import (
+    CallableTestExecutor,
+    TestBuildResult,
+    TestPhaseResult,
+    TestResultStatus,
+    TestVectorResult,
+    TestVectorRunner,
+    VectorObservation,
+    compare_output,
+)
+
+__all__ = [
+    "CallableTestExecutor", "CgroupTotals", "ColdProofPlan", "ConcurrencyCounts",
+    "ContainerRuntime", "EventTracer", "ExecutionEngine", "ExecutionError", "ExecutionResult",
+    "FakeContainerRuntime", "FakeStageBehavior", "GoalCacheEvidence", "GoalCacheOrigin",
+    "HostProbeResult", "ImageProbeResult", "LocationInspection", "MaterializedSource",
+    "ObservationError", "ParallelismEvidence", "PinnedLaunchShim", "PodmanRuntime",
+    "ProcessEvent", "ProcessEventKind", "ProcessObservation", "ProofCacheAssessment",
+    "ProofStateClass", "RuntimeStageRequest", "StageExecutionResult", "TestBuildResult",
+    "TestPhaseResult", "TestResultStatus", "TestVectorResult", "TestVectorRunner", "TracerKind",
+    "VectorObservation", "assess_proof_cache", "build_cold_plan", "build_environment_record",
+    "classify_goal_cache_origin", "classify_location", "cold_isolation_failures",
+    "compare_output", "count_overlapping_measurements", "derive_effective_parallelism",
+    "environment_failures", "inspect_locations", "materialize_commit", "probe_host",
+    "probe_image", "read_cgroup_v2_totals", "validate_observation_capabilities",
+    "validate_stage_isolation",
+]

@@ -6,7 +6,7 @@ import fnmatch
 import hashlib
 import subprocess
 from collections.abc import Iterable, Sequence
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Self
@@ -303,7 +303,7 @@ def archive_solution_commit(
         check=True,
         capture_output=True,
     ).stdout.decode("utf-8").strip()
-    timestamp = datetime.fromisoformat(timestamp_text.replace("Z", "+00:00"))
+    timestamp = datetime.fromisoformat(timestamp_text.replace("Z", "+00:00")).astimezone(timezone.utc)
     timestamp = timestamp.replace(microsecond=(timestamp.microsecond // 1000) * 1000)
     committer_timestamp = UtcInstant(timestamp)
 
