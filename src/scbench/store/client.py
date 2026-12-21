@@ -29,6 +29,7 @@ class RecordType(StrEnum):
     """Closed Results Store record-type vocabulary."""
 
     RUN = "run-record"
+    MUTATION_RUN = "mutation-run-record"
     REFUSED_RUN = "refused-run-record"
     PERFORMANCE = "performance-record"
     SIGN_OFF = "sign-off"

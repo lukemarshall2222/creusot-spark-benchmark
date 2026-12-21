@@ -550,6 +550,7 @@ class RunOrchestrator:
         pipeline: PipelineRegistry | None = None,
         gates: GateRegistry | None = None,
         recovery_input_resolver: RecoveryInputResolver | None = None,
+        mutation_workflow: Any | None = None,
     ) -> None:
         self.engine = engine
         self.operations = operations
@@ -558,7 +559,15 @@ class RunOrchestrator:
         self.pipeline = pipeline or PipelineRegistry()
         self.gates = gates or default_gate_registry()
         self.recovery_input_resolver = recovery_input_resolver
+        self.mutation_workflow = mutation_workflow
         self._recovery_inputs: dict[UUID, RunExecutionInputs] = {}
+
+    def execute_query_mutations(self, **kwargs: Any) -> Any:
+        """Delegate query Mutation_Runs to the control-first Task 20 workflow."""
+
+        if self.mutation_workflow is None:
+            raise RuntimeError("query Mutation workflow is not configured")
+        return self.mutation_workflow.execute_query_series(**kwargs)
 
     def execute(self, inputs: RunExecutionInputs, *, execution_id: UUID | None = None) -> RunOutcome:
         identifier = execution_id or uuid4()

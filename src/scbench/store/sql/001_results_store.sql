@@ -26,6 +26,7 @@ ALTER TABLE results_store.record_types OWNER TO scbench_store_owner;
 
 INSERT INTO results_store.record_types(record_type) VALUES
     ('run-record'),
+    ('mutation-run-record'),
     ('refused-run-record'),
     ('performance-record'),
     ('sign-off'),

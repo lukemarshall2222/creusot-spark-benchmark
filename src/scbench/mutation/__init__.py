@@ -1,0 +1,83 @@
+"""Deterministic source/query mutations and control-first execution."""
+
+from scbench.mutation.control import (
+    BaseSolverPair,
+    ControlPairOutcome,
+    ControlReplayRecord,
+    ControlReplayService,
+    StoredControlReplay,
+)
+from scbench.mutation.orchestrator import (
+    MutationWorkflow,
+    QueryMutationExecution,
+    QueryMutationRunRecord,
+    QueryMutationSeriesResult,
+    apply_control_comparability,
+)
+from scbench.mutation.planner import (
+    CONFIGURED_MUTATION_KINDS,
+    QUERY_MUTATION_KINDS,
+    SOURCE_MUTATION_KINDS,
+    BaseMutationSnapshot,
+    MutationCheckFailure,
+    MutationCheckResult,
+    MutationPlan,
+    MutationPlanEntry,
+    MutationPlanningRefused,
+    RequestedMutationIdentity,
+    check_mutation_request,
+    plan_mutations,
+)
+from scbench.mutation.query import (
+    MutationDisposition,
+    QueryMutationResult,
+    deterministic_seed,
+    rename_symbols,
+    serialize_smtlib2,
+    shuffle_assertions,
+    solver_reseed,
+    solver_version_change,
+)
+from scbench.mutation.source import (
+    SourceMutationResult,
+    SourceValidation,
+    generate_source_mutation,
+    source_tree_hash,
+)
+
+__all__ = [
+    "CONFIGURED_MUTATION_KINDS",
+    "QUERY_MUTATION_KINDS",
+    "SOURCE_MUTATION_KINDS",
+    "BaseMutationSnapshot",
+    "BaseSolverPair",
+    "ControlPairOutcome",
+    "ControlReplayRecord",
+    "ControlReplayService",
+    "MutationCheckFailure",
+    "MutationCheckResult",
+    "MutationDisposition",
+    "MutationPlan",
+    "MutationPlanEntry",
+    "MutationPlanningRefused",
+    "MutationWorkflow",
+    "QueryMutationExecution",
+    "QueryMutationResult",
+    "QueryMutationRunRecord",
+    "QueryMutationSeriesResult",
+    "RequestedMutationIdentity",
+    "SourceMutationResult",
+    "SourceValidation",
+    "StoredControlReplay",
+    "apply_control_comparability",
+    "check_mutation_request",
+    "deterministic_seed",
+    "generate_source_mutation",
+    "plan_mutations",
+    "rename_symbols",
+    "serialize_smtlib2",
+    "shuffle_assertions",
+    "solver_reseed",
+    "solver_version_change",
+    "source_tree_hash",
+]

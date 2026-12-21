@@ -136,6 +136,12 @@ class MutationKind(StrEnum):
     SOLVER_VERSION_CHANGE = "Solver version change"
 
 
+class MutationDisposition(StrEnum):
+    VALID = "valid"
+    INVALID = "invalid"
+    NOT_APPLICABLE = "not_applicable"
+
+
 class ExclusionFlagReason(StrEnum):
     UNSCORED = "unscored"
     INVALID_SPECIFICATION = "invalid-specification"
