@@ -9,6 +9,7 @@ from typing import Any
 from scbench.config.lock import expand_configuration
 from scbench.config.models import CONFIGURATION_HASH_DOMAIN, ExperimentConfiguration
 from scbench.core import Hash, Track, canonical_payload_bytes, content_hash
+from scbench.store.client import InMemoryResultsStore, RecordType, ResultsStore
 from scbench.corpus.models import (
     TASK_HASH_DOMAIN,
     ConfigurationVersionReference,
@@ -92,17 +93,23 @@ def _configuration_hash(configuration: ExperimentConfiguration) -> Hash:
     return Hash.from_hex(content_hash(CONFIGURATION_HASH_DOMAIN, payload))
 
 
-class InMemoryTaskRegistry:
-    """Task registry with transaction-like validate/check/commit registration."""
+class ResultsStoreTaskRegistry:
+    """Task registry persisted through the append-only Results Store."""
 
     def __init__(
         self,
+        store: ResultsStore,
         *,
         unchanged_version_policy: UnchangedVersionPolicy = UnchangedVersionPolicy.REJECT,
     ) -> None:
         self.unchanged_version_policy = unchanged_version_policy
-        self._versions: dict[tuple[str, str], TaskVersion] = {}
-        self._history: dict[str, list[tuple[str, str]]] = {}
+        self.results_store = store
+
+    def _stored_versions(self) -> list[TaskVersion]:
+        return [
+            TaskVersion.model_validate(record.decoded_payload())
+            for record in self.results_store.records(RecordType.TASK_VERSION)
+        ]
 
     def register_task(
         self,
@@ -111,7 +118,7 @@ class InMemoryTaskRegistry:
         *,
         configuration_hash: Hash | None = None,
     ) -> TaskVersion:
-        """Validate and atomically store one Task version, or store nothing."""
+        """Validate and atomically append one Task version, or append nothing."""
 
         validation = validate_task_definition(submitted, configuration)
         if not validation.valid:
@@ -119,9 +126,17 @@ class InMemoryTaskRegistry:
         assert validation.definition is not None
         definition = validation.definition
         digest = task_content_hash(definition)
-        key = (definition.task_id, definition.version)
+        versions = self._stored_versions()
 
-        existing = self._versions.get(key)
+        existing = next(
+            (
+                version
+                for version in versions
+                if version.task_id == definition.task_id
+                and version.version == definition.version
+            ),
+            None,
+        )
         if existing is not None:
             if existing.content_hash != digest:
                 raise TaskRegistrationError(
@@ -136,9 +151,9 @@ class InMemoryTaskRegistry:
                 )
             return existing
 
-        history = self._history.get(definition.task_id, [])
+        history = [version for version in versions if version.task_id == definition.task_id]
         if history:
-            latest = self._versions[history[-1]]
+            latest = history[-1]
             latest_definition = TaskDefinition.model_validate(
                 latest.model_dump(
                     mode="python",
@@ -172,16 +187,25 @@ class InMemoryTaskRegistry:
             ),
             content_hash=digest,
         )
-
-        # This is the single commit point. Every possible failure occurs above it.
-        self._versions[key] = registered
-        self._history.setdefault(definition.task_id, []).append(key)
+        self.results_store.append(
+            RecordType.TASK_VERSION,
+            "task-version-record-v1",
+            registered,
+            idempotency_key=f"task-version:{definition.task_id}:{definition.version}",
+        )
         return registered
 
     def resolve_task_version(self, task_id: str, version: str) -> TaskVersion:
         """Resolve exactly one immutable allowed-track Task version."""
 
-        stored = self._versions.get((task_id, version))
+        stored = next(
+            (
+                item
+                for item in self._stored_versions()
+                if item.task_id == task_id and item.version == version
+            ),
+            None,
+        )
         if stored is None:
             raise TaskResolutionError(f"Unknown Task version {task_id!r}/{version!r}")
         if stored.track not in _ALLOWED_TRACKS:
@@ -196,13 +220,27 @@ class InMemoryTaskRegistry:
         return self.resolve_task_version(reference.task_id, reference.version)
 
     def versions(self, task_id: str | None = None) -> tuple[TaskVersion, ...]:
-        """Return an immutable registration-order snapshot for inspection and tests."""
+        """Return an immutable Results Store write-order snapshot."""
 
-        if task_id is None:
-            keys = [key for history in self._history.values() for key in history]
-        else:
-            keys = self._history.get(task_id, [])
-        return tuple(self._versions[key] for key in keys)
+        versions = self._stored_versions()
+        if task_id is not None:
+            versions = [version for version in versions if version.task_id == task_id]
+        return tuple(versions)
 
     def __len__(self) -> int:
-        return len(self._versions)
+        return len(self._stored_versions())
+
+
+class InMemoryTaskRegistry(ResultsStoreTaskRegistry):
+    """Compatibility registry backed by the in-memory Results Store."""
+
+    def __init__(
+        self,
+        *,
+        unchanged_version_policy: UnchangedVersionPolicy = UnchangedVersionPolicy.REJECT,
+        store: ResultsStore | None = None,
+    ) -> None:
+        super().__init__(
+            store if store is not None else InMemoryResultsStore(),
+            unchanged_version_policy=unchanged_version_policy,
+        )

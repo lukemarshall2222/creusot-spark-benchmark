@@ -1,0 +1,73 @@
+-- Mutable scheduler state. This schema is intentionally outside Results Store.
+
+CREATE SCHEMA IF NOT EXISTS operations AUTHORIZATION scbench_operations;
+REVOKE ALL ON SCHEMA operations FROM PUBLIC, scbench_app;
+GRANT USAGE ON SCHEMA operations TO scbench_operations;
+
+CREATE TABLE IF NOT EXISTS operations.run_queue (
+    execution_id uuid PRIMARY KEY,
+    idempotency_key text NOT NULL UNIQUE,
+    request_payload jsonb NOT NULL,
+    state text NOT NULL CHECK (state IN ('queued', 'leased', 'running', 'finalizing', 'terminal')),
+    priority integer NOT NULL DEFAULT 0,
+    available_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    created_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    terminal_record_id uuid
+);
+ALTER TABLE operations.run_queue OWNER TO scbench_operations;
+
+CREATE TABLE IF NOT EXISTS operations.execution_journal (
+    journal_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    execution_id uuid NOT NULL REFERENCES operations.run_queue(execution_id) ON DELETE CASCADE,
+    event_kind text NOT NULL,
+    event_payload jsonb NOT NULL,
+    occurred_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    UNIQUE (execution_id, event_kind, occurred_at)
+);
+ALTER TABLE operations.execution_journal OWNER TO scbench_operations;
+
+CREATE TABLE IF NOT EXISTS operations.worker_leases (
+    execution_id uuid PRIMARY KEY REFERENCES operations.run_queue(execution_id) ON DELETE CASCADE,
+    worker_id text NOT NULL,
+    lease_token uuid NOT NULL UNIQUE,
+    acquired_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    expires_at timestamptz NOT NULL,
+    heartbeat_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    CHECK (expires_at > acquired_at)
+);
+ALTER TABLE operations.worker_leases OWNER TO scbench_operations;
+
+CREATE TABLE IF NOT EXISTS operations.host_reservations (
+    reservation_id uuid PRIMARY KEY,
+    execution_id uuid NOT NULL REFERENCES operations.run_queue(execution_id) ON DELETE CASCADE,
+    hardware_id text NOT NULL,
+    reserved_from timestamptz NOT NULL,
+    reserved_until timestamptz NOT NULL,
+    exclusive boolean NOT NULL DEFAULT false,
+    CHECK (reserved_until > reserved_from),
+    UNIQUE (execution_id, hardware_id)
+);
+ALTER TABLE operations.host_reservations OWNER TO scbench_operations;
+
+CREATE INDEX IF NOT EXISTS run_queue_claim_index
+ON operations.run_queue(state, priority DESC, available_at, created_at);
+CREATE INDEX IF NOT EXISTS execution_journal_execution_index
+ON operations.execution_journal(execution_id, journal_id);
+CREATE INDEX IF NOT EXISTS host_reservations_overlap_index
+ON operations.host_reservations(hardware_id, reserved_from, reserved_until);
+
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE
+ON ALL TABLES IN SCHEMA operations TO scbench_operations;
+GRANT USAGE, SELECT, UPDATE
+ON ALL SEQUENCES IN SCHEMA operations TO scbench_operations;
+REVOKE ALL ON ALL TABLES IN SCHEMA operations FROM PUBLIC, scbench_app;
+
+-- Operations workers have no immutable-table or append-procedure privileges.
+REVOKE ALL ON ALL TABLES IN SCHEMA results_store FROM scbench_operations;
+REVOKE EXECUTE ON PROCEDURE results_store.append_record(
+    text, text, bytea, text, jsonb, text, uuid
+) FROM scbench_operations;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE scbench_operations IN SCHEMA operations
+REVOKE ALL ON TABLES FROM PUBLIC, scbench_app;

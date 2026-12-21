@@ -15,6 +15,7 @@ from scbench.config.lock import (
     ConfigurationLockError,
     ConfigurationRegistry,
     InMemoryConfigurationRegistry,
+    ResultsStoreConfigurationRegistry,
     expand_configuration,
     lock_experiment_configuration,
 )
@@ -47,6 +48,7 @@ __all__ = [
     "DecimalString",
     "ExperimentConfiguration",
     "InMemoryConfigurationRegistry",
+    "ResultsStoreConfigurationRegistry",
     "LargeIntegerString",
     "check_configuration_approval",
     "expand_configuration",

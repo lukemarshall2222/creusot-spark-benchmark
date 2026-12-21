@@ -24,6 +24,7 @@ from scbench.corpus.models import (
 )
 from scbench.corpus.registry import (
     InMemoryTaskRegistry,
+    ResultsStoreTaskRegistry,
     TaskRegistrationError,
     TaskResolutionError,
     UnchangedVersionPolicy,
@@ -47,6 +48,7 @@ __all__ = [
     "DataFixture",
     "ExpectedError",
     "InMemoryTaskRegistry",
+    "ResultsStoreTaskRegistry",
     "JsonFixture",
     "NeutralSpecification",
     "ProverSettingsReference",

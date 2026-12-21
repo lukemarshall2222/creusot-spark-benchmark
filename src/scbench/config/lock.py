@@ -12,6 +12,7 @@ from scbench.config.models import (
     ExperimentConfiguration,
 )
 from scbench.core import Hash, canonical_payload_bytes, content_hash, sort_set_like
+from scbench.store.client import InMemoryResultsStore, RecordType, ResultsStore
 
 # These model fields are collections whose order has no behavioral meaning.
 # Lists omitted here deliberately retain author order (solver strategies,
@@ -54,39 +55,94 @@ class ConfigurationRegistry(Protocol):
     def get_by_version(self, configuration_version: str) -> ConfigurationLock: ...
 
 
-class InMemoryConfigurationRegistry:
-    """Immutable in-memory registry used until the Results Store is available."""
+class ResultsStoreConfigurationRegistry:
+    """Configuration locks persisted as immutable Results Store records."""
 
-    def __init__(self) -> None:
-        self._by_hash: dict[str, ConfigurationLock] = {}
-        self._by_version: dict[str, ConfigurationLock] = {}
+    def __init__(self, store: ResultsStore) -> None:
+        self.results_store = store
+
+    @staticmethod
+    def _payload(locked: ConfigurationLock) -> dict[str, Any]:
+        return {
+            "source_yaml": locked.source_yaml,
+            "source_yaml_hash": locked.source_yaml_hash,
+            "lock_document": locked.lock_document.decode("utf-8"),
+            "schema_version": locked.schema_version,
+            "configuration_version": locked.configuration_version,
+            "configuration_hash": locked.configuration_hash,
+        }
+
+    @staticmethod
+    def _locked(payload: Mapping[str, Any]) -> ConfigurationLock:
+        return ConfigurationLock(
+            source_yaml=str(payload["source_yaml"]),
+            source_yaml_hash=Hash.model_validate(payload["source_yaml_hash"]),
+            lock_document=str(payload["lock_document"]).encode("utf-8"),
+            schema_version=str(payload["schema_version"]),
+            configuration_version=str(payload["configuration_version"]),
+            configuration_hash=Hash.model_validate(payload["configuration_hash"]),
+        )
+
+    def _locks(self) -> tuple[ConfigurationLock, ...]:
+        return tuple(
+            self._locked(record.decoded_payload())
+            for record in self.results_store.records(RecordType.CONFIGURATION_LOCK)
+        )
 
     def store(self, locked: ConfigurationLock) -> None:
-        digest = locked.configuration_hash.hex
-        existing_hash = self._by_hash.get(digest)
+        existing_version = next(
+            (
+                value
+                for value in self._locks()
+                if value.configuration_version == locked.configuration_version
+            ),
+            None,
+        )
+        if existing_version is not None:
+            if existing_version.configuration_hash != locked.configuration_hash:
+                raise ValueError(
+                    f"configuration version {locked.configuration_version!r} is already registered with different content"
+                )
+            if existing_version != locked:
+                raise ValueError("configuration hash collision with different stored content")
+            return
+        existing_hash = next(
+            (
+                value
+                for value in self._locks()
+                if value.configuration_hash == locked.configuration_hash
+            ),
+            None,
+        )
         if existing_hash is not None:
             if existing_hash != locked:
                 raise ValueError("configuration hash collision with different stored content")
             return
-        existing_version = self._by_version.get(locked.configuration_version)
-        if existing_version is not None and existing_version.configuration_hash != locked.configuration_hash:
-            raise ValueError(
-                f"configuration version {locked.configuration_version!r} is already registered with different content"
-            )
-        self._by_hash[digest] = locked
-        self._by_version[locked.configuration_version] = locked
+        self.results_store.append(
+            RecordType.CONFIGURATION_LOCK,
+            "configuration-lock-v1",
+            self._payload(locked),
+            idempotency_key=f"configuration-version:{locked.configuration_version}",
+        )
 
     def get_by_hash(self, configuration_hash: str) -> ConfigurationLock:
-        try:
-            return self._by_hash[configuration_hash]
-        except KeyError as error:
-            raise KeyError(f"unknown configuration hash {configuration_hash!r}") from error
+        for locked in self._locks():
+            if locked.configuration_hash.hex == configuration_hash:
+                return locked
+        raise KeyError(f"unknown configuration hash {configuration_hash!r}")
 
     def get_by_version(self, configuration_version: str) -> ConfigurationLock:
-        try:
-            return self._by_version[configuration_version]
-        except KeyError as error:
-            raise KeyError(f"unknown configuration version {configuration_version!r}") from error
+        for locked in self._locks():
+            if locked.configuration_version == configuration_version:
+                return locked
+        raise KeyError(f"unknown configuration version {configuration_version!r}")
+
+
+class InMemoryConfigurationRegistry(ResultsStoreConfigurationRegistry):
+    """Compatibility registry backed by the in-memory Results Store."""
+
+    def __init__(self, store: ResultsStore | None = None) -> None:
+        super().__init__(store if store is not None else InMemoryResultsStore())
 
 
 class ConfigurationLockError(ValueError):
