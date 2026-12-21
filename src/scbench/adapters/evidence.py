@@ -275,6 +275,9 @@ class EffectiveSettingsEvidence(ProvenancedModel):
 class ProcessLaunch(ProvenancedModel):
     executable_path: str = Field(min_length=1)
     executable_hash: Hash
+    runtime_closure_hash: Hash | None = None
+    launch_shim_path: str | None = None
+    launch_shim_hash: Hash | None = None
     argv: tuple[str, ...] = Field(min_length=1)
     started_ms_from_run_start: int = Field(ge=0)
     ended_ms_from_run_start: int | None = Field(default=None, ge=0)

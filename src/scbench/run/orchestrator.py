@@ -10,6 +10,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from scbench.adapters.protocol import DiscoveredArtifact, ProcessPlan, ToolAdapter
+from scbench.archive.detail import DetailRole, read_detail_object, write_detail_object
 from scbench.archive.fs import ArtifactArchive
 from scbench.archive.manifest import (
     ArtifactExpectation,
@@ -21,6 +22,7 @@ from scbench.archive.manifest import (
     commit_manifest,
 )
 from scbench.config.models import ExperimentConfiguration, TestConfiguration
+from scbench.collect import CollectionBundle, collect_run, detail_rows, diagnose_root_set
 from scbench.core import (
     EvidenceRef,
     ExperimentalCondition,
@@ -73,6 +75,9 @@ class PipelineContext:
     discovered: tuple[DiscoveredArtifact, ...] = ()
     manifest_entries: tuple[ArtifactManifestEntry, ...] = ()
     normalized: Any | None = None
+    collected: CollectionBundle | None = None
+    detail_objects: dict[str, Any] = field(default_factory=dict)
+    collection_diagnostics: list[dict[str, Any]] = field(default_factory=list)
     exclusion_reason_codes: list[str] = field(default_factory=list)
 
 
@@ -291,15 +296,43 @@ def _status(execution: ExecutionResult, normal_statuses: frozenset[int]) -> RunS
     return RunStatus.COMPLETED
 
 
-def _normalized_task_outcome(normalized: Any, status: RunStatus) -> TaskOutcome | None:
-    if status != RunStatus.COMPLETED or normalized is None:
+def _normalized_task_outcome(
+    collected: CollectionBundle | None, status: RunStatus
+) -> TaskOutcome | None:
+    if status != RunStatus.COMPLETED or collected is None:
         return None
-    value = getattr(normalized, "task_outcome", None)
-    if value is None:
-        return None
-    value = getattr(value, "value", value)
-    if getattr(value, "state", None) == "value":
-        return value.value
+    value = collected.task_outcome
+    return value.value if value.state == "value" else None
+
+
+def _previous_identical_root_ids(
+    results: ResultsStore,
+    archive: ArtifactArchive,
+    *,
+    solution_commit: str,
+    property_level: Any,
+    settings_hash: Hash,
+    image_manifest_digest: Hash,
+) -> tuple[str, ...] | None:
+    """Load the latest comparable run's root IDs, when identity inputs are known."""
+
+    for envelope in reversed(results.records(RecordType.RUN)):
+        previous = RunRecord.model_validate(envelope.decoded_payload())
+        image = previous.environment.image_manifest_digest if previous.environment is not None else None
+        if (
+            previous.solution_commit != solution_commit
+            or previous.property_level != property_level
+            or previous.assigned_settings.settings_hash != settings_hash
+            or image is None
+            or image.state != "value"
+            or image.value != image_manifest_digest
+        ):
+            continue
+        reference = previous.detail_objects.get(DetailRole.ROOT_GOALS.value)
+        if reference is None:
+            return None
+        frame = read_detail_object(archive, reference)
+        return tuple(str(value) for value in frame.get_column("goal_id").to_list())
     return None
 
 
@@ -435,9 +468,90 @@ class RunOrchestrator:
         context.lifecycle = LifecycleState.NORMALIZING
         try:
             context.normalized = inputs.adapter.normalize(context.discovered, inputs.configuration.rules)
-        except Exception:
+            property_level = inputs.request.valid_property_level()
+            if property_level is None:
+                raise ValueError("normalize stage requires a valid Property_Level")
+            context.collected = collect_run(
+                context.normalized,
+                rules=inputs.configuration.rules,
+                assigned_settings=inputs.assigned_settings,
+                condition=condition,
+                property_level=property_level,
+                is_solver_sweep=inputs.request.run_kind.value == "solver-sweep",
+                out_of_box_defaults=inputs.configuration.out_of_box_defaults.get(tool),
+            )
+            if context.collected.collection_failed:
+                context.exclusion_reason_codes.append("collection-failed")
+            context.exclusion_reason_codes.extend(
+                flag.value for flag in context.collected.effective_settings.exclusion_flags
+            )
+            if context.collected.encodings.missing_inputs:
+                context.exclusion_reason_codes.append("incomplete-artifacts")
+            rows = detail_rows(str(identifier), context.normalized, context.collected)
+            for role in DetailRole:
+                context.detail_objects[role.value] = write_detail_object(
+                    self.archive, role, rows[role.value]
+                )
+            previous_root_ids = _previous_identical_root_ids(
+                self.results,
+                self.archive,
+                solution_commit=execution.source.commit_hash,
+                property_level=property_level,
+                settings_hash=inputs.assigned_settings.settings_hash,
+                image_manifest_digest=plan.image_manifest_digest,
+            )
+            if previous_root_ids is not None:
+                diagnostic = diagnose_root_set(
+                    previous_root_ids,
+                    tuple(root.goal_id for root in context.collected.goals.roots),
+                    identical_inputs=True,
+                )
+                if diagnostic.collection_failed:
+                    context.exclusion_reason_codes.append("collection-failed")
+                    context.collection_diagnostics.append({
+                        "code": "changed-root-goal-set",
+                        "detail": diagnostic.detail,
+                        "previous_root_goal_ids": diagnostic.previous_root_goal_ids,
+                        "current_root_goal_ids": diagnostic.current_root_goal_ids,
+                    })
+            linked_entries = list(context.manifest_entries)
+            for metric in context.collected.encodings.inputs:
+                if metric.artifact_hash is None:
+                    continue
+                for index, entry in enumerate(linked_entries):
+                    if (
+                        entry.logical_kind == "Solver_Input"
+                        and entry.content_hash is not None
+                        and entry.content_hash.hex == metric.artifact_hash
+                    ):
+                        linked_entries[index] = entry.model_copy(update={
+                            "root_goal_id": metric.root_goal_id,
+                            "attempt_node_id": metric.attempt_node_id,
+                            "solver_name": metric.solver_name,
+                            "solver_version": metric.solver_version,
+                            "solver_binary_hash": Hash.from_hex(metric.solver_binary_hash),
+                        })
+                        break
+            for missing in context.collected.encodings.missing_inputs:
+                linked_entries.append(ArtifactManifestEntry(
+                    logical_kind="Solver_Input",
+                    media_type="application/octet-stream",
+                    root_goal_id=missing.root_goal_id,
+                    attempt_node_id=missing.attempt_node_id,
+                    solver_name=missing.solver_name,
+                    expected=True,
+                    state=ArtifactState.MISSING,
+                    missing_reason=missing.reason,
+                ))
+            context.manifest_entries = tuple(linked_entries)
+        except Exception as error:
             context.normalized = None
+            context.collected = None
             context.exclusion_reason_codes.append("collection-failed")
+            context.collection_diagnostics.append({
+                "code": "unreadable-or-invalid-result-artifact",
+                "detail": str(error),
+            })
         self.pipeline.run("normalize", context)
 
         goals = tuple(getattr(context.normalized, "root_goals", ()))
@@ -535,10 +649,39 @@ class RunOrchestrator:
             solution_commit=execution.source.commit_hash,
             run_level_budget_ms=budget,
             run_status=status,
-            task_outcome=_normalized_task_outcome(context.normalized, status),
+            task_outcome=_normalized_task_outcome(context.collected, status),
             environment=inputs.environment,
             execution_evidence=evidence,
-            detail_objects={},
+            detail_objects=context.detail_objects,
+            collection_summary=(
+                {
+                    "counts": context.collected.counts.model_dump(mode="json"),
+                    "attributions": [
+                        item.model_dump(mode="json")
+                        for item in context.collected.attempts.attributions
+                    ],
+                    "is_solver_sweep": context.collected.attempts.is_solver_sweep,
+                    "timings": context.collected.timings.model_dump(mode="json"),
+                    "effective_settings": context.collected.effective_settings.model_dump(mode="json"),
+                    "root_goals_without_attempts": context.collected.encodings.root_goals_without_attempts,
+                }
+                if context.collected is not None
+                else {}
+            ),
+            collection_diagnostics=(
+                tuple(context.collection_diagnostics)
+                + (
+                    tuple(
+                        failure.model_dump(mode="json")
+                        for failure in context.collected.goals.failures
+                    )
+                    if context.collected is not None
+                    else ()
+                )
+            ),
+            mapping_versions=(
+                context.collected.mapping_versions if context.collected is not None else {}
+            ),
             pre_start_checks=inputs.pre_start_checks,
             eligibility_snapshot_at_finalization=EligibilitySnapshot(
                 determined_at=execution.ended_at,

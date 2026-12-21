@@ -89,7 +89,7 @@ DETAIL_SCHEMAS: dict[DetailRole, DetailSchema] = {
         ("run_id", "goal_id", "path", "node_id"),
     ),
     DetailRole.SOLVER_ATTEMPTS: DetailSchema(
-        "solver-attempts-v1",
+        "solver-attempts-v2",
         _schema(
             [
                 ("run_id", pa.string()),
@@ -104,21 +104,23 @@ DETAIL_SCHEMAS: dict[DetailRole, DetailSchema] = {
                 ("solver_time_ms", pa.int64()),
                 ("resource_count", pa.int64()),
                 ("solver_input_hash", pa.string()),
+                ("normalization_json", pa.string()),
                 ("evidence_json", pa.string()),
             ],
             role=DetailRole.SOLVER_ATTEMPTS.value,
-            version="solver-attempts-v1",
+            version="solver-attempts-v2",
         ),
         ("run_id", "goal_id", "node_id", "attempt_id"),
     ),
     DetailRole.SOLVER_INPUTS: DetailSchema(
-        "solver-inputs-v1",
+        "solver-inputs-v2",
         _schema(
             [
                 ("run_id", pa.string()),
                 ("input_id", pa.string()),
                 ("attempt_id", pa.string()),
                 ("goal_id", pa.string()),
+                ("node_id", pa.string()),
                 ("solver_name", pa.string()),
                 ("solver_version", pa.string()),
                 ("solver_binary_hash", pa.string()),
@@ -129,11 +131,12 @@ DETAIL_SCHEMAS: dict[DetailRole, DetailSchema] = {
                 ("declared_symbol_count", pa.int64()),
                 ("counting_rules_version", pa.string()),
                 ("artifact_hash", pa.string()),
+                ("measurement_state_json", pa.string()),
             ],
             role=DetailRole.SOLVER_INPUTS.value,
-            version="solver-inputs-v1",
+            version="solver-inputs-v2",
         ),
-        ("run_id", "goal_id", "attempt_id", "input_id"),
+        ("run_id", "goal_id", "node_id", "attempt_id", "input_id"),
     ),
 }
 

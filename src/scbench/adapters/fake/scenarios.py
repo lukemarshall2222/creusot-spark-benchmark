@@ -547,6 +547,9 @@ def normalize_artifacts(raw_artifacts: tuple[DiscoveredArtifact, ...]) -> Normal
     launch = ProcessLaunch(
         executable_path=FAKE_SOLVER_PATH,
         executable_hash=solver.executable_hash,
+        runtime_closure_hash=solver.runtime_closure.closure_hash,
+        launch_shim_path="/opt/scbench/bin/fake-launch-shim",
+        launch_shim_hash=fake_hash("fake-launch-shim-v1"),
         argv=(FAKE_SOLVER_PATH, "--limit", "1000"),
         started_ms_from_run_start=5,
         ended_ms_from_run_start=25,

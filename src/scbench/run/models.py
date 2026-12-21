@@ -23,6 +23,7 @@ from scbench.core import (
     Tool,
     UtcInstant,
     Unavailable,
+    VersionedRuleRef,
     canonical_payload_bytes,
     content_hash,
 )
@@ -342,6 +343,9 @@ class RunRecord(StrictModel):
     environment: EnvironmentRecord | None = None
     execution_evidence: RunExecutionEvidence
     detail_objects: dict[str, DetailObjectRef] = Field(default_factory=dict)
+    collection_summary: dict[str, Any] = Field(default_factory=dict)
+    collection_diagnostics: tuple[dict[str, Any], ...] = ()
+    mapping_versions: dict[str, VersionedRuleRef] = Field(default_factory=dict)
     pre_start_checks: tuple[CheckResult, ...] = ()
     eligibility_snapshot_at_finalization: EligibilitySnapshot
 

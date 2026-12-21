@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 
 from scbench.adapters.fake import FakeScenario, FakeToolAdapter, create_scenario_artifacts
-from scbench.archive import FilesystemArchive
+from scbench.archive import FilesystemArchive, read_detail_object
 from scbench.core import Hash, RunStatus, content_hash
 from scbench.corpus.models import ConfigurationVersionReference, TaskVersion
 from scbench.execution import (
@@ -145,6 +145,12 @@ def test_frontend_forgery_is_not_collected_and_test_vectors_continue(tmp_path: P
     assert forged_entries[0]["producer_stage"] == "front-end"
     assert any(entry["logical_kind"] == "fake-results" and entry.get("content_hash", {}).get("hex") != forged_hash for entry in manifest["entries"])
     assert len(results.records(RecordType.RUN)) == 1
+    assert set(outcome.record.detail_objects) == {
+        "root-goals", "attempt-trees", "solver-attempts", "solver-inputs"
+    }
+    assert read_detail_object(archive, outcome.record.detail_objects["root-goals"]).height == 2
+    assert read_detail_object(archive, outcome.record.detail_objects["solver-attempts"]).height == 2
+    assert outcome.record.mapping_versions["goal_category"].version == "1"
 
 
 def test_restart_recovery_finalizes_one_tool_error_record(tmp_path: Path) -> None:
