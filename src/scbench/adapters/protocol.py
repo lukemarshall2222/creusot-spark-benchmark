@@ -22,6 +22,7 @@ from scbench.core import (
     Hash,
     LineClass,
     MutationKind,
+    SourceLocation,
     StrictModel,
     Tool,
     VersionedRuleRef,
@@ -220,11 +221,53 @@ class EnvironmentProbe(StrictModel):
     evidence: tuple[str, ...] = Field(min_length=1)
 
 
+class InspectedProofSetting(StrictModel):
+    """One proof-affecting value read from a configured Solution location."""
+
+    name: str = Field(min_length=1)
+    value: str | int | bool
+    location: SourceLocation
+
+
+class InspectedDependency(StrictModel):
+    """A dependency resolved by the adapter's package/project inspection."""
+
+    name: str = Field(min_length=1)
+    version: str | None = None
+    location: SourceLocation
+    inside_source_snapshot: bool = True
+    procedural_macro: bool = False
+    vendored_content_hash: Hash | None = None
+
+
+class InspectedLockfile(StrictModel):
+    location: SourceLocation
+    content_hash: Hash
+    expected_content_hash: Hash | None = None
+    matches_vendored_snapshot: bool
+
+
+class InspectedAdaImport(StrictModel):
+    project: str = Field(min_length=1)
+    location: SourceLocation
+    pinned: bool
+
+
 class SolutionInspection(StrictModel):
+    """Typed pre-start evidence from the exact Solution commit.
+
+    Locations are part of the protocol so policy checks never need to parse
+    adapter-formatted diagnostic strings.
+    """
+
     commit: str = Field(min_length=1)
     source_files: tuple[str, ...]
-    proof_affecting_settings: dict[str, str]
-    build_policy_violations: tuple[str, ...]
+    proof_affecting_settings: tuple[InspectedProofSetting, ...] = ()
+    build_scripts: tuple[SourceLocation, ...] = ()
+    dependencies: tuple[InspectedDependency, ...] = ()
+    lockfile: InspectedLockfile | None = None
+    ada_external_commands: tuple[SourceLocation, ...] = ()
+    ada_imports: tuple[InspectedAdaImport, ...] = ()
 
 
 class LineClassificationResult(StrictModel):

@@ -218,8 +218,6 @@ class FakeToolAdapter:
         return SolutionInspection(
             commit=commit_name,
             source_files=files,
-            proof_affecting_settings={},
-            build_policy_violations=(),
         )
 
     def probe_environment(self, image: str) -> EnvironmentProbe:
