@@ -1,0 +1,2 @@
+unit.adb:10:4: medium: assertion [SCBENCH id=VC_PARTIAL kind=assertion]
+unit.adb:bad: malformed proved result

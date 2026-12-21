@@ -1,0 +1,6 @@
+{
+  "checks": [
+    {"id":"SPARK_VC_1","file":"unit.adb","line":10,"column":7,"kind":"division check","status":"proved","solver":"scbench-cvc5","time_ms":125,"steps":42},
+    {"id":"SPARK_FLOW_1","file":"unit.ads","line":3,"kind":"Global flow check","status":"proved"}
+  ]
+}

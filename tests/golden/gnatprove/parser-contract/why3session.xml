@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<why3session>
+  <goal name="VC_DIVISION">
+    <proof prover="scbench-cvc5" status="valid" time="0.125" steps="42"/>
+    <transf name="split_vc" origin="automatic-strategy">
+      <goal name="VC_DIVISION.1"/>
+      <goal name="VC_DIVISION.2"/>
+    </transf>
+  </goal>
+  <goal name="VC_ASSERT">
+    <proof prover="scbench-cvc5" status="unknown" time="1.0" steps="500"/>
+    <proof prover="scbench-z3" status="timeout" time="2.0"/>
+  </goal>
+</why3session>

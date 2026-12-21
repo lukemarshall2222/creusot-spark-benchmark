@@ -1,0 +1,22 @@
+{
+  "version": "2.1.0",
+  "runs": [{
+    "tool": {"driver": {"name": "GNATprove representative contract"}},
+    "results": [
+      {
+        "ruleId": "VC_ASSERT",
+        "level": "warning",
+        "message": {"text": "assertion not proved"},
+        "locations": [{"physicalLocation": {"artifactLocation": {"uri": "unit.adb"}, "region": {"startLine": 14, "startColumn": 4}}}],
+        "properties": {"vc_id": "VC_ASSERT", "kind": "assertion", "status": "not proved", "prover": "scbench-cvc5", "time_ms": 1000, "steps": 500}
+      },
+      {
+        "ruleId": "VC_PRE",
+        "level": "note",
+        "message": {"text": "precondition justified"},
+        "locations": [{"physicalLocation": {"artifactLocation": {"uri": "unit.adb"}, "region": {"startLine": 22, "startColumn": 4}}}],
+        "properties": {"vc_id": "VC_PRE", "kind": "precondition", "status": "justified", "justified": true}
+      }
+    ]
+  }]
+}

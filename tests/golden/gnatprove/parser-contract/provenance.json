@@ -1,0 +1,9 @@
+{
+  "fixture_kind": "representative-parser-contract",
+  "schema_version": "gnatprove-parser-contract-v1",
+  "source": "hand-authored from public output-shape constraints recorded in design.md",
+  "pinned_binary_capture": false,
+  "capability_evidence": false,
+  "proprietary_content": false,
+  "warning": "These fixtures must never mark a pinned GNATprove capability passed."
+}

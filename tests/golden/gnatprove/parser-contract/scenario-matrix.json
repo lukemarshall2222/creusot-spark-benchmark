@@ -1,0 +1,11 @@
+{
+  "fixture_kind": "representative-parser-contract",
+  "capability_evidence": false,
+  "verification": ["fully-proved", "partially-proved", "timeout", "abnormal-exit"],
+  "raw_statuses": ["valid", "invalid", "unknown", "timeout", "step limit", "interrupted", "error", "justified"],
+  "categories": ["runtime check", "assertion", "loop invariant", "precondition", "postcondition", "termination", "uncategorized", "flow", "initialization"],
+  "strategy_shapes": ["sequential-provers", "parallel-provers", "split-goals"],
+  "cache": ["miss", "hit"],
+  "artifacts": ["missing", "malformed", "Justified", "pragma Assume", "pragma Annotate False_Positive", "pragma Annotate Intentional", "SPARK_Mode Off", "Global", "Depends"],
+  "test_vectors": ["pass", "mismatch", "expected-error", "timeout", "compile-failure"]
+}

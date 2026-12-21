@@ -48,6 +48,7 @@ class Capability(StrEnum):
 
 
 class ControlledStrategyModeKind(StrEnum):
+    GNATPROVE_EXPLICIT = "gnatprove-explicit"
     CONSTRAINED_WHY3FIND = "constrained-why3find"
     HARNESS_DRIVEN_WHY3 = "harness-driven-why3"
 
