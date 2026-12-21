@@ -60,10 +60,22 @@ class RunRecordReference(StrictModel):
     content_hash: Hash
 
 
+class RecordedMutatedInput(StrictModel):
+    """One deterministic mutation input required for reproduction."""
+
+    input_id: str = Field(min_length=1)
+    input_kind: Literal["source-tree", "solver-input"]
+    base_content_hash: Hash
+    recorded_content_hash: Hash
+
+
 class MutationReference(StrictModel):
     mutation_id: str = Field(min_length=1)
     kind: str = Field(min_length=1)
     settings_changes: dict[str, Any] = Field(default_factory=dict)
+    mutation_seed: int | None = Field(default=None, ge=0)
+    generator_version: str | None = None
+    mutated_inputs: tuple[RecordedMutatedInput, ...] = ()
 
 
 class RunRequest(StrictModel):
@@ -86,6 +98,8 @@ class RunRequest(StrictModel):
     base_run: RunRecordReference | None = None
     mutation: MutationReference | None = None
     reproduction: RunRecordReference | None = None
+    # Reproductions retain their own kind while replaying the original sweep.
+    is_solver_sweep: bool = False
     change_request_id: str | None = None
     supplied_settings: dict[str, Any] = Field(default_factory=dict)
 
@@ -326,6 +340,66 @@ class RunExecutionEvidence(StrictModel):
         return self
 
 
+class ReproductionOutcome(StrictModel):
+    kind: Literal["task-outcome", "run-status"]
+    value: str = Field(min_length=1)
+
+
+class RootGoalDifference(StrictModel):
+    goal_id: str = Field(min_length=1)
+    recorded_outcome: str | None = None
+    reproduced_outcome: str | None = None
+
+
+class TimingToleranceSnapshot(StrictModel):
+    absolute_ms: str | None = None
+    relative: str | None = None
+
+
+class TimingDifference(StrictModel):
+    recorded_ms: int | None = None
+    reproduced_ms: int | None = None
+    difference_ms: int | None = None
+    tolerance: TimingToleranceSnapshot | None = None
+    within_tolerance: bool | None = None
+    comparable: bool
+    not_comparable_reasons: tuple[str, ...] = ()
+
+
+class HostAttributeDifference(StrictModel):
+    attribute: str = Field(min_length=1)
+    recorded: Any
+    measured: Any
+
+
+class ReproductionComparison(StrictModel):
+    recorded_outcome: ReproductionOutcome
+    reproduced_outcome: ReproductionOutcome
+    outcome_matches: bool
+    differing_root_goals: tuple[RootGoalDifference, ...] = ()
+    recorded_only_root_goals: tuple[RootGoalDifference, ...] = ()
+    reproduced_only_root_goals: tuple[RootGoalDifference, ...] = ()
+    wall_clock: TimingDifference
+    total_solver_cpu: TimingDifference
+    host_attribute_differences: tuple[HostAttributeDifference, ...] = ()
+
+    @property
+    def matches(self) -> bool:
+        return (
+            self.outcome_matches
+            and not self.differing_root_goals
+            and not self.recorded_only_root_goals
+            and not self.reproduced_only_root_goals
+        )
+
+
+class ReproductionMetadata(StrictModel):
+    original_run_record_id: UUID
+    requester: RunRequester
+    applied_correction_ids: tuple[UUID, ...] = ()
+    comparison: ReproductionComparison
+
+
 class RunRecord(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -356,6 +430,7 @@ class RunRecord(StrictModel):
     mapping_versions: dict[str, VersionedRuleRef] = Field(default_factory=dict)
     pre_start_checks: tuple[CheckResult, ...] = ()
     exclusion_flags: tuple[ExclusionFlag, ...] = ()
+    reproduction_metadata: ReproductionMetadata | None = None
     eligibility_snapshot_at_finalization: EligibilitySnapshot
 
 
@@ -364,7 +439,7 @@ class RefusedRunRecord(StrictModel):
 
     request: RunRequest
     refused_at: UtcInstant
-    configuration: ConfigurationVersionReference
+    configuration: ConfigurationVersionReference | None
     failed_checks: tuple[CheckResult, ...]
     blocked_checks: tuple[CheckResult, ...]
     valid_experimental_condition: ExperimentalCondition | None

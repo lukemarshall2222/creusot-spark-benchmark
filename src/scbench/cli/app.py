@@ -89,3 +89,8 @@ def repo_check_command(
                 typer.echo(f"{commit}: {failure.code}: {failure.message}", err=True)
         raise typer.Exit(code=1)
     typer.echo(f"repo-check passed for {len(selected)} commit(s)")
+
+
+from scbench.cli.commands import register_commands
+
+register_commands(app)

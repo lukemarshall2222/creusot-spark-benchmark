@@ -144,6 +144,9 @@ class ConfigurationVersionReference(StrictModel):
 class TaskVersionReference(StrictModel):
     task_id: str = Field(min_length=1)
     version: str = Field(min_length=1)
+    # Run Records include the immutable Task hash. Request documents created
+    # before resolution may omit it; reproduction refuses such an old record.
+    content_hash: Hash | None = None
 
 
 class TaskVersion(TaskDefinition):

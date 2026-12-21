@@ -169,6 +169,8 @@ class RunExecutionInputs:
     unequal_training: UnequalTrainingEvidence | None = None
     assignment_condition: AssignmentCondition | None = None
     pilot_membership: RunPilotMembership | None = None
+    # Reproduction injects its exact comparison before the one immutable append.
+    record_finalizer: Callable[[RunRecord], RunRecord] | None = None
 
 
 @dataclass(frozen=True)
@@ -586,6 +588,13 @@ class RunOrchestrator:
         tool = inputs.request.valid_tool()
         if condition is None or tool is None or inputs.request.solution_commit is None:
             raise ValueError("RunOrchestrator accepts only requests that passed pre-start checks")
+        is_solver_sweep = (
+            inputs.request.run_kind.value == "solver-sweep"
+            or (
+                inputs.request.run_kind.value == "reproduction"
+                and inputs.request.is_solver_sweep
+            )
+        )
         (
             sign_off_condition,
             unequal_training,
@@ -615,7 +624,7 @@ class RunOrchestrator:
             )
         sweep_plan: NativeSweepPlan | None = None
         execution_plans: tuple[ExecutionPlan, ...]
-        if inputs.request.run_kind.value == "solver-sweep":
+        if is_solver_sweep:
             cold_plan = build_cold_plan(
                 inputs.request.run_kind,
                 inputs.cache_inspections,
@@ -877,7 +886,7 @@ class RunOrchestrator:
                 assigned_settings=inputs.assigned_settings,
                 condition=condition,
                 property_level=property_level,
-                is_solver_sweep=inputs.request.run_kind.value == "solver-sweep",
+                is_solver_sweep=is_solver_sweep,
                 out_of_box_defaults=inputs.configuration.out_of_box_defaults.get(tool),
             )
             if context.collected.collection_failed:
@@ -1073,7 +1082,11 @@ class RunOrchestrator:
         record = RunRecord(
             execution_id=identifier,
             request=inputs.request,
-            task_version=TaskVersionReference(task_id=inputs.task.task_id, version=inputs.task.version),
+            task_version=TaskVersionReference(
+                task_id=inputs.task.task_id,
+                version=inputs.task.version,
+                content_hash=inputs.task.content_hash,
+            ),
             tool=tool,
             property_level=inputs.request.valid_property_level(),
             experimental_condition=condition,
@@ -1083,7 +1096,7 @@ class RunOrchestrator:
             solution_commit=execution.source.commit_hash,
             solution_committer_timestamp_utc=committer_timestamp,
             run_level_budget_ms=budget,
-            is_solver_sweep=inputs.request.run_kind.value == "solver-sweep",
+            is_solver_sweep=is_solver_sweep,
             run_status=status,
             task_outcome=_normalized_task_outcome(context.collected, status),
             environment=inputs.environment,
@@ -1165,6 +1178,8 @@ class RunOrchestrator:
                 ),
             }
         )
+        if inputs.record_finalizer is not None:
+            record = inputs.record_finalizer(record)
         self.pipeline.run("record", context)
         envelope = self.results.append(
             RecordType.RUN,
@@ -1269,7 +1284,11 @@ class RunOrchestrator:
         record = RunRecord(
             execution_id=execution_id,
             request=request,
-            task_version=TaskVersionReference(task_id=inputs.task.task_id, version=inputs.task.version),
+            task_version=TaskVersionReference(
+                task_id=inputs.task.task_id,
+                version=inputs.task.version,
+                content_hash=inputs.task.content_hash,
+            ),
             tool=tool,
             property_level=property_level,
             experimental_condition=condition,
