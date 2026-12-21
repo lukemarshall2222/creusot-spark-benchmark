@@ -26,6 +26,7 @@ from scbench.collect.goals import GoalCollection, collect_goals
 from scbench.collect.outcome import classify_task_outcome
 from scbench.collect.timing import TimingCollection, collect_timings
 from scbench.strategy.limits import solver_attempts
+from scbench.sweep.unique import UniqueSolverCounts, derive_unique_solver_counts
 
 
 class CollectionBundle(StrictModel):
@@ -33,6 +34,7 @@ class CollectionBundle(StrictModel):
     task_outcome: Unavailable[TaskOutcome]
     counts: GoalCounts
     attempts: AttemptCollection
+    unique_solver_counts: UniqueSolverCounts
     timings: TimingCollection
     effective_settings: EffectiveSettingsVerification
     encodings: EncodingCollection
@@ -63,6 +65,11 @@ def collect_run(
     category_rule = _rule(rules.goal_category_mappings, run, category_fallback)
     goals = collect_goals(run, outcome_mapping=outcome_rule)
     attempts = collect_attempts(run, goals, is_solver_sweep=is_solver_sweep)
+    unique_solver_counts = derive_unique_solver_counts(
+        run,
+        tuple(assigned_settings.prover_settings.solvers),
+        is_solver_sweep=is_solver_sweep,
+    )
     trees = {root.goal_id: root.attempt_tree for root in run.root_goals}
     counts = collect_counts(
         run.tool,
@@ -90,6 +97,7 @@ def collect_run(
         ),
         counts=counts,
         attempts=attempts,
+        unique_solver_counts=unique_solver_counts,
         timings=timing,
         effective_settings=effective,
         encodings=encodings,

@@ -310,8 +310,13 @@ class FakeToolAdapter:
         self, run_request: object, assigned_settings: object
     ) -> Sequence[ProcessPlan]:
         del run_request
-        solvers = _setting(assigned_settings, "solvers", ("fake-solver",))
-        limit = int(_setting(assigned_settings, "limit_ms", 1000))
+        prover_settings = getattr(assigned_settings, "prover_settings", assigned_settings)
+        solvers = _setting(prover_settings, "solvers", ("fake-solver",))
+        time_setting = _setting(prover_settings, "per_goal_time_limit", None)
+        if time_setting is not None and getattr(time_setting, "state", None) == "value":
+            limit = int(time_setting.value.duration.root)
+        else:
+            limit = int(_setting(assigned_settings, "limit_ms", 1000))
         return tuple(
             ProcessPlan(
                 plan_id=f"fake-sweep-{solver}",

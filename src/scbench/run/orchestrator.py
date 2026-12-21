@@ -33,9 +33,12 @@ from scbench.core import (
     TaskOutcome,
     Tool,
     UtcInstant,
+    WallClockTimeMs,
+    canonical_payload_bytes,
+    content_hash,
 )
 from scbench.corpus.models import ConfigurationVersionReference, TaskVersion, TaskVersionReference
-from scbench.execution.cache import LocationInspection, assess_proof_cache
+from scbench.execution.cache import LocationInspection, assess_proof_cache, build_cold_plan
 from scbench.execution.engine import ExecutionEngine, ExecutionResult, materialize_commit, utc_now_ms
 from scbench.execution.test_vectors import TestPhaseResult, TestResultStatus, TestVectorRunner
 from scbench.execution.probes import count_overlapping_measurements
@@ -69,6 +72,12 @@ from scbench.run.models import (
     RunExecutionEvidence,
     RunRecord,
     RunRequest,
+)
+from scbench.sweep import (
+    NativeSweepInvocationResult,
+    NativeSweepPlan,
+    merge_native_solver_sweep,
+    plan_native_solver_sweep,
 )
 from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
 from scbench.source import (
@@ -109,6 +118,8 @@ class PipelineContext:
     collection_diagnostics: list[dict[str, Any]] = field(default_factory=list)
     exclusion_reason_codes: list[str] = field(default_factory=list)
     normalization_error: str | None = None
+    sweep_executions: tuple[tuple[str, ExecutionResult], ...] = ()
+    sweep_discovered: tuple[tuple[str, tuple[DiscoveredArtifact, ...]], ...] = ()
 
 
 PipelineStage = Callable[[PipelineContext], None]
@@ -372,6 +383,63 @@ def _process_to_execution_plan(
     )
 
 
+def _solver_sweep_plan_hash(plans: tuple[ExecutionPlan, ...]) -> Hash:
+    payload = canonical_payload_bytes([plan.plan_hash for plan in plans])
+    return Hash.from_hex(content_hash("solver-sweep-execution-plan-v1", payload))
+
+
+def _aggregate_sweep_execution(
+    execution_id: UUID,
+    executions: tuple[tuple[str, ExecutionResult], ...],
+) -> ExecutionResult:
+    if not executions:
+        raise ValueError("a Solver Sweep requires at least one invocation execution")
+    first = executions[0][1]
+    stages = tuple(
+        stage.model_copy(update={"stage_id": f"sweep-{index}-{solver}:{stage.stage_id}"})
+        for index, (solver, execution) in enumerate(executions)
+        for stage in execution.stages
+    )
+    return ExecutionResult(
+        execution_id=str(execution_id),
+        source=first.source,
+        stages=stages,
+        started_at=min(execution.started_at for _solver, execution in executions),
+        ended_at=max(execution.ended_at for _solver, execution in executions),
+        wall_time=WallClockTimeMs(
+            root=sum(execution.wall_time.root for _solver, execution in executions)
+        ),
+        timed_out=any(execution.timed_out for _solver, execution in executions),
+        abnormal_exit=any(execution.abnormal_exit for _solver, execution in executions),
+        staging_root=first.staging_root,
+        translation_root=first.translation_root,
+        proof_root=first.proof_root,
+        test_root=first.test_root,
+    )
+
+
+def _prefix_invocation_entries(
+    entries: Iterable[ArtifactManifestEntry],
+    *,
+    ordinal: int,
+    solver: str,
+) -> tuple[ArtifactManifestEntry, ...]:
+    prefix = f"solver-sweep/{ordinal:03d}-{solver}"
+    values: list[ArtifactManifestEntry] = []
+    for entry in entries:
+        path = f"{prefix}/{entry.run_relative_path}" if entry.run_relative_path else None
+        values.append(
+            entry.model_copy(
+                update={
+                    "run_relative_path": path,
+                    "producer_stage": f"solver-sweep:{solver}:{entry.producer_stage or 'run'}",
+                    "solver_name": entry.solver_name or solver,
+                }
+            )
+        )
+    return tuple(values)
+
+
 def _all_regular_paths(root: Path) -> tuple[str, ...]:
     return tuple(
         sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
@@ -536,25 +604,59 @@ class RunOrchestrator:
             raise ValueError(
                 "scored Run refused: adapter lacks name-resolved specification extraction"
             )
-        if condition == ExperimentalCondition.CONTROLLED:
-            process_plan = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
+        sweep_plan: NativeSweepPlan | None = None
+        execution_plans: tuple[ExecutionPlan, ...]
+        if inputs.request.run_kind.value == "solver-sweep":
+            cold_plan = build_cold_plan(
+                inputs.request.run_kind,
+                inputs.cache_inspections,
+                tool_name=tool.value,
+                proof_certificate_mode=inputs.assigned_settings.proof_certificate_mode,
+            )
+            sweep_plan = plan_native_solver_sweep(
+                inputs.adapter,
+                inputs.request,
+                inputs.assigned_settings,
+                cold_plan,
+            )
+            execution_plans = tuple(
+                _process_to_execution_plan(
+                    invocation.process_plan,
+                    request=inputs.request,
+                    configuration=inputs.configuration,
+                    configuration_hash=inputs.configuration_hash,
+                    platform_name=inputs.platform,
+                )
+                for invocation in sweep_plan.invocations
+            )
+            execution_plan_hash = _solver_sweep_plan_hash(execution_plans)
+            image_manifest_digest = execution_plans[0].image_manifest_digest
         else:
-            process_plan = inputs.adapter.plan_verification(inputs.request, inputs.assigned_settings)
-        plan = _process_to_execution_plan(
-            process_plan,
-            request=inputs.request,
-            configuration=inputs.configuration,
-            configuration_hash=inputs.configuration_hash,
-            platform_name=inputs.platform,
-        )
+            if condition == ExperimentalCondition.CONTROLLED:
+                process_plan = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
+            else:
+                process_plan = inputs.adapter.plan_verification(inputs.request, inputs.assigned_settings)
+            plan = _process_to_execution_plan(
+                process_plan,
+                request=inputs.request,
+                configuration=inputs.configuration,
+                configuration_hash=inputs.configuration_hash,
+                platform_name=inputs.platform,
+            )
+            execution_plans = (plan,)
+            execution_plan_hash = plan.plan_hash
+            image_manifest_digest = plan.image_manifest_digest
         budget = _run_budget(inputs)
         self.operations.transition(
             identifier,
             OperationState.RUNNING,
             "planned-and-running",
             {
-                "plan_hash": plan.plan_hash.hex,
-                "plan": plan.model_dump(mode="json"),
+                "plan_hash": execution_plan_hash.hex,
+                "plans": [plan.model_dump(mode="json") for plan in execution_plans],
+                "solver_sweep": (
+                    sweep_plan.model_dump(mode="json") if sweep_plan is not None else None
+                ),
                 "assigned_settings": inputs.assigned_settings.model_dump(mode="json"),
                 "task_version": {"task_id": inputs.task.task_id, "version": inputs.task.version},
                 "adapter_id": inputs.adapter.manifest.adapter_id,
@@ -567,45 +669,124 @@ class RunOrchestrator:
             tool, inputs.adapter.manifest.normal_exit_statuses
         )
         _ensure_task_start_event(self.results, inputs, utc_now_ms())
-        execution = self.engine.execute(
-            plan,
-            execution_id=str(identifier),
-            repository=inputs.repository,
-            commit=inputs.request.solution_commit,
-            workspace=inputs.workspace,
-            budget_ms=budget,
-            network_allowed=plan.network_allowed,
-            environment_allowlist=plan.environment_allowlist,
-            normal_exit_statuses=normal_statuses,
-        )
+        sweep_executions: tuple[tuple[str, ExecutionResult], ...] = ()
+        if sweep_plan is not None:
+            invocation_executions: list[tuple[str, ExecutionResult]] = []
+            for invocation, invocation_plan in zip(
+                sweep_plan.invocations, execution_plans, strict=True
+            ):
+                invocation_execution = self.engine.execute(
+                    invocation_plan,
+                    execution_id=f"{identifier}-sweep-{invocation.ordinal:03d}-{invocation.solver}",
+                    repository=inputs.repository,
+                    commit=inputs.request.solution_commit,
+                    workspace=inputs.workspace,
+                    budget_ms=budget,
+                    network_allowed=False,
+                    environment_allowlist=invocation_plan.environment_allowlist,
+                    normal_exit_statuses=normal_statuses,
+                )
+                invocation_executions.append((invocation.solver, invocation_execution))
+            sweep_executions = tuple(invocation_executions)
+            execution = _aggregate_sweep_execution(identifier, sweep_executions)
+        else:
+            plan = execution_plans[0]
+            execution = self.engine.execute(
+                plan,
+                execution_id=str(identifier),
+                repository=inputs.repository,
+                commit=inputs.request.solution_commit,
+                workspace=inputs.workspace,
+                budget_ms=budget,
+                network_allowed=plan.network_allowed,
+                environment_allowlist=plan.environment_allowlist,
+                normal_exit_statuses=normal_statuses,
+            )
         self.operations.transition(identifier, OperationState.FINALIZING, "execution-ended")
         status = _status(execution, normal_statuses)
-        context = PipelineContext(execution_id=identifier, lifecycle=LifecycleState.COLLECTING, execution=execution)
+        context = PipelineContext(
+            execution_id=identifier,
+            lifecycle=LifecycleState.COLLECTING,
+            execution=execution,
+            sweep_executions=sweep_executions,
+        )
 
-        # Collection is deliberately restricted to the proving-stage output.
-        context.discovered = tuple(inputs.adapter.discover_artifacts(execution.proof_root))
+        # Collection is deliberately restricted to proving-stage output. Sweep
+        # invocations remain separate until each one has been normalized.
+        if sweep_executions:
+            context.sweep_discovered = tuple(
+                (solver, tuple(inputs.adapter.discover_artifacts(item.proof_root)))
+                for solver, item in sweep_executions
+            )
+            context.discovered = tuple(
+                artifact
+                for _solver, artifacts in context.sweep_discovered
+                for artifact in artifacts
+            )
+        else:
+            context.discovered = tuple(inputs.adapter.discover_artifacts(execution.proof_root))
         self.pipeline.run("collect", context)
 
         context.lifecycle = LifecycleState.ARCHIVING
-        proof_root = Path(execution.proof_root)
-        entries = list(archive_expected_artifacts(
-            self.archive,
-            proof_root,
-            _artifact_expectations(inputs.adapter),
-            observed_paths=_all_regular_paths(proof_root),
-        ))
-        entries.extend(_archive_stage_evidence(
-            self.archive,
-            Path(execution.translation_root),
-            prefix="translation",
-            producer_stage="front-end",
-        ))
-        entries.extend(_archive_stage_evidence(
-            self.archive,
-            Path(execution.staging_root) / "telemetry",
-            prefix="telemetry",
-            producer_stage="execution-engine",
-        ))
+        entries: list[ArtifactManifestEntry] = []
+        if sweep_executions:
+            for ordinal, (solver, item) in enumerate(sweep_executions):
+                proof_root = Path(item.proof_root)
+                invocation_entries = archive_expected_artifacts(
+                    self.archive,
+                    proof_root,
+                    _artifact_expectations(inputs.adapter),
+                    observed_paths=_all_regular_paths(proof_root),
+                )
+                entries.extend(
+                    _prefix_invocation_entries(
+                        invocation_entries, ordinal=ordinal, solver=solver
+                    )
+                )
+                entries.extend(
+                    _prefix_invocation_entries(
+                        _archive_stage_evidence(
+                            self.archive,
+                            Path(item.translation_root),
+                            prefix="translation",
+                            producer_stage="front-end",
+                        ),
+                        ordinal=ordinal,
+                        solver=solver,
+                    )
+                )
+                entries.extend(
+                    _prefix_invocation_entries(
+                        _archive_stage_evidence(
+                            self.archive,
+                            Path(item.staging_root) / "telemetry",
+                            prefix="telemetry",
+                            producer_stage="execution-engine",
+                        ),
+                        ordinal=ordinal,
+                        solver=solver,
+                    )
+                )
+        else:
+            proof_root = Path(execution.proof_root)
+            entries.extend(archive_expected_artifacts(
+                self.archive,
+                proof_root,
+                _artifact_expectations(inputs.adapter),
+                observed_paths=_all_regular_paths(proof_root),
+            ))
+            entries.extend(_archive_stage_evidence(
+                self.archive,
+                Path(execution.translation_root),
+                prefix="translation",
+                producer_stage="front-end",
+            ))
+            entries.extend(_archive_stage_evidence(
+                self.archive,
+                Path(execution.staging_root) / "telemetry",
+                prefix="telemetry",
+                producer_stage="execution-engine",
+            ))
         test_phase: TestPhaseResult | None = None
         if inputs.test_runner is not None:
             test_phase = inputs.test_runner.run(
@@ -632,7 +813,52 @@ class RunOrchestrator:
 
         context.lifecycle = LifecycleState.NORMALIZING
         try:
-            context.normalized = inputs.adapter.normalize(context.discovered, inputs.configuration.rules)
+            if context.sweep_discovered:
+                invocation_results: list[NativeSweepInvocationResult] = []
+                execution_by_solver = dict(context.sweep_executions)
+                for solver, discovered in context.sweep_discovered:
+                    refs = tuple(
+                        EvidenceRef(
+                            artifact_hash=artifact.content_hash,
+                            artifact_path=artifact.path,
+                        )
+                        for artifact in discovered
+                    )
+                    item_execution = execution_by_solver[solver]
+                    try:
+                        normalized_invocation = inputs.adapter.normalize(
+                            discovered, inputs.configuration.rules
+                        )
+                    except Exception as error:
+                        invocation_results.append(
+                            NativeSweepInvocationResult(
+                                solver=solver,
+                                artifact_refs=refs,
+                                failure=str(error),
+                            )
+                        )
+                    else:
+                        invocation_results.append(
+                            NativeSweepInvocationResult(
+                                solver=solver,
+                                normalized_run=normalized_invocation,
+                                artifact_refs=refs,
+                            )
+                        )
+                        if _status(item_execution, normal_statuses) != RunStatus.COMPLETED:
+                            context.collection_diagnostics.append({
+                                "code": "solver-sweep-invocation-failed",
+                                "solver": solver,
+                                "run_status": _status(item_execution, normal_statuses).value,
+                            })
+                context.normalized = merge_native_solver_sweep(
+                    invocation_results,
+                    sweep_plan.solvers if sweep_plan is not None else (),
+                )
+            else:
+                context.normalized = inputs.adapter.normalize(
+                    context.discovered, inputs.configuration.rules
+                )
             property_level = inputs.request.valid_property_level()
             if property_level is None:
                 raise ValueError("normalize stage requires a valid Property_Level")
@@ -663,7 +889,7 @@ class RunOrchestrator:
                 solution_commit=execution.source.commit_hash,
                 property_level=property_level,
                 settings_hash=inputs.assigned_settings.settings_hash,
-                image_manifest_digest=plan.image_manifest_digest,
+                image_manifest_digest=image_manifest_digest,
             )
             if previous_root_ids is not None:
                 diagnostic = diagnose_root_set(
@@ -680,14 +906,17 @@ class RunOrchestrator:
                         "current_root_goal_ids": diagnostic.current_root_goal_ids,
                     })
             linked_entries = list(context.manifest_entries)
+            linked_entry_indices: set[int] = set()
             for metric in context.collected.encodings.inputs:
                 if metric.artifact_hash is None:
                     continue
                 for index, entry in enumerate(linked_entries):
                     if (
-                        entry.logical_kind == "Solver_Input"
+                        index not in linked_entry_indices
+                        and entry.logical_kind == "Solver_Input"
                         and entry.content_hash is not None
                         and entry.content_hash.hex == metric.artifact_hash
+                        and (entry.solver_name is None or entry.solver_name == metric.solver_name)
                     ):
                         linked_entries[index] = entry.model_copy(update={
                             "root_goal_id": metric.root_goal_id,
@@ -696,6 +925,7 @@ class RunOrchestrator:
                             "solver_version": metric.solver_version,
                             "solver_binary_hash": Hash.from_hex(metric.solver_binary_hash),
                         })
+                        linked_entry_indices.add(index)
                         break
             for missing in context.collected.encodings.missing_inputs:
                 linked_entries.append(ArtifactManifestEntry(
@@ -840,10 +1070,11 @@ class RunOrchestrator:
             experimental_condition=condition,
             configuration=_configuration_reference(inputs.configuration, inputs.configuration_hash),
             assigned_settings=inputs.assigned_settings,
-            execution_plan_hash=plan.plan_hash,
+            execution_plan_hash=execution_plan_hash,
             solution_commit=execution.source.commit_hash,
             solution_committer_timestamp_utc=committer_timestamp,
             run_level_budget_ms=budget,
+            is_solver_sweep=inputs.request.run_kind.value == "solver-sweep",
             run_status=status,
             task_outcome=_normalized_task_outcome(context.collected, status),
             environment=inputs.environment,
@@ -863,6 +1094,9 @@ class RunOrchestrator:
                         for item in context.collected.attempts.attributions
                     ],
                     "is_solver_sweep": context.collected.attempts.is_solver_sweep,
+                    "unique_solver_counts": context.collected.unique_solver_counts.model_dump(
+                        mode="json"
+                    ),
                     "timings": context.collected.timings.model_dump(mode="json"),
                     "effective_settings": context.collected.effective_settings.model_dump(mode="json"),
                     "root_goals_without_attempts": context.collected.encodings.root_goals_without_attempts,
@@ -1036,6 +1270,7 @@ class RunOrchestrator:
             solution_commit=source.commit_hash,
             solution_committer_timestamp_utc=committer_timestamp,
             run_level_budget_ms=_run_budget(inputs),
+            is_solver_sweep=request.run_kind.value == "solver-sweep",
             run_status=RunStatus.TOOL_ERROR,
             task_outcome=None,
             environment=inputs.environment,

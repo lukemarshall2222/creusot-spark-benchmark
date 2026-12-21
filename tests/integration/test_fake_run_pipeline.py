@@ -21,6 +21,7 @@ from scbench.execution import (
     VectorObservation,
 )
 from scbench.ops import InMemoryOperationsStore, OperationState
+from scbench.run.models import RunKind
 from scbench.run.orchestrator import PipelineRegistry, RunExecutionInputs, RunOrchestrator
 from scbench.run.settings import resolve_assigned_settings
 from scbench.store import InMemoryResultsStore, RecordType
@@ -62,14 +63,21 @@ def scenario_artifacts(tmp_path: Path) -> dict[str, bytes]:
     return {path.relative_to(root).as_posix(): path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
 
-def orchestrator_fixture(tmp_path: Path, behavior: FakeStageBehavior, *, vector_count: int = 1, test_runner: TestVectorRunner | None = None):
+def orchestrator_fixture(
+    tmp_path: Path,
+    behavior: FakeStageBehavior,
+    *,
+    vector_count: int = 1,
+    test_runner: TestVectorRunner | None = None,
+    run_kind: RunKind = RunKind.NORMAL,
+):
     repository = tmp_path / "repo"
     repository.mkdir()
     commit = git_repository(repository)
     configuration = run_configuration()
     digest = configuration_hash()
     task = registered_task(digest, vector_count=vector_count)
-    run_request = request(commit=commit)
+    run_request = request(commit=commit, run_kind=run_kind)
     settings = resolve_assigned_settings(run_request, configuration, task_version=task).settings
     assert settings is not None
     runtime = FakeContainerRuntime({
@@ -195,6 +203,48 @@ def test_execution_id_retry_returns_the_same_terminal_record(tmp_path: Path) -> 
     assert len(results.records(RecordType.TASK_START)) == 1
     assert len(operations.derivations()) == 1
     assert operations.derivations()[0].source_record_id == first.envelope.record_id
+
+
+def test_solver_sweep_uses_cold_native_plan_and_records_complete_attribution(
+    tmp_path: Path,
+) -> None:
+    scenario_root = tmp_path / "sweep-scenario"
+    create_scenario_artifacts(
+        FakeScenario.FULLY_PROVED, scenario_root, solver_name="z3"
+    )
+    artifacts = {
+        path.relative_to(scenario_root).as_posix(): path.read_bytes()
+        for path in scenario_root.rglob("*")
+        if path.is_file()
+    }
+    orchestrator, inputs, runtime, _results, _operations, archive = orchestrator_fixture(
+        tmp_path,
+        FakeStageBehavior(artifacts=artifacts),
+        run_kind=RunKind.SOLVER_SWEEP,
+    )
+
+    outcome = orchestrator.execute(inputs)
+
+    assert outcome.record.is_solver_sweep
+    assert outcome.record.request.run_kind == RunKind.SOLVER_SWEEP
+    assert outcome.record.collection_summary.get("is_solver_sweep") is True, outcome.record.collection_diagnostics
+    unique = outcome.record.collection_summary["unique_solver_counts"]
+    assert unique["solver_counts"]["z3"] == {
+        "state": "value", "value": 2, "reason_code": None, "detail": None
+    }
+    assert len(runtime.requests) == 1
+    assert "--solver=z3" in runtime.requests[0].stage.argv
+    assert "--limit-ms=1000" in runtime.requests[0].stage.argv
+    manifest = json.loads(archive.read_manifest(str(outcome.record.execution_id)))
+    sweep_entries = [
+        entry for entry in manifest["entries"]
+        if entry.get("run_relative_path", "").startswith("solver-sweep/000-z3/")
+    ]
+    assert sweep_entries
+    solver_inputs = [entry for entry in sweep_entries if entry["logical_kind"] == "Solver_Input"]
+    assert len(solver_inputs) == 2
+    assert all(entry["solver_name"] == "z3" for entry in solver_inputs)
+    assert len({entry["root_goal_id"] for entry in solver_inputs}) == 2
 
 
 def test_gate_stage_runs_after_normalization_and_before_recording(tmp_path: Path) -> None:

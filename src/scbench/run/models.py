@@ -341,6 +341,7 @@ class RunRecord(StrictModel):
     solution_commit: str = Field(min_length=40, max_length=64)
     solution_committer_timestamp_utc: UtcInstant | None = None
     run_level_budget_ms: int = Field(ge=0)
+    is_solver_sweep: bool = False
     run_status: RunStatus
     task_outcome: TaskOutcome | None = None
     environment: EnvironmentRecord | None = None

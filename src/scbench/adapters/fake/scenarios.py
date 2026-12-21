@@ -186,6 +186,7 @@ def create_scenario_artifacts(
     staging_root: str | Path,
     *,
     split_variant: Literal["early-success", "split-success"] = "split-success",
+    solver_name: str | None = None,
 ) -> tuple[DiscoveredArtifact, ...]:
     """Materialize deterministic fake raw artifacts for one scenario."""
 
@@ -198,6 +199,8 @@ def create_scenario_artifacts(
         (root / "results.json").write_bytes(b"{not valid json")
     elif scenario != FakeScenario.MISSING_ARTIFACT:
         payload = _scenario_payload(scenario, split_variant)
+        if solver_name is not None:
+            payload["solver"] = solver_name
         (root / "results.json").write_text(
             json.dumps(payload, sort_keys=True, separators=(",", ":")), encoding="utf-8"
         )
@@ -368,7 +371,9 @@ def normalize_artifacts(raw_artifacts: tuple[DiscoveredArtifact, ...]) -> Normal
 
     result_path = result_artifact.path
     source_path = source_artifact.path
-    solver = probe_solver("fake:image")
+    solver = probe_solver("fake:image").model_copy(
+        update={"name": str(payload.get("solver", "fake-solver"))}
+    )
     issues: list[NormalizationIssue] = []
     goals: list[RootGoal] = []
     status_map = {
