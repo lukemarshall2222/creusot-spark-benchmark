@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+ARG BASE_IMAGE
+ARG SOLVER_PAYLOAD_IMAGE
+FROM ${SOLVER_PAYLOAD_IMAGE} AS solver_payload
+FROM ${BASE_IMAGE}
+ARG SPARK_VERSION
+ARG SPARK_ARCHIVE_SHA256
+ARG LIBADALANG_VERSION
+ARG LIBADALANG_ARCHIVE_SHA256
+RUN --mount=type=secret,id=spark_distribution,required=true \
+    test -n "${SPARK_VERSION}" && test -n "${SPARK_ARCHIVE_SHA256}" && \
+    printf '%s  %s\n' "${SPARK_ARCHIVE_SHA256}" /run/secrets/spark_distribution | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/spark && \
+    tar --extract --file=/run/secrets/spark_distribution --directory=/opt/scbench/spark --strip-components=1 --no-same-owner && \
+    test -x /opt/scbench/spark/bin/gnatprove
+RUN --mount=type=secret,id=libadalang_build,required=true \
+    test -n "${LIBADALANG_VERSION}" && test -n "${LIBADALANG_ARCHIVE_SHA256}" && \
+    printf '%s  %s\n' "${LIBADALANG_ARCHIVE_SHA256}" /run/secrets/libadalang_build | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/libadalang && \
+    tar --extract --file=/run/secrets/libadalang_build --directory=/opt/scbench/libadalang --strip-components=1 --no-same-owner
+COPY --from=solver_payload /opt/scbench/solvers /opt/scbench/solvers
+ENV PATH="/opt/scbench/spark/bin:/opt/scbench/solvers/bin:${PATH}"
+LABEL org.scbench.tool="GNATprove" \
+      org.scbench.spark.version="${SPARK_VERSION}" \
+      org.scbench.libadalang.version="${LIBADALANG_VERSION}"
+RUN gnatprove --version && test -d /opt/scbench/solvers

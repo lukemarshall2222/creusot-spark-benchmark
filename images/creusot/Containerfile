@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.7
+ARG BASE_IMAGE
+ARG SOLVER_PAYLOAD_IMAGE
+FROM ${SOLVER_PAYLOAD_IMAGE} AS solver_payload
+FROM ${BASE_IMAGE}
+ARG CREUSOT_VERSION
+ARG CREUSOT_SOURCE_SHA256
+ARG OPAM_VERSION
+ARG OPAM_REPOSITORY_URL
+ARG OPAM_REPOSITORY_COMMIT
+ARG OCAML_VERSION
+ARG WHY3_VERSION
+ARG WHY3FIND_VERSION
+ARG RUST_TOOLCHAIN
+ARG RESOLVED_DRIVER_SHA256
+ENV OPAMYES=1 OPAMCONFIRMLEVEL=unsafe-yes
+RUN opam --version | grep -F "${OPAM_VERSION}"
+RUN --mount=type=secret,id=creusot_source,required=true \
+    test -n "${CREUSOT_VERSION}" && \
+    printf '%s  %s\n' "${CREUSOT_SOURCE_SHA256}" /run/secrets/creusot_source | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/src/creusot && \
+    tar --extract --file=/run/secrets/creusot_source --directory=/opt/scbench/src/creusot --strip-components=1 --no-same-owner && \
+    test -x /opt/scbench/src/creusot/INSTALL
+RUN git clone "${OPAM_REPOSITORY_URL}" /opt/scbench/opam-repository && \
+    git -C /opt/scbench/opam-repository checkout --detach "${OPAM_REPOSITORY_COMMIT}" && \
+    test "$(git -C /opt/scbench/opam-repository rev-parse HEAD)" = "${OPAM_REPOSITORY_COMMIT}" && \
+    opam repository set-url default "file:///opt/scbench/opam-repository" && \
+    opam switch create scbench "${OCAML_VERSION}" && \
+    opam install "why3=${WHY3_VERSION}" "why3find=${WHY3FIND_VERSION}"
+RUN rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal && \
+    rustup default "${RUST_TOOLCHAIN}" && \
+    cd /opt/scbench/src/creusot && \
+    opam exec -- ./INSTALL
+RUN --mount=type=secret,id=resolved_extraction_driver,required=true \
+    printf '%s  %s\n' "${RESOLVED_DRIVER_SHA256}" /run/secrets/resolved_extraction_driver | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/resolved-driver && \
+    tar --extract --file=/run/secrets/resolved_extraction_driver --directory=/opt/scbench/resolved-driver --strip-components=1 --no-same-owner && \
+    test -x /opt/scbench/resolved-driver/bin/scbench-rustc-resolved
+COPY --from=solver_payload /opt/scbench/solvers /opt/scbench/solvers
+ENV PATH="/opt/scbench/resolved-driver/bin:/opt/scbench/solvers/bin:${PATH}" \
+    RUSTUP_TOOLCHAIN="${RUST_TOOLCHAIN}"
+LABEL org.scbench.tool="Creusot" \
+      org.scbench.creusot.version="${CREUSOT_VERSION}" \
+      org.scbench.why3.version="${WHY3_VERSION}" \
+      org.scbench.why3find.version="${WHY3FIND_VERSION}" \
+      org.scbench.rust.toolchain="${RUST_TOOLCHAIN}"
+RUN opam exec -- why3 --version && opam exec -- why3find --version && rustc --version && cargo creusot --version

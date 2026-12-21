@@ -1,0 +1,80 @@
+{
+  "schema_version": "scbench-image-release-v1",
+  "release_id": "REPLACE_ME_RELEASE_ID",
+  "approval_status": "template",
+  "platforms": ["linux/amd64"],
+  "solver_payload": {
+    "builder_image": "REPLACE_ME_BUILDER_IMAGE@sha256:REPLACE_ME_DIGEST",
+    "archive": {
+      "input_id": "solver_payload",
+      "kind": "local-secret",
+      "sha256": "REPLACE_ME_SOLVER_PAYLOAD_SHA256"
+    },
+    "solvers": [
+      {
+        "name": "Alt-Ergo",
+        "reported_version": "REPLACE_ME_ALT_ERGO_VERSION",
+        "executable_path": "/opt/scbench/solvers/bin/alt-ergo",
+        "version_probe": ["/opt/scbench/solvers/bin/alt-ergo", "--version"],
+        "closure": [{"path": "/opt/scbench/solvers/bin/alt-ergo", "role": "executable", "sha256": "REPLACE_ME_ALT_ERGO_SHA256"}]
+      },
+      {
+        "name": "Colibri",
+        "reported_version": "REPLACE_ME_COLIBRI_VERSION",
+        "executable_path": "/opt/scbench/solvers/bin/colibri2",
+        "version_probe": ["/opt/scbench/solvers/bin/colibri2", "--version"],
+        "closure": [{"path": "/opt/scbench/solvers/bin/colibri2", "role": "executable", "sha256": "REPLACE_ME_COLIBRI_SHA256"}]
+      },
+      {
+        "name": "cvc5",
+        "reported_version": "REPLACE_ME_CVC5_VERSION",
+        "executable_path": "/opt/scbench/solvers/bin/cvc5",
+        "version_probe": ["/opt/scbench/solvers/bin/cvc5", "--version"],
+        "closure": [{"path": "/opt/scbench/solvers/bin/cvc5", "role": "executable", "sha256": "REPLACE_ME_CVC5_SHA256"}]
+      },
+      {
+        "name": "Z3",
+        "reported_version": "REPLACE_ME_Z3_VERSION",
+        "executable_path": "/opt/scbench/solvers/bin/z3",
+        "version_probe": ["/opt/scbench/solvers/bin/z3", "--version"],
+        "closure": [{"path": "/opt/scbench/solvers/bin/z3", "role": "executable", "sha256": "REPLACE_ME_Z3_SHA256"}]
+      }
+    ]
+  },
+  "gnatprove": {
+    "base_image": "REPLACE_ME_GNAT_BASE@sha256:REPLACE_ME_DIGEST",
+    "spark_version": "REPLACE_ME_SPARK_VERSION",
+    "spark_distribution": {
+      "input_id": "spark_distribution",
+      "kind": "local-secret",
+      "sha256": "REPLACE_ME_SPARK_ARCHIVE_SHA256"
+    },
+    "libadalang_version": "REPLACE_ME_LIBADALANG_VERSION",
+    "libadalang_build": {
+      "input_id": "libadalang_build",
+      "kind": "local-secret",
+      "sha256": "REPLACE_ME_LIBADALANG_ARCHIVE_SHA256"
+    }
+  },
+  "creusot": {
+    "base_image": "REPLACE_ME_CREUSOT_BASE@sha256:REPLACE_ME_DIGEST",
+    "creusot_version": "REPLACE_ME_CREUSOT_VERSION",
+    "creusot_source": {
+      "input_id": "creusot_source",
+      "kind": "local-secret",
+      "sha256": "REPLACE_ME_CREUSOT_SOURCE_SHA256"
+    },
+    "opam_version": "REPLACE_ME_OPAM_VERSION",
+    "opam_repository_url": "https://REPLACE_ME_APPROVED_OPAM_REPOSITORY",
+    "opam_repository_commit": "REPLACE_ME_FULL_OPAM_REPOSITORY_COMMIT",
+    "ocaml_version": "REPLACE_ME_OCAML_VERSION",
+    "why3_version": "REPLACE_ME_WHY3_VERSION",
+    "why3find_version": "REPLACE_ME_WHY3FIND_VERSION",
+    "rust_toolchain": "REPLACE_ME_RUST_TOOLCHAIN",
+    "resolved_extraction_driver": {
+      "input_id": "resolved_extraction_driver",
+      "kind": "local-secret",
+      "sha256": "REPLACE_ME_RESOLVED_DRIVER_SHA256"
+    }
+  }
+}

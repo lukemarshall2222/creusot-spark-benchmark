@@ -23,6 +23,7 @@ from scbench.adapters.protocol import (
     MutatedSource,
     ProcessPlan,
     ProcessStagePlan,
+    SolverRuntimeCapability,
     SolutionInspection,
     ToolAdapter,
 )
@@ -67,6 +68,7 @@ __all__ = [
     "MutatedSource",
     "ProcessPlan",
     "ProcessStagePlan",
+    "SolverRuntimeCapability",
     "SolutionInspection",
     "ToolAdapter",
 ]

@@ -75,12 +75,28 @@ def fake_capability_report() -> CapabilityReport:
                 ControlledStrategyModeKind.HARNESS_DRIVEN_WHY3,
             }
         ),
+        effective_limits=True,
         stage_separation=True,
         tool_native_sweep=True,
         direct_execution_equivalence=True,
+        runtime_closure=True,
         name_resolved_specification_extraction=True,
         tool_reported_justifications=True,
+        spark_parseability=True,
         tracer_support=True,
+        tracer_overhead=True,
+        solver_launch_forms={"fake-solver": "native"},
+        solver_runtime_identities={
+            "fake-solver": {
+                "executable_hash": fake_hash("fake-solver-executable:4.2-fake"),
+                "closure_hash": fake_hash("fake-solver-closure:4.2-fake"),
+                "launch_form": "native",
+            }
+        },
+        tracer_overhead_ns=1,
+        tracer_overhead_resolution_ns=1,
+        tracer_overhead_source="system-measured",
+        tracer_overhead_clock_type="wall-clock",
         fixture_evidence=fixture_evidence,
     )
 

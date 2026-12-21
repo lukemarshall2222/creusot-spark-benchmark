@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1.7
+ARG PAYLOAD_BUILDER_IMAGE
+FROM ${PAYLOAD_BUILDER_IMAGE} AS unpack
+ARG SOLVER_PAYLOAD_SHA256
+RUN --mount=type=secret,id=solver_payload,required=true \
+    test -n "${SOLVER_PAYLOAD_SHA256}" && \
+    printf '%s  %s\n' "${SOLVER_PAYLOAD_SHA256}" /run/secrets/solver_payload | sha256sum --check --strict && \
+    mkdir -p /payload && \
+    tar --extract --file=/run/secrets/solver_payload --directory=/payload --no-same-owner --no-same-permissions && \
+    test -d /payload/opt/scbench/solvers
+
+FROM scratch
+COPY --from=unpack /payload/opt/scbench/solvers /opt/scbench/solvers

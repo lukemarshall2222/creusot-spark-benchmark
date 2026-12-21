@@ -35,12 +35,16 @@ ADAPTER_MANIFEST_SCHEMA_VERSION = "adapter-manifest-v1"
 
 class Capability(StrEnum):
     CONTROLLED_STRATEGY = "controlled-strategy"
+    EFFECTIVE_LIMITS = "effective-limits"
     STAGE_SEPARATION = "stage-separation"
     TOOL_NATIVE_SWEEP = "tool-native-sweep"
     DIRECT_EXECUTION_EQUIVALENCE = "direct-execution-equivalence"
+    RUNTIME_CLOSURE = "runtime-closure"
     NAME_RESOLVED_SPECIFICATION = "name-resolved-specification-extraction"
     TOOL_REPORTED_JUSTIFICATIONS = "tool-reported-justifications"
+    SPARK_PARSEABILITY = "spark-parseability"
     TRACER_SUPPORT = "tracer-support"
+    TRACER_OVERHEAD = "tracer-overhead"
 
 
 class ControlledStrategyModeKind(StrEnum):
@@ -117,35 +121,86 @@ class SourceFileScope(StrictModel):
     include_project_and_build_files_for_escape_hatches: bool = True
 
 
+class SolverRuntimeCapability(StrictModel):
+    executable_hash: Hash
+    closure_hash: Hash
+    launch_form: Literal["native", "script", "runtime-hosted"]
+
+
 class CapabilityReport(StrictModel):
     """Capabilities proven by fixtures for one exact Tool version."""
 
     controlled_strategy_modes: frozenset[ControlledStrategyModeKind] = Field(default_factory=frozenset)
+    effective_limits: bool = False
     stage_separation: bool
     tool_native_sweep: bool
     direct_execution_equivalence: bool
+    runtime_closure: bool = False
     name_resolved_specification_extraction: bool
     tool_reported_justifications: bool
+    spark_parseability: bool | None = None
     tracer_support: bool
+    tracer_overhead: bool = False
+    solver_launch_forms: dict[str, Literal["native", "script", "runtime-hosted"]] = Field(
+        default_factory=dict
+    )
+    solver_runtime_identities: dict[str, SolverRuntimeCapability] = Field(default_factory=dict)
+    tracer_overhead_ns: int | None = Field(default=None, ge=0)
+    tracer_overhead_resolution_ns: int | None = Field(default=None, ge=0)
+    tracer_overhead_source: Literal["system-measured"] | None = None
+    tracer_overhead_clock_type: Literal["wall-clock"] | None = None
     fixture_evidence: dict[Capability, Hash] = Field(default_factory=dict)
     limitations: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_probe_details(self) -> Self:
+        if self.runtime_closure and not self.solver_launch_forms:
+            raise ValueError("runtime-closure capability requires each Solver launch form")
+        if self.runtime_closure and set(self.solver_runtime_identities) != set(self.solver_launch_forms):
+            raise ValueError("runtime-closure capability requires identities for every Solver")
+        if self.tracer_overhead and (
+            self.tracer_overhead_ns is None
+            or self.tracer_overhead_resolution_ns is None
+            or self.tracer_overhead_source is None
+            or self.tracer_overhead_clock_type is None
+        ):
+            raise ValueError("tracer-overhead capability requires value, resolution, source, and clock type")
+        if not self.tracer_overhead and any(
+            value is not None
+            for value in (
+                self.tracer_overhead_ns,
+                self.tracer_overhead_resolution_ns,
+                self.tracer_overhead_source,
+                self.tracer_overhead_clock_type,
+            )
+        ):
+            raise ValueError("tracer overhead cannot be recorded when its fixture did not pass")
+        return self
 
     def available(self) -> frozenset[Capability]:
         values: set[Capability] = set()
         if self.controlled_strategy_modes:
             values.add(Capability.CONTROLLED_STRATEGY)
+        if self.effective_limits:
+            values.add(Capability.EFFECTIVE_LIMITS)
         if self.stage_separation:
             values.add(Capability.STAGE_SEPARATION)
         if self.tool_native_sweep:
             values.add(Capability.TOOL_NATIVE_SWEEP)
         if self.direct_execution_equivalence:
             values.add(Capability.DIRECT_EXECUTION_EQUIVALENCE)
+        if self.runtime_closure:
+            values.add(Capability.RUNTIME_CLOSURE)
         if self.name_resolved_specification_extraction:
             values.add(Capability.NAME_RESOLVED_SPECIFICATION)
         if self.tool_reported_justifications:
             values.add(Capability.TOOL_REPORTED_JUSTIFICATIONS)
+        if self.spark_parseability:
+            values.add(Capability.SPARK_PARSEABILITY)
         if self.tracer_support:
             values.add(Capability.TRACER_SUPPORT)
+        if self.tracer_overhead:
+            values.add(Capability.TRACER_OVERHEAD)
         return frozenset(values)
 
     def missing(self, required: Sequence[Capability]) -> tuple[Capability, ...]:
