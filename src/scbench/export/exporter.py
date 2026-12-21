@@ -302,6 +302,7 @@ class SnapshotExporter:
                 },
                 "records": {kind.value: rows_by_type[kind] for kind in record_types},
             }
+            self.fault_injector("serialization")
             json_path.write_bytes(canonical_payload_bytes(document))
             self.fault_injector("after-json-write")
 
@@ -327,8 +328,10 @@ class SnapshotExporter:
             (csv_root / "manifest.json").write_bytes(canonical_payload_bytes(csv_manifest))
             self.schemas.publish(temporary / "schemas")
             self.fault_injector("after-csv-write")
+            self.fault_injector("schema-validation")
             self._verify_temporary(json_path, tuple(csv_paths))
             self.fault_injector("before-publication")
+            self.fault_injector("publication")
             os.replace(temporary, destination_path)
             return ExportResult(
                 destination=destination_path,
