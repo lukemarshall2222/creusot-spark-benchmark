@@ -1,0 +1,2618 @@
+{
+  "$defs": {
+    "AdaProjectRestrictions": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_external_commands": {
+          "default": false,
+          "title": "Allow External Commands",
+          "type": "boolean"
+        },
+        "allowed_imported_projects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Imported Projects",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "allowed_tool_packages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Tool Packages",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "title": "AdaProjectRestrictions",
+      "type": "object"
+    },
+    "AdapterPin": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_version": {
+          "minLength": 1,
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "fixture_suite_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "package_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        },
+        "tool_version": {
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_version",
+        "adapter_version",
+        "package_hash",
+        "fixture_suite_hash"
+      ],
+      "title": "AdapterPin",
+      "type": "object"
+    },
+    "AlignmentValue": {
+      "additionalProperties": false,
+      "properties": {
+        "aligned": {
+          "title": "Aligned",
+          "type": "boolean"
+        },
+        "creusot": {
+          "minLength": 1,
+          "title": "Creusot",
+          "type": "string"
+        },
+        "gnatprove": {
+          "minLength": 1,
+          "title": "Gnatprove",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "gnatprove",
+        "creusot",
+        "aligned"
+      ],
+      "title": "AlignmentValue",
+      "type": "object"
+    },
+    "AlternativeSolver": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/SolverIdentity"
+        },
+        "solver": {
+          "minLength": 1,
+          "title": "Solver",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "solver",
+        "version",
+        "identity"
+      ],
+      "title": "AlternativeSolver",
+      "type": "object"
+    },
+    "Approvable_ConfigDurationMs_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[ConfigDurationMs]",
+      "type": "object"
+    },
+    "Approvable_ControlReplayPolicy_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/ControlReplayPolicy"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[ControlReplayPolicy]",
+      "type": "object"
+    },
+    "Approvable_CounterbalancingDesign_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/CounterbalancingDesign"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[CounterbalancingDesign]",
+      "type": "object"
+    },
+    "Approvable_DecimalString_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/DecimalString"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[DecimalString]",
+      "type": "object"
+    },
+    "Approvable_EffortClockSettings_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/EffortClockSettings"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[EffortClockSettings]",
+      "type": "object"
+    },
+    "Approvable_LauncherPolicy_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/LauncherPolicy"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[LauncherPolicy]",
+      "type": "object"
+    },
+    "Approvable_PerformanceQualification_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/PerformanceQualification"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[PerformanceQualification]",
+      "type": "object"
+    },
+    "Approvable_ProofCertificateMode_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/ProofCertificateMode"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[ProofCertificateMode]",
+      "type": "object"
+    },
+    "Approvable_VersionedRuleRef_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/VersionedRuleRef"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[VersionedRuleRef]",
+      "type": "object"
+    },
+    "Approvable_bool_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[bool]",
+      "type": "object"
+    },
+    "Approvable_dict_MutationKind__int__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/MutationKind"
+          },
+          "title": "Value",
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[dict[MutationKind, int]]",
+      "type": "object"
+    },
+    "Approvable_dict_Tool__list_ControlledStrategyMode___": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/ControlledStrategyMode"
+            },
+            "type": "array"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Tool"
+          },
+          "title": "Value",
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[dict[Tool, list[ControlledStrategyMode]]]",
+      "type": "object"
+    },
+    "Approvable_frozenset_int__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Value",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[frozenset[int]]",
+      "type": "object"
+    },
+    "Approvable_frozenset_str__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Value",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[frozenset[str]]",
+      "type": "object"
+    },
+    "Approvable_int_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[int]",
+      "type": "object"
+    },
+    "Approvable_list_SolverIdentity__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/SolverIdentity"
+          },
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[list[SolverIdentity]]",
+      "type": "object"
+    },
+    "Approvable_str_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[str]",
+      "type": "object"
+    },
+    "ApprovalStatus": {
+      "enum": [
+        "proposed",
+        "approved"
+      ],
+      "title": "ApprovalStatus",
+      "type": "string"
+    },
+    "ArtifactDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "path_pattern": {
+          "minLength": 1,
+          "title": "Path Pattern",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "path_pattern"
+      ],
+      "title": "ArtifactDefinition",
+      "type": "object"
+    },
+    "BuildCodePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "ada": {
+          "$ref": "#/$defs/AdaProjectRestrictions"
+        },
+        "allow_build_rs": {
+          "default": false,
+          "title": "Allow Build Rs",
+          "type": "boolean"
+        },
+        "crate_allowlist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Crate Allowlist",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "procedural_macro_allowlist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Procedural Macro Allowlist",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "require_hashed_cargo_lock": {
+          "default": true,
+          "title": "Require Hashed Cargo Lock",
+          "type": "boolean"
+        },
+        "vendored_crates": {
+          "items": {
+            "$ref": "#/$defs/VendoredCrate"
+          },
+          "title": "Vendored Crates",
+          "type": "array"
+        }
+      },
+      "title": "BuildCodePolicy",
+      "type": "object"
+    },
+    "BundledSolver": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/DefaultSource"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "source"
+      ],
+      "title": "BundledSolver",
+      "type": "object"
+    },
+    "CompilerSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "compiler": {
+          "minLength": 1,
+          "title": "Compiler",
+          "type": "string"
+        },
+        "compiler_version": {
+          "minLength": 1,
+          "title": "Compiler Version",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "optimization_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Optimization Level"
+        }
+      },
+      "required": [
+        "compiler",
+        "compiler_version"
+      ],
+      "title": "CompilerSettings",
+      "type": "object"
+    },
+    "ConditionConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "controlled_enabled": {
+          "default": true,
+          "title": "Controlled Enabled",
+          "type": "boolean"
+        },
+        "out_of_box_enabled": {
+          "default": true,
+          "title": "Out Of Box Enabled",
+          "type": "boolean"
+        },
+        "prohibit_cross_condition_pooling": {
+          "const": true,
+          "default": true,
+          "title": "Prohibit Cross Condition Pooling",
+          "type": "boolean"
+        }
+      },
+      "title": "ConditionConfiguration",
+      "type": "object"
+    },
+    "ConfigDurationMs": {
+      "description": "An authoring duration normalized to non-negative integer milliseconds.",
+      "title": "ConfigDurationMs",
+      "type": "integer"
+    },
+    "ControlReplayPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "exclude_control_from_mutation_counts": {
+          "title": "Exclude Control From Mutation Counts",
+          "type": "boolean"
+        },
+        "failed_control_action": {
+          "enum": [
+            "exclude-not-comparable",
+            "refuse-mutations"
+          ],
+          "title": "Failed Control Action",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "required",
+        "exclude_control_from_mutation_counts",
+        "failed_control_action"
+      ],
+      "title": "ControlReplayPolicy",
+      "type": "object"
+    },
+    "ControlledStrategyMode": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_id": {
+          "minLength": 1,
+          "title": "Adapter Id",
+          "type": "string"
+        },
+        "command_template": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Command Template",
+          "type": "array"
+        },
+        "effective_limit_evidence": {
+          "minLength": 1,
+          "title": "Effective Limit Evidence",
+          "type": "string"
+        },
+        "fixture_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "adapter_id",
+        "command_template",
+        "effective_limit_evidence",
+        "fixture_hash"
+      ],
+      "title": "ControlledStrategyMode",
+      "type": "object"
+    },
+    "CounterbalancingDesign": {
+      "additionalProperties": false,
+      "properties": {
+        "design_ref": {
+          "$ref": "#/$defs/VersionedRuleRef"
+        },
+        "kind": {
+          "enum": [
+            "latin-square",
+            "balanced-latin-square",
+            "custom"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "novice_participants_per_position": {
+          "minimum": 1,
+          "title": "Novice Participants Per Position",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "novice_participants_per_position",
+        "design_ref"
+      ],
+      "title": "CounterbalancingDesign",
+      "type": "object"
+    },
+    "DecimalString": {
+      "description": "A finite decimal represented as a JSON/YAML string, never a number.",
+      "title": "DecimalString",
+      "type": "string"
+    },
+    "DefaultSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "documentation",
+            "shipped-configuration",
+            "tool-output"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference": {
+          "minLength": 1,
+          "title": "Reference",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "version"
+      ],
+      "title": "DefaultSource",
+      "type": "object"
+    },
+    "EffortClockSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "count_refused_requests": {
+          "default": false,
+          "title": "Count Refused Requests",
+          "type": "boolean"
+        },
+        "end_event": {
+          "enum": [
+            "milestone-commit-time",
+            "milestone-run-end"
+          ],
+          "title": "End Event",
+          "type": "string"
+        },
+        "start_event": {
+          "enum": [
+            "task-start",
+            "first-verifier-invocation"
+          ],
+          "title": "Start Event",
+          "type": "string"
+        },
+        "time_counting_rule": {
+          "$ref": "#/$defs/VersionedRuleRef"
+        }
+      },
+      "required": [
+        "start_event",
+        "end_event",
+        "time_counting_rule"
+      ],
+      "title": "EffortClockSettings",
+      "type": "object"
+    },
+    "ExecutionConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_artifact_lists": {
+          "items": {
+            "$ref": "#/$defs/ExpectedArtifactList"
+          },
+          "title": "Expected Artifact Lists",
+          "type": "array"
+        },
+        "normal_completion_exit_statuses": {
+          "additionalProperties": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Tool"
+          },
+          "title": "Normal Completion Exit Statuses",
+          "type": "object"
+        },
+        "test_configurations": {
+          "items": {
+            "$ref": "#/$defs/TestConfiguration"
+          },
+          "title": "Test Configurations",
+          "type": "array"
+        }
+      },
+      "title": "ExecutionConfiguration",
+      "type": "object"
+    },
+    "ExpectedArtifactList": {
+      "additionalProperties": false,
+      "properties": {
+        "artifacts": {
+          "items": {
+            "$ref": "#/$defs/ArtifactDefinition"
+          },
+          "title": "Artifacts",
+          "type": "array"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        },
+        "tool_version": {
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_version"
+      ],
+      "title": "ExpectedArtifactList",
+      "type": "object"
+    },
+    "ExperienceScale": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "minimum": {
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "rule": {
+          "$ref": "#/$defs/VersionedRuleRef"
+        }
+      },
+      "required": [
+        "rule",
+        "minimum",
+        "maximum"
+      ],
+      "title": "ExperienceScale",
+      "type": "object"
+    },
+    "ExperimentalCondition": {
+      "enum": [
+        "controlled",
+        "out-of-the-box"
+      ],
+      "title": "ExperimentalCondition",
+      "type": "string"
+    },
+    "ExplicitSetting_TimeLimit_": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "state": {
+          "enum": [
+            "value",
+            "not_applicable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ExplicitSetting[TimeLimit]",
+      "type": "object"
+    },
+    "ExplicitSetting_int_": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "state": {
+          "enum": [
+            "value",
+            "not_applicable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ExplicitSetting[int]",
+      "type": "object"
+    },
+    "ExplicitSetting_str_": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "state": {
+          "enum": [
+            "value",
+            "not_applicable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ExplicitSetting[str]",
+      "type": "object"
+    },
+    "ExportSchemaReference": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "CSV",
+            "JSON"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "record_type": {
+          "minLength": 1,
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/VersionedRuleRef"
+        }
+      },
+      "required": [
+        "record_type",
+        "format",
+        "schema"
+      ],
+      "title": "ExportSchemaReference",
+      "type": "object"
+    },
+    "ExportSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "deidentification_policy": {
+          "$ref": "#/$defs/Approvable_VersionedRuleRef_"
+        },
+        "not_applicable_marker": {
+          "minLength": 1,
+          "title": "Not Applicable Marker",
+          "type": "string"
+        },
+        "schemas": {
+          "items": {
+            "$ref": "#/$defs/ExportSchemaReference"
+          },
+          "title": "Schemas",
+          "type": "array"
+        },
+        "unavailable_marker": {
+          "minLength": 1,
+          "title": "Unavailable Marker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unavailable_marker",
+        "not_applicable_marker",
+        "deidentification_policy"
+      ],
+      "title": "ExportSettings",
+      "type": "object"
+    },
+    "GoalCategory": {
+      "enum": [
+        "runtime check",
+        "assertion",
+        "loop invariant",
+        "precondition",
+        "postcondition",
+        "termination",
+        "uncategorized",
+        "flow",
+        "initialization"
+      ],
+      "title": "GoalCategory",
+      "type": "string"
+    },
+    "HardwareClass": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_architecture": {
+          "minLength": 1,
+          "title": "Cpu Architecture",
+          "type": "string"
+        },
+        "cpu_model": {
+          "minLength": 1,
+          "title": "Cpu Model",
+          "type": "string"
+        },
+        "cpuset": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpuset"
+        },
+        "frequency_governor": {
+          "minLength": 1,
+          "title": "Frequency Governor",
+          "type": "string"
+        },
+        "kernel": {
+          "minLength": 1,
+          "title": "Kernel",
+          "type": "string"
+        },
+        "logical_cores": {
+          "minimum": 1,
+          "title": "Logical Cores",
+          "type": "integer"
+        },
+        "machine_type": {
+          "enum": [
+            "bare-metal",
+            "virtual-machine"
+          ],
+          "title": "Machine Type",
+          "type": "string"
+        },
+        "memory_bytes": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Memory Bytes",
+          "type": "integer"
+        },
+        "oci_runtime": {
+          "minLength": 1,
+          "title": "Oci Runtime",
+          "type": "string"
+        },
+        "physical_cores": {
+          "minimum": 1,
+          "title": "Physical Cores",
+          "type": "integer"
+        },
+        "smt": {
+          "enum": [
+            "enabled",
+            "disabled"
+          ],
+          "title": "Smt",
+          "type": "string"
+        },
+        "turbo_boost": {
+          "enum": [
+            "enabled",
+            "disabled"
+          ],
+          "title": "Turbo Boost",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cpu_architecture",
+        "cpu_model",
+        "physical_cores",
+        "logical_cores",
+        "memory_bytes",
+        "kernel",
+        "oci_runtime",
+        "machine_type",
+        "frequency_governor",
+        "turbo_boost",
+        "smt"
+      ],
+      "title": "HardwareClass",
+      "type": "object"
+    },
+    "Hash": {
+      "additionalProperties": false,
+      "description": "A lowercase SHA-256 digest with an explicit algorithm tag.",
+      "properties": {
+        "algorithm": {
+          "const": "sha256",
+          "default": "sha256",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "hex": {
+          "title": "Hex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hex"
+      ],
+      "title": "Hash",
+      "type": "object"
+    },
+    "LauncherPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_launchers": {
+          "title": "Allow Launchers",
+          "type": "boolean"
+        },
+        "allowed_launcher_hashes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Launcher Hashes",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "require_complete_interpreter_chain": {
+          "default": true,
+          "title": "Require Complete Interpreter Chain",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "allow_launchers"
+      ],
+      "title": "LauncherPolicy",
+      "type": "object"
+    },
+    "MaintenanceSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "patch_authorship_policy": {
+          "$ref": "#/$defs/Approvable_str_"
+        },
+        "repair_time_budget": {
+          "$ref": "#/$defs/Approvable_ConfigDurationMs_"
+        },
+        "series_condition_policy": {
+          "$ref": "#/$defs/Approvable_str_"
+        },
+        "source_tracks": {
+          "$ref": "#/$defs/Approvable_frozenset_int__"
+        },
+        "stop_after_unrepaired": {
+          "$ref": "#/$defs/Approvable_bool_"
+        }
+      },
+      "required": [
+        "repair_time_budget",
+        "source_tracks",
+        "patch_authorship_policy",
+        "stop_after_unrepaired",
+        "series_condition_policy"
+      ],
+      "title": "MaintenanceSettings",
+      "type": "object"
+    },
+    "MutationKind": {
+      "enum": [
+        "control",
+        "source-level identifier renaming",
+        "source-level declaration reordering",
+        "solver-query-level symbol renaming",
+        "solver-query-level assertion shuffling",
+        "solver seed change",
+        "Solver version change"
+      ],
+      "title": "MutationKind",
+      "type": "string"
+    },
+    "MutationSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "alternative_solvers": {
+          "items": {
+            "$ref": "#/$defs/AlternativeSolver"
+          },
+          "title": "Alternative Solvers",
+          "type": "array"
+        },
+        "control_replay": {
+          "$ref": "#/$defs/Approvable_ControlReplayPolicy_"
+        },
+        "generator_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/MutationKind"
+          },
+          "title": "Generator Versions",
+          "type": "object"
+        },
+        "mutations_per_kind": {
+          "$ref": "#/$defs/Approvable_dict_MutationKind__int__"
+        },
+        "solver_accepts_random_seed": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Solver Accepts Random Seed",
+          "type": "object"
+        }
+      },
+      "required": [
+        "mutations_per_kind",
+        "control_replay"
+      ],
+      "title": "MutationSettings",
+      "type": "object"
+    },
+    "OutOfBoxDefaults": {
+      "additionalProperties": false,
+      "properties": {
+        "bundled_solvers": {
+          "items": {
+            "$ref": "#/$defs/BundledSolver"
+          },
+          "title": "Bundled Solvers",
+          "type": "array"
+        },
+        "calibration_policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Why3findCalibrationPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "component_sources": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DefaultSource"
+          },
+          "title": "Component Sources",
+          "type": "object"
+        },
+        "settings": {
+          "$ref": "#/$defs/ProverSettings"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        }
+      },
+      "required": [
+        "tool",
+        "settings",
+        "component_sources"
+      ],
+      "title": "OutOfBoxDefaults",
+      "type": "object"
+    },
+    "OutputComparisonRule": {
+      "additionalProperties": false,
+      "properties": {
+        "absolute_tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecimalString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "enum": [
+            "exact-json",
+            "exact-text",
+            "binary",
+            "numeric-tolerance"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "relative_tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecimalString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "OutputComparisonRule",
+      "type": "object"
+    },
+    "ParticipantSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "counterbalancing": {
+          "$ref": "#/$defs/Approvable_CounterbalancingDesign_"
+        },
+        "effort_clock": {
+          "$ref": "#/$defs/Approvable_EffortClockSettings_"
+        },
+        "experience_scale": {
+          "$ref": "#/$defs/ExperienceScale"
+        },
+        "participant_count": {
+          "$ref": "#/$defs/Approvable_int_"
+        },
+        "pilot_participant_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pilot Participant Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "pilot_run_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pilot Run Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required_metadata": {
+          "$ref": "#/$defs/Approvable_frozenset_str__"
+        },
+        "training_hour_tolerance": {
+          "$ref": "#/$defs/Approvable_DecimalString_"
+        }
+      },
+      "required": [
+        "participant_count",
+        "experience_scale",
+        "required_metadata",
+        "counterbalancing",
+        "training_hour_tolerance",
+        "effort_clock"
+      ],
+      "title": "ParticipantSettings",
+      "type": "object"
+    },
+    "PerformanceQualification": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/ExperimentalCondition"
+        },
+        "property_level": {
+          "$ref": "#/$defs/PropertyLevel"
+        }
+      },
+      "required": [
+        "condition",
+        "property_level"
+      ],
+      "title": "PerformanceQualification",
+      "type": "object"
+    },
+    "PerformanceSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "measured_repetitions": {
+          "minimum": 1,
+          "title": "Measured Repetitions",
+          "type": "integer"
+        },
+        "noise_threshold": {
+          "$ref": "#/$defs/DecimalString"
+        },
+        "per_repetition_time_limit": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        },
+        "qualifying_run": {
+          "$ref": "#/$defs/Approvable_PerformanceQualification_"
+        },
+        "quartile_method": {
+          "minLength": 1,
+          "title": "Quartile Method",
+          "type": "string"
+        },
+        "require_exclusive_host": {
+          "$ref": "#/$defs/Approvable_bool_"
+        },
+        "runtime_measure": {
+          "const": "elapsed-wall-clock",
+          "default": "elapsed-wall-clock",
+          "title": "Runtime Measure",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "milliseconds",
+            "microseconds",
+            "nanoseconds"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/PerformanceVariantSettings"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "warmup_repetitions": {
+          "minimum": 0,
+          "title": "Warmup Repetitions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "measured_repetitions",
+        "warmup_repetitions",
+        "per_repetition_time_limit",
+        "noise_threshold",
+        "unit",
+        "quartile_method",
+        "qualifying_run",
+        "require_exclusive_host"
+      ],
+      "title": "PerformanceSettings",
+      "type": "object"
+    },
+    "PerformanceVariantSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/CompilerSettings"
+        },
+        "variant": {
+          "enum": [
+            "spark-checks-enabled",
+            "spark-checks-suppressed",
+            "creusot-release",
+            "unverified-baseline"
+          ],
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variant",
+        "build"
+      ],
+      "title": "PerformanceVariantSettings",
+      "type": "object"
+    },
+    "PlatformImage": {
+      "additionalProperties": false,
+      "properties": {
+        "index_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Hash"
+        },
+        "platform": {
+          "pattern": "^[a-z0-9_]+/[a-z0-9_]+(?:/[a-z0-9_]+)?$",
+          "title": "Platform",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "manifest_digest"
+      ],
+      "title": "PlatformImage",
+      "type": "object"
+    },
+    "ProofAffectingSwitch": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Default"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "precedence": {
+          "minimum": 0,
+          "title": "Precedence",
+          "type": "integer"
+        },
+        "read_locations": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Read Locations",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "name",
+        "default",
+        "read_locations",
+        "precedence"
+      ],
+      "title": "ProofAffectingSwitch",
+      "type": "object"
+    },
+    "ProofCacheLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "proof_state_class": {
+          "enum": [
+            "external-cache",
+            "solution-session",
+            "solution-certificate"
+          ],
+          "title": "Proof State Class",
+          "type": "string"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        },
+        "writable_during_run": {
+          "title": "Writable During Run",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "path",
+        "proof_state_class",
+        "writable_during_run"
+      ],
+      "title": "ProofCacheLocation",
+      "type": "object"
+    },
+    "ProofCertificateMode": {
+      "additionalProperties": false,
+      "properties": {
+        "creusot_mode": {
+          "enum": [
+            "why3find-update",
+            "why3find-force"
+          ],
+          "title": "Creusot Mode",
+          "type": "string"
+        },
+        "gnatprove_manifest_hints": {
+          "enum": [
+            "allow",
+            "ignore"
+          ],
+          "title": "Gnatprove Manifest Hints",
+          "type": "string"
+        },
+        "gnatprove_session_hints": {
+          "enum": [
+            "allow",
+            "ignore"
+          ],
+          "title": "Gnatprove Session Hints",
+          "type": "string"
+        }
+      },
+      "required": [
+        "creusot_mode",
+        "gnatprove_session_hints",
+        "gnatprove_manifest_hints"
+      ],
+      "title": "ProofCertificateMode",
+      "type": "object"
+    },
+    "ProofPolicyConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "affecting_switches": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/ProofAffectingSwitch"
+            },
+            "type": "array"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Tool"
+          },
+          "title": "Affecting Switches",
+          "type": "object"
+        },
+        "cache_locations": {
+          "items": {
+            "$ref": "#/$defs/ProofCacheLocation"
+          },
+          "title": "Cache Locations",
+          "type": "array"
+        },
+        "certificate_mode": {
+          "$ref": "#/$defs/Approvable_ProofCertificateMode_"
+        }
+      },
+      "required": [
+        "certificate_mode"
+      ],
+      "title": "ProofPolicyConfiguration",
+      "type": "object"
+    },
+    "PropertyLevel": {
+      "enum": [
+        "AoRTE",
+        "functional correctness"
+      ],
+      "title": "PropertyLevel",
+      "type": "string"
+    },
+    "ProverSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "goal_splitting": {
+          "$ref": "#/$defs/ExplicitSetting_str_"
+        },
+        "parallelism": {
+          "$ref": "#/$defs/ExplicitSetting_int_"
+        },
+        "per_goal_time_limit": {
+          "$ref": "#/$defs/ExplicitSetting_TimeLimit_"
+        },
+        "proof_affecting_switch_values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Proof Affecting Switch Values",
+          "type": "object"
+        },
+        "proof_strategy": {
+          "$ref": "#/$defs/ExplicitSetting_str_"
+        },
+        "resource_limits": {
+          "items": {
+            "$ref": "#/$defs/SolverResourceLimit"
+          },
+          "title": "Resource Limits",
+          "type": "array"
+        },
+        "solvers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Solvers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "per_goal_time_limit",
+        "proof_strategy",
+        "goal_splitting",
+        "parallelism"
+      ],
+      "title": "ProverSettings",
+      "type": "object"
+    },
+    "ProverStrategyAlignment": {
+      "additionalProperties": false,
+      "properties": {
+        "goal_splitting": {
+          "$ref": "#/$defs/AlignmentValue"
+        },
+        "parallelism": {
+          "$ref": "#/$defs/AlignmentValue"
+        },
+        "proof_strategy": {
+          "$ref": "#/$defs/AlignmentValue"
+        }
+      },
+      "required": [
+        "proof_strategy",
+        "goal_splitting",
+        "parallelism"
+      ],
+      "title": "ProverStrategyAlignment",
+      "type": "object"
+    },
+    "ReproductionSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_hardware_class_difference": {
+          "$ref": "#/$defs/Approvable_bool_"
+        },
+        "goal_count_tolerance": {
+          "$ref": "#/$defs/Tolerance"
+        },
+        "solver_time_tolerance": {
+          "$ref": "#/$defs/Tolerance"
+        },
+        "timing_tolerance": {
+          "$ref": "#/$defs/Tolerance"
+        }
+      },
+      "required": [
+        "timing_tolerance",
+        "goal_count_tolerance",
+        "solver_time_tolerance",
+        "allow_hardware_class_difference"
+      ],
+      "title": "ReproductionSettings",
+      "type": "object"
+    },
+    "RuleConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "aorte_goal_sets": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/GoalCategory"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Tool"
+          },
+          "title": "Aorte Goal Sets",
+          "type": "object"
+        },
+        "borrow_attribution_rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Borrow Attribution Rules",
+          "type": "object"
+        },
+        "classification_rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Classification Rules",
+          "type": "object"
+        },
+        "encoding_counting_rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Encoding Counting Rules",
+          "type": "object"
+        },
+        "escape_hatch_catalogs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Escape Hatch Catalogs",
+          "type": "object"
+        },
+        "goal_category_mappings": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Goal Category Mappings",
+          "type": "object"
+        },
+        "goal_counting_stage": {
+          "default": "pre-split",
+          "enum": [
+            "pre-split",
+            "post-split"
+          ],
+          "title": "Goal Counting Stage",
+          "type": "string"
+        },
+        "goal_matching_rules": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionedRuleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "goal_outcome_mappings": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Goal Outcome Mappings",
+          "type": "object"
+        },
+        "interactive_proof_rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Interactive Proof Rules",
+          "type": "object"
+        },
+        "specification_extraction_rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VersionedRuleRef"
+          },
+          "title": "Specification Extraction Rules",
+          "type": "object"
+        }
+      },
+      "title": "RuleConfiguration",
+      "type": "object"
+    },
+    "RuntimeClosureEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content_hash"
+      ],
+      "title": "RuntimeClosureEntry",
+      "type": "object"
+    },
+    "SolverConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "drivers": {
+          "items": {
+            "$ref": "#/$defs/SolverDriverReference"
+          },
+          "title": "Drivers",
+          "type": "array"
+        },
+        "launcher_policy": {
+          "$ref": "#/$defs/Approvable_LauncherPolicy_"
+        },
+        "shared_solver_set": {
+          "$ref": "#/$defs/Approvable_list_SolverIdentity__"
+        }
+      },
+      "required": [
+        "shared_solver_set",
+        "launcher_policy"
+      ],
+      "title": "SolverConfiguration",
+      "type": "object"
+    },
+    "SolverDriverReference": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "driver_name": {
+          "minLength": 1,
+          "title": "Driver Name",
+          "type": "string"
+        },
+        "solver": {
+          "minLength": 1,
+          "title": "Solver",
+          "type": "string"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        },
+        "tool_version": {
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_version",
+        "solver",
+        "driver_name",
+        "bundle_hash"
+      ],
+      "title": "SolverDriverReference",
+      "type": "object"
+    },
+    "SolverIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "executable_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "reported_version": {
+          "minLength": 1,
+          "title": "Reported Version",
+          "type": "string"
+        },
+        "runtime_closure": {
+          "items": {
+            "$ref": "#/$defs/RuntimeClosureEntry"
+          },
+          "title": "Runtime Closure",
+          "type": "array"
+        },
+        "runtime_closure_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "version_probe": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Version Probe",
+          "type": "array"
+        },
+        "version_probe_timeout": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        }
+      },
+      "required": [
+        "name",
+        "reported_version",
+        "executable_hash",
+        "runtime_closure_hash",
+        "version_probe",
+        "version_probe_timeout"
+      ],
+      "title": "SolverIdentity",
+      "type": "object"
+    },
+    "SolverResourceLimit": {
+      "additionalProperties": false,
+      "properties": {
+        "solver": {
+          "minLength": 1,
+          "title": "Solver",
+          "type": "string"
+        },
+        "units": {
+          "minLength": 1,
+          "title": "Units",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "solver",
+        "units",
+        "value"
+      ],
+      "title": "SolverResourceLimit",
+      "type": "object"
+    },
+    "StatisticsSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence_level": {
+          "$ref": "#/$defs/DecimalString"
+        },
+        "correction_method": {
+          "minLength": 1,
+          "title": "Correction Method",
+          "type": "string"
+        },
+        "headline_unit_rule": {
+          "$ref": "#/$defs/Approvable_str_"
+        },
+        "split_mixed_configuration_versions": {
+          "default": true,
+          "title": "Split Mixed Configuration Versions",
+          "type": "boolean"
+        },
+        "verification_repetitions": {
+          "$ref": "#/$defs/Approvable_int_"
+        }
+      },
+      "required": [
+        "verification_repetitions",
+        "confidence_level",
+        "correction_method",
+        "headline_unit_rule"
+      ],
+      "title": "StatisticsSettings",
+      "type": "object"
+    },
+    "TaskConditionSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/ExperimentalCondition"
+        },
+        "run_wall_clock_budget": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        },
+        "settings": {
+          "$ref": "#/$defs/ProverSettings"
+        },
+        "strategy_alignment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProverStrategyAlignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        }
+      },
+      "required": [
+        "tool",
+        "condition",
+        "settings",
+        "run_wall_clock_budget"
+      ],
+      "title": "TaskConditionSettings",
+      "type": "object"
+    },
+    "TaskSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/TaskConditionSettings"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "task_id": {
+          "minLength": 1,
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "TaskSettings",
+      "type": "object"
+    },
+    "TestConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/CompilerSettings"
+        },
+        "error_comparison_rule": {
+          "minLength": 1,
+          "title": "Error Comparison Rule",
+          "type": "string"
+        },
+        "output_comparison": {
+          "$ref": "#/$defs/OutputComparisonRule"
+        },
+        "per_vector_time_limit": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        },
+        "runtime_checks_enabled": {
+          "title": "Runtime Checks Enabled",
+          "type": "boolean"
+        },
+        "tool": {
+          "$ref": "#/$defs/Tool"
+        }
+      },
+      "required": [
+        "tool",
+        "build",
+        "runtime_checks_enabled",
+        "per_vector_time_limit",
+        "output_comparison",
+        "error_comparison_rule"
+      ],
+      "title": "TestConfiguration",
+      "type": "object"
+    },
+    "TimeLimit": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "$ref": "#/$defs/ConfigDurationMs"
+        },
+        "measure": {
+          "enum": [
+            "cpu",
+            "wall-clock"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "solver-call",
+            "proof-goal"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "duration",
+        "measure",
+        "scope"
+      ],
+      "title": "TimeLimit",
+      "type": "object"
+    },
+    "Tolerance": {
+      "additionalProperties": false,
+      "properties": {
+        "absolute": {
+          "$ref": "#/$defs/DecimalString"
+        },
+        "relative": {
+          "$ref": "#/$defs/DecimalString"
+        }
+      },
+      "required": [
+        "absolute",
+        "relative"
+      ],
+      "title": "Tolerance",
+      "type": "object"
+    },
+    "Tool": {
+      "enum": [
+        "GNATprove",
+        "Creusot"
+      ],
+      "title": "Tool",
+      "type": "string"
+    },
+    "ToolPin": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_id": {
+          "minLength": 1,
+          "title": "Adapter Id",
+          "type": "string"
+        },
+        "compiler_version": {
+          "minLength": 1,
+          "title": "Compiler Version",
+          "type": "string"
+        },
+        "images": {
+          "items": {
+            "$ref": "#/$defs/PlatformImage"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "tool_version": {
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        },
+        "why3_version": {
+          "minLength": 1,
+          "title": "Why3 Version",
+          "type": "string"
+        },
+        "why3find_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why3Find Version"
+        }
+      },
+      "required": [
+        "tool_version",
+        "compiler_version",
+        "why3_version",
+        "adapter_id"
+      ],
+      "title": "ToolPin",
+      "type": "object"
+    },
+    "TracerPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_privileges": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Approved Privileges",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "captures_exec_exit": {
+          "default": true,
+          "title": "Captures Exec Exit",
+          "type": "boolean"
+        },
+        "executable_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "tracer": {
+          "minLength": 1,
+          "title": "Tracer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tracer",
+        "executable_hash"
+      ],
+      "title": "TracerPolicy",
+      "type": "object"
+    },
+    "VendoredCrate": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "content_hash"
+      ],
+      "title": "VendoredCrate",
+      "type": "object"
+    },
+    "VersionedRuleRef": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "content_hash"
+      ],
+      "title": "VersionedRuleRef",
+      "type": "object"
+    },
+    "VersionedVocabulary": {
+      "additionalProperties": false,
+      "properties": {
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "VersionedVocabulary",
+      "type": "object"
+    },
+    "VocabularyConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_errors": {
+          "$ref": "#/$defs/VersionedVocabulary"
+        },
+        "expressibility_rationales": {
+          "$ref": "#/$defs/VersionedVocabulary"
+        },
+        "feature_tags": {
+          "$ref": "#/$defs/VersionedVocabulary"
+        }
+      },
+      "title": "VocabularyConfiguration",
+      "type": "object"
+    },
+    "Why3findCalibrationPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_hash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mode": {
+          "enum": [
+            "disabled",
+            "fixed-velocity",
+            "pinned-calibration"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "velocity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecimalString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "Why3findCalibrationPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The complete versioned Experiment Configuration authoring model.",
+  "properties": {
+    "adapters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AdapterPin"
+      },
+      "title": "Adapters",
+      "type": "object"
+    },
+    "build_code_policy": {
+      "$ref": "#/$defs/BuildCodePolicy"
+    },
+    "conditions": {
+      "$ref": "#/$defs/ConditionConfiguration"
+    },
+    "configuration_version": {
+      "minLength": 1,
+      "title": "Configuration Version",
+      "type": "string"
+    },
+    "controlled_strategy_modes": {
+      "$ref": "#/$defs/Approvable_dict_Tool__list_ControlledStrategyMode___"
+    },
+    "execution": {
+      "$ref": "#/$defs/ExecutionConfiguration"
+    },
+    "exports": {
+      "$ref": "#/$defs/ExportSettings"
+    },
+    "hardware_classes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/HardwareClass"
+      },
+      "title": "Hardware Classes",
+      "type": "object"
+    },
+    "maintenance": {
+      "$ref": "#/$defs/MaintenanceSettings"
+    },
+    "mutations": {
+      "$ref": "#/$defs/MutationSettings"
+    },
+    "out_of_box_defaults": {
+      "additionalProperties": {
+        "$ref": "#/$defs/OutOfBoxDefaults"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Tool"
+      },
+      "title": "Out Of Box Defaults",
+      "type": "object"
+    },
+    "participants": {
+      "$ref": "#/$defs/ParticipantSettings"
+    },
+    "performance": {
+      "$ref": "#/$defs/PerformanceSettings"
+    },
+    "proof_policies": {
+      "$ref": "#/$defs/ProofPolicyConfiguration"
+    },
+    "reproduction": {
+      "$ref": "#/$defs/ReproductionSettings"
+    },
+    "rules": {
+      "$ref": "#/$defs/RuleConfiguration"
+    },
+    "schema_version": {
+      "const": "experiment-configuration-schema-v1",
+      "default": "experiment-configuration-schema-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "solvers": {
+      "$ref": "#/$defs/SolverConfiguration"
+    },
+    "statistics": {
+      "$ref": "#/$defs/StatisticsSettings"
+    },
+    "task_settings": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TaskSettings"
+      },
+      "title": "Task Settings",
+      "type": "object"
+    },
+    "tools": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ToolPin"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Tool"
+      },
+      "title": "Tools",
+      "type": "object"
+    },
+    "tracer_policy": {
+      "$ref": "#/$defs/TracerPolicy"
+    },
+    "vocabularies": {
+      "$ref": "#/$defs/VocabularyConfiguration"
+    }
+  },
+  "required": [
+    "configuration_version",
+    "controlled_strategy_modes",
+    "solvers",
+    "proof_policies",
+    "tracer_policy",
+    "participants",
+    "mutations",
+    "maintenance",
+    "performance",
+    "statistics",
+    "exports",
+    "reproduction"
+  ],
+  "title": "ExperimentConfiguration",
+  "type": "object"
+}
