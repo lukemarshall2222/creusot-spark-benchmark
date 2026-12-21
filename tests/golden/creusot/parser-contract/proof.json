@@ -1,0 +1,14 @@
+{
+  "schema": "representative-why3find-proof-v1",
+  "mode": "update",
+  "cache": {"used": true},
+  "calibration": {"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "local_velocity": "2", "reference_velocity": "1"},
+  "goals": [
+    {"id":"G_OVERFLOW","file":"src/lib.rs","line":10,"label":"overflow check","status":"valid","cached":true,"rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"id":"A_OVERFLOW","solver":"cvc5","status":"valid","time_ms":12}]}]},
+    {"id":"G_ASSERT","file":"src/lib.rs","line":20,"label":"assertion","status":"invalid","rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"solver":"z3","status":"invalid","time_ms":15}]}]},
+    {"id":"G_INV","file":"src/lib.rs","line":30,"label":"loop invariant","status":"unknown","rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"solver":"cvc5","status":"unknown","time_ms":20}]},{"round":1,"limit_ms":2000,"effective_limit_ms":4000,"tactic":"split_vc","attempts":[{"solver":"z3","status":"step-limit","time_ms":2000}]}]},
+    {"id":"G_PRE","file":"src/lib.rs","line":40,"label":"precondition requires","status":"timeout","rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"solver":"cvc5","status":"timeout","time_ms":2000}]}]},
+    {"id":"G_POST","file":"src/lib.rs","line":50,"label":"postcondition ensures","status":"error","rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"solver":"z3","status":"interrupted","time_ms":3},{"solver":"cvc5","status":"error","time_ms":4}]}]},
+    {"id":"G_TERM","file":"src/lib.rs","line":60,"label":"termination variant","status":"valid","rounds":[{"round":0,"limit_ms":1000,"effective_limit_ms":2000,"attempts":[{"solver":"cvc5","status":"valid","time_ms":8}]}]}
+  ]
+}

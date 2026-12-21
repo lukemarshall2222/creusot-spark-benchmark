@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<why3session><file name="output.coma"><theory name="T"><goal name="G_OVERFLOW"><proof prover="cvc5" status="valid" time="0.012"/><transf name="split_vc" origin="automatic-strategy"/></goal></theory></file></why3session>

@@ -1,0 +1,13 @@
+(* Representative Coma contract fixture; not pinned capability evidence. *)
+(* scbench-goal id=G_OVERFLOW file=src/lib.rs line=10 label="overflow check" *)
+goal G_OVERFLOW : true
+(* scbench-goal id=G_ASSERT file=src/lib.rs line=20 label="assertion" *)
+goal G_ASSERT : true
+(* scbench-goal id=G_INV file=src/lib.rs line=30 label="loop invariant" *)
+goal G_INV : true
+(* scbench-goal id=G_PRE file=src/lib.rs line=40 label="precondition requires" *)
+goal G_PRE : true
+(* scbench-goal id=G_POST file=src/lib.rs line=50 label="postcondition ensures" *)
+goal G_POST : true
+(* scbench-goal id=G_TERM file=src/lib.rs line=60 label="termination variant" *)
+goal G_TERM : true

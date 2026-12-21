@@ -1,0 +1,9 @@
+{
+  "capability_evidence": false,
+  "verification": ["fully-proved", "partially-proved", "timeout", "abnormal-exit"],
+  "statuses": ["valid", "invalid", "unknown", "timeout", "step-limit", "interrupted", "error"],
+  "proof_modes": ["update", "fresh", "replay"],
+  "strategy_shapes": ["multiple-rounds", "tactic", "split-subgoals"],
+  "cache": ["hit", "miss"],
+  "test_vectors": ["pass", "mismatch", "expected-error", "timeout", "compile-failure"]
+}

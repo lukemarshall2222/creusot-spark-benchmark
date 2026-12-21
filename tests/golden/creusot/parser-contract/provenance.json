@@ -1,0 +1,6 @@
+{
+  "fixture_kind": "representative-parser-contract",
+  "pinned_binary_capture": false,
+  "capability_evidence": false,
+  "warning": "Synthetic contract data only. It cannot enable a Creusot capability."
+}

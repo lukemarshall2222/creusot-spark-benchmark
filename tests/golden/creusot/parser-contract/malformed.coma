@@ -1,0 +1,2 @@
+(* scbench-goal id=BAD line=zero label="assertion" *)
+goal BAD : true
