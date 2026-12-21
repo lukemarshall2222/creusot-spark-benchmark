@@ -36,6 +36,13 @@ from scbench.metrics.service import (
     derive_run_track_metrics,
     load_effective_run_metric_input,
 )
+from scbench.metrics.statistics import (
+    NumericDistribution,
+    SampleVariation,
+    configured_quantile,
+    numeric_distribution,
+    sample_variation,
+)
 from scbench.metrics.stability import (
     MutationCounts,
     MutationGoalObservation,
@@ -83,6 +90,8 @@ __all__ = [
     "EffortStatus",
     "GoalProvedFraction",
     "MetricFraction",
+    "NumericDistribution",
+    "SampleVariation",
     "InvalidPerformanceResult",
     "PerformanceMetricResults",
     "PerformanceMetricRow",
@@ -105,6 +114,7 @@ __all__ = [
     "VerifierInvocation",
     "append_derived_metrics",
     "calculate_performance_statistics",
+    "configured_quantile",
     "derive_effort_proxies",
     "derive_performance_metrics",
     "performance_derived_metric_records",
@@ -117,7 +127,9 @@ __all__ = [
     "derived_metric_is_stale",
     "load_effective_run_metric_input",
     "metric_provenance",
+    "numeric_distribution",
     "safe_fraction",
+    "sample_variation",
     "task_start_events_from_store",
     "verifier_invocations_from_store",
 ]

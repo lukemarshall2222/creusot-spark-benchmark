@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN
+from decimal import Decimal
 from uuid import UUID
 
 from pydantic import Field
 
 from scbench.core import Hash, StrictModel, Unavailable, UtcInstant
 from scbench.metrics.framework import DerivedMetricRecord
+from scbench.metrics.statistics import configured_quantile, sample_variation
 from scbench.performance.models import (
     PerformanceFailure,
     PerformanceRecord,
@@ -80,26 +81,6 @@ def _unavailable_statistics(count: int, quartile_method: str, unit: str) -> Perf
     )
 
 
-def _quantile(values: tuple[Decimal, ...], probability: Decimal, method: str) -> Decimal:
-    if len(values) == 1:
-        return values[0]
-    position = Decimal(len(values) - 1) * probability
-    lower = int(position.to_integral_value(rounding=ROUND_FLOOR))
-    upper = int(position.to_integral_value(rounding=ROUND_CEILING))
-    if method == "linear":
-        fraction = position - Decimal(lower)
-        return values[lower] + (values[upper] - values[lower]) * fraction
-    if method == "lower":
-        return values[lower]
-    if method == "higher":
-        return values[upper]
-    if method == "midpoint":
-        return (values[lower] + values[upper]) / Decimal(2)
-    if method == "nearest":
-        return values[int(position.to_integral_value(rounding=ROUND_HALF_EVEN))]
-    raise ValueError(f"unsupported configured quartile method {method!r}")
-
-
 def calculate_performance_statistics(
     samples: tuple[int | Decimal, ...] | list[int | Decimal],
     *,
@@ -116,22 +97,16 @@ def calculate_performance_statistics(
         raise ValueError("performance samples cannot be negative")
     if not values:
         return _unavailable_statistics(0, quartile_method, unit)
-    q1 = _quantile(values, Decimal("0.25"), quartile_method)
-    med = _quantile(values, Decimal("0.5"), quartile_method)
-    q3 = _quantile(values, Decimal("0.75"), quartile_method)
-    if len(values) < 2:
-        cv = Unavailable[Decimal].unavailable("fewer-than-two-samples")
+    q1 = configured_quantile(values, Decimal("0.25"), method=quartile_method)
+    med = configured_quantile(values, Decimal("0.5"), method=quartile_method)
+    q3 = configured_quantile(values, Decimal("0.75"), method=quartile_method)
+    variation = sample_variation(values)
+    if variation.coefficient_of_variation.state != "value":
+        cv = variation.coefficient_of_variation
         noisy = False
     else:
-        mean = sum(values) / Decimal(len(values))
-        if mean == 0:
-            cv = Unavailable[Decimal].unavailable("zero-mean")
-            noisy = False
-        else:
-            variance = sum((item - mean) ** 2 for item in values) / Decimal(len(values) - 1)
-            coefficient = variance.sqrt() / mean
-            cv = Unavailable.with_value(coefficient)
-            noisy = coefficient > noise_threshold
+        cv = variation.coefficient_of_variation
+        noisy = cv.value > noise_threshold
     return PerformanceStatistics(
         sample_count=len(values),
         quartile_method=quartile_method,

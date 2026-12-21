@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import Counter
 from decimal import Decimal
 from enum import StrEnum
-from statistics import median, stdev
 
 from pydantic import Field
 
@@ -20,6 +19,7 @@ from scbench.core import (
     VersionedRuleRef,
 )
 from scbench.metrics.framework import MetricFraction, safe_fraction
+from scbench.metrics.statistics import configured_quantile, sample_variation
 
 
 class MutationGoalObservation(StrictModel):
@@ -215,16 +215,6 @@ def derive_stability_metrics(
     )
 
 
-def _quantile(values: list[Decimal], probability: Decimal) -> Decimal:
-    if len(values) == 1:
-        return values[0]
-    position = Decimal(len(values) - 1) * probability
-    lower = int(position)
-    upper = min(lower + 1, len(values) - 1)
-    fraction = position - lower
-    return values[lower] + (values[upper] - values[lower]) * fraction
-
-
 def derive_seed_time_spreads(
     attempts: tuple[SeedAttemptObservation, ...],
     *,
@@ -268,25 +258,21 @@ def derive_seed_time_spreads(
                 )
             )
             continue
-        mean = sum(proved_times) / Decimal(len(proved_times))
-        cv = (
-            Unavailable[Decimal].unavailable("zero-mean")
-            if mean == 0
-            else Unavailable.with_value(
-                Decimal(str(stdev([float(item) for item in proved_times]))) / mean
-            )
-        )
-        q1 = _quantile(proved_times, Decimal("0.25"))
-        q3 = _quantile(proved_times, Decimal("0.75"))
+        variation = sample_variation(proved_times)
+        cv = variation.coefficient_of_variation
+        q1 = configured_quantile(proved_times, Decimal("0.25"), method=quartile_method)
+        median_value = configured_quantile(proved_times, Decimal("0.5"), method=quartile_method)
+        q3 = configured_quantile(proved_times, Decimal("0.75"), method=quartile_method)
         values.append(
             SeedTimeSpread(
                 root_goal_id=root_goal_id,
                 solver=solver,
+                quartile_method=quartile_method,
                 sample_count=len(proved_times),
                 unproved_count=unproved,
                 minimum_ms=Unavailable.with_value(proved_times[0]),
                 maximum_ms=Unavailable.with_value(proved_times[-1]),
-                median_ms=Unavailable.with_value(Decimal(str(median(proved_times)))),
+                median_ms=Unavailable.with_value(median_value),
                 interquartile_range_ms=Unavailable.with_value(q3 - q1),
                 coefficient_of_variation=cv,
             )
