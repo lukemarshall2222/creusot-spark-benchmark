@@ -29,6 +29,7 @@ INSERT INTO results_store.record_types(record_type) VALUES
     ('refused-run-record'),
     ('performance-record'),
     ('sign-off'),
+    ('frozen-specification'),
     ('expressibility-judgment'),
     ('participant-metadata'),
     ('assignment-record'),

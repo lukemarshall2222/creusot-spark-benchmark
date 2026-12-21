@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, Self
 
 from pydantic import Field, model_validator
 
-from scbench.adapters.evidence import EscapeHatchCandidate
+if TYPE_CHECKING:
+    from scbench.adapters.evidence import EscapeHatchCandidate
 from scbench.core import (
     Hash,
     InteractiveLabel,

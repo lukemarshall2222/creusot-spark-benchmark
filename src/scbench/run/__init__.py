@@ -1,13 +1,9 @@
 """Run request resolution, planning, pre-start checks, and orchestration."""
 
-from scbench.run.orchestrator import (
-    LifecycleState,
-    PipelineContext,
-    PipelineRegistry,
-    RunExecutionInputs,
-    RunOrchestrator,
-    RunOutcome,
-)
+from __future__ import annotations
+
+from typing import Any
+
 from scbench.run.models import (
     AssignedSettings,
     CheckFailure,
@@ -29,6 +25,28 @@ from scbench.run.models import (
     SettingSource,
     SettingSourceKind,
 )
+
+_ORCHESTRATOR_EXPORTS = {
+    "LifecycleState",
+    "PipelineContext",
+    "PipelineRegistry",
+    "RunExecutionInputs",
+    "RunOrchestrator",
+    "RunOutcome",
+}
+
+
+def __getattr__(name: str) -> Any:
+    """Load orchestration symbols lazily to avoid execution/cache import cycles."""
+
+    if name in _ORCHESTRATOR_EXPORTS:
+        from scbench.run import orchestrator
+
+        value = getattr(orchestrator, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(name)
+
 
 __all__ = [
     "AssignedSettings",

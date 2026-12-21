@@ -345,6 +345,9 @@ class RunRecord(StrictModel):
     execution_evidence: RunExecutionEvidence
     detail_objects: dict[str, DetailObjectRef] = Field(default_factory=dict)
     source_analysis: SourceAnalysisRecord | None = None
+    frozen_specification_id: UUID | None = None
+    frozen_sign_off_id: UUID | None = None
+    pilot: bool = False
     collection_summary: dict[str, Any] = Field(default_factory=dict)
     collection_diagnostics: tuple[dict[str, Any], ...] = ()
     mapping_versions: dict[str, VersionedRuleRef] = Field(default_factory=dict)

@@ -32,6 +32,7 @@ class RecordType(StrEnum):
     REFUSED_RUN = "refused-run-record"
     PERFORMANCE = "performance-record"
     SIGN_OFF = "sign-off"
+    FROZEN_SPECIFICATION = "frozen-specification"
     EXPRESSIBILITY_JUDGMENT = "expressibility-judgment"
     PARTICIPANT_METADATA = "participant-metadata"
     ASSIGNMENT = "assignment-record"
