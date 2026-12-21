@@ -19,9 +19,11 @@ from scbench.core import (
     Tool,
     Track,
     Unavailable,
+    WorkerComparability,
 )
 from scbench.metrics.statistics import NumericDistribution, numeric_distribution
 from scbench.reports.slice import ConditionSlice
+from scbench.worker.comparability import WorkerTimingIdentity, timing_pairing
 
 
 class EnvironmentIdentity(StrictModel):
@@ -29,9 +31,18 @@ class EnvironmentIdentity(StrictModel):
     tool_version: str
     why3_version: str
     solver_identities: tuple[str, ...] = ()
+    worker_comparability: WorkerComparability = WorkerComparability.NATIVE_LINUX_COMPARABLE
+    worker_architecture: str = "legacy-unspecified"
 
     def key(self) -> str:
-        return "|".join((self.image_digest, self.tool_version, self.why3_version, *self.solver_identities))
+        return "|".join((
+            self.image_digest,
+            self.tool_version,
+            self.why3_version,
+            *self.solver_identities,
+            self.worker_comparability.value,
+            self.worker_architecture,
+        ))
 
 
 class ReportRun(StrictModel):
@@ -50,6 +61,13 @@ class ReportRun(StrictModel):
     numeric_metrics: dict[str, Unavailable[Decimal]] = Field(default_factory=dict)
     numeric_units: dict[str, str] = Field(default_factory=dict)
     numeric_observation_units: dict[str, str] = Field(default_factory=dict)
+    timing_metric_names: frozenset[str] = Field(
+        default_factory=lambda: frozenset(
+            {"wall_time", "cpu_time", "total_cpu", "total_solver_cpu", "stability_time"}
+        )
+    )
+    worker_identity: str = "legacy-unspecified"
+    hardware_class_id: str | None = None
     categorical_metrics: dict[str, str | None] = Field(default_factory=dict)
     environment: EnvironmentIdentity
     configuration_version: str
@@ -78,6 +96,8 @@ class CategoricalDistribution(StrictModel):
 
 class SharedAxisPlot(StrictModel):
     metric: str
+    worker_comparability: WorkerComparability | None = None
+    worker_architecture: str | None = None
     axis_minimum: Unavailable[Decimal]
     axis_maximum: Unavailable[Decimal]
     observations: dict[Tool, tuple[Decimal, ...]]
@@ -134,6 +154,18 @@ class ToolOutcomeCount(StrictModel):
     partially_expressible: int = Field(ge=0)
 
 
+class TimingOmissionCount(StrictModel):
+    metric: str = Field(min_length=1)
+    worker_comparability: WorkerComparability
+    worker_architecture: str = Field(min_length=1)
+    count: int = Field(ge=0)
+
+
+class CrossToolTimingComparison(StrictModel):
+    comparable: bool
+    differences: tuple[str, ...] = ()
+
+
 class TrackReport(StrictModel):
     track: Track
     experimental_condition: ExperimentalCondition
@@ -146,6 +178,7 @@ class TrackReport(StrictModel):
     test_vector_exclusion_counts: dict[Tool, int]
     expressibility_counts: tuple[ToolOutcomeCount, ...]
     performance_rows: tuple[dict[str, Any], ...]
+    timing_omission_counts: tuple[TimingOmissionCount, ...] = ()
 
 
 def _category_distribution(values: tuple[str | None, ...]) -> CategoricalDistribution:
@@ -168,7 +201,15 @@ def _category_distribution(values: tuple[str | None, ...]) -> CategoricalDistrib
 def _numeric_for(
     runs: tuple[ReportRun, ...], metric: str, *, quantile_method: str
 ) -> tuple[NumericDistribution, tuple[Decimal, ...]]:
-    observations = tuple(run.numeric_metrics.get(metric) for run in runs)
+    observations = tuple(
+        (
+            Unavailable[Decimal].unavailable("worker-not-timing-comparable")
+            if metric in run.timing_metric_names
+            and not run.environment.worker_comparability.timing_comparable
+            else run.numeric_metrics.get(metric)
+        )
+        for run in runs
+    )
     values = tuple(
         observation.value
         for observation in observations
@@ -206,9 +247,10 @@ def _headline_table(
     for arm in Arm:
         arm_runs = eligible.where(lambda run, arm=arm: run.arm == arm)
         panels: list[EnvironmentPanel] = []
-        plot_values: dict[str, dict[Tool, list[Decimal]]] = {
-            name: {tool: [] for tool in Tool} for name in numeric_names
-        }
+        plot_values: dict[
+            tuple[str, WorkerComparability | None, str | None],
+            dict[Tool, list[Decimal]],
+        ] = {}
         for tool in Tool:
             tool_runs = arm_runs.where(lambda run, tool=tool: run.tool == tool)
             groups = tool_runs.group_by(lambda run: run.environment.key())
@@ -229,7 +271,15 @@ def _headline_table(
                 for name in numeric_names:
                     distribution, values = _numeric_for(group.runs, name, quantile_method=quantile_method)
                     numeric[name] = distribution
-                    plot_values[name][tool].extend(values)
+                    is_timing = any(name in run.timing_metric_names for run in group.runs)
+                    plot_key = (
+                        name,
+                        environment.worker_comparability if is_timing else None,
+                        environment.worker_architecture if is_timing else None,
+                    )
+                    plot_values.setdefault(
+                        plot_key, {candidate_tool: [] for candidate_tool in Tool}
+                    )[tool].extend(values)
                 panels.append(EnvironmentPanel(
                     tool=tool,
                     environment=environment,
@@ -243,8 +293,15 @@ def _headline_table(
                 for configuration, count in Counter(run.configuration_version for run in group.runs).items():
                     versions[(tool, environment.key(), configuration)] += count
         plots: list[SharedAxisPlot] = []
-        for name in numeric_names:
-            combined = tuple(value for values in plot_values[name].values() for value in values)
+        for (name, comparability, architecture), partition_values in sorted(
+            plot_values.items(),
+            key=lambda item: (
+                item[0][0],
+                item[0][1].value if item[0][1] is not None else "",
+                item[0][2] or "",
+            ),
+        ):
+            combined = tuple(value for values in partition_values.values() for value in values)
             if combined:
                 minimum = Unavailable.with_value(min(combined))
                 maximum = Unavailable.with_value(max(combined))
@@ -253,9 +310,11 @@ def _headline_table(
                 maximum = Unavailable[Decimal].unavailable("no-observations")
             plots.append(SharedAxisPlot(
                 metric=name,
+                worker_comparability=comparability,
+                worker_architecture=architecture,
                 axis_minimum=minimum,
                 axis_maximum=maximum,
-                observations={tool: tuple(plot_values[name][tool]) for tool in Tool},
+                observations={tool: tuple(partition_values[tool]) for tool in Tool},
             ))
         rows.append(ArmHeadlineRow(arm=arm, panels=tuple(panels), plots=tuple(plots)))
     environment_by_key = {
@@ -279,6 +338,35 @@ def _headline_table(
         quantile_method=quantile_method,
         rows=tuple(rows),
         versions=statements,
+    )
+
+
+def compare_cross_tool_timing(
+    left: ReportRun,
+    right: ReportRun,
+    *,
+    equivalent_worker_groups: tuple[frozenset[str], ...] = (),
+) -> CrossToolTimingComparison:
+    """Return every worker partition difference instead of pairing unsafe timing."""
+
+    pairing = timing_pairing(
+        WorkerTimingIdentity(
+            worker_identity=left.worker_identity,
+            hardware_class_id=left.hardware_class_id,
+            architecture=left.environment.worker_architecture,
+            comparability=left.environment.worker_comparability,
+        ),
+        WorkerTimingIdentity(
+            worker_identity=right.worker_identity,
+            hardware_class_id=right.hardware_class_id,
+            architecture=right.environment.worker_architecture,
+            comparability=right.environment.worker_comparability,
+        ),
+        equivalent_worker_groups=equivalent_worker_groups,
+    )
+    return CrossToolTimingComparison(
+        comparable=pairing.comparable,
+        differences=pairing.differences,
     )
 
 
@@ -323,6 +411,19 @@ def build_track_report(
         dict(row)
         for row in performance_rows
         if row.get("experimental_condition") in {runs.condition, runs.condition.value}
+    )
+    timing_omissions = Counter(
+        (
+            metric,
+            run.environment.worker_comparability,
+            run.environment.worker_architecture,
+        )
+        for run in visible.runs
+        if run.headline_eligible
+        and run.interactive_label == InteractiveLabel.FULLY_AUTOMATIC
+        and not run.environment.worker_comparability.timing_comparable
+        for metric in run.timing_metric_names
+        if metric in run.numeric_metrics
     )
     return TrackReport(
         track=track,
@@ -370,4 +471,16 @@ def build_track_report(
             Track.CONCURRENCY_COVERAGE,
         } else (),
         performance_rows=qualifying_performance,
+        timing_omission_counts=tuple(
+            TimingOmissionCount(
+                metric=metric,
+                worker_comparability=comparability,
+                worker_architecture=architecture,
+                count=count,
+            )
+            for (metric, comparability, architecture), count in sorted(
+                timing_omissions.items(),
+                key=lambda item: (item[0][0], item[0][1].value, item[0][2]),
+            )
+        ),
     )

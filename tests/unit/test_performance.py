@@ -16,7 +16,7 @@ from scbench.config.models import (
     PerformanceSettings,
     PerformanceVariantSettings,
 )
-from scbench.core import ExperimentalCondition, PropertyLevel, Unavailable
+from scbench.core import ExperimentalCondition, PropertyLevel, Unavailable, WorkerComparability
 from scbench.corpus.models import JsonFixture
 from scbench.execution import TestBuildResult as BuildResult, VectorObservation
 from scbench.metrics import PerformanceRecordEntry, calculate_performance_statistics, derive_performance_metrics
@@ -312,7 +312,11 @@ def metric_record(variant, samples, *, hardware_id="host-1", status=PerformanceS
         qualifying_property_level=None if variant == PerformanceVariant.UNVERIFIED_BASELINE else PropertyLevel.FUNCTIONAL_CORRECTNESS,
         series_experimental_condition=ExperimentalCondition.CONTROLLED,
         series_property_level=PropertyLevel.FUNCTIONAL_CORRECTNESS,
-        build_settings=compiler(), hardware_id=hardware_id, host_attributes=host(), cpuset=(0,),
+        build_settings=compiler(), hardware_id=hardware_id, host_attributes=host(),
+        worker_identity=hardware_id, worker_architecture="x86_64",
+        hardware_class_id="test-native", virtualization_mode="none", emulation_mode="none",
+        worker_comparability=WorkerComparability.NATIVE_LINUX_COMPARABLE,
+        undetermined_comparability_facts=(), cpuset=(0,),
         measured_repetition_count=len(samples), warmup_repetition_count=0, per_repetition_time_limit_ms=1000,
         runtime_measure="elapsed-wall-clock", runtime_unit="nanoseconds", workload_hash=task.content_hash,
         workload_input_count=1, repetitions=reps,

@@ -243,6 +243,23 @@
       "title": "Approvable[LauncherPolicy]",
       "type": "object"
     },
+    "Approvable_LocalWorkerPlatformPolicy_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/LocalWorkerPlatformPolicy"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[LocalWorkerPlatformPolicy]",
+      "type": "object"
+    },
     "Approvable_PerformanceQualification_": {
       "additionalProperties": false,
       "properties": {
@@ -503,6 +520,27 @@
         "value"
       ],
       "title": "Approvable[list[SolverIdentity]]",
+      "type": "object"
+    },
+    "Approvable_list_TimingHardwareClassApproval__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/TimingHardwareClassApproval"
+          },
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[list[TimingHardwareClassApproval]]",
       "type": "object"
     },
     "Approvable_str_": {
@@ -775,6 +813,9 @@
           "title": "Dependencies",
           "type": "array"
         },
+        "local_worker_platforms": {
+          "$ref": "#/$defs/Approvable_LocalWorkerPlatformPolicy_"
+        },
         "local_worker_providers": {
           "$ref": "#/$defs/Approvable_list_LocalWorkerProviderDeclaration__"
         },
@@ -791,6 +832,9 @@
           },
           "title": "Service Endpoints",
           "type": "array"
+        },
+        "virtualized_timing_hardware_classes": {
+          "$ref": "#/$defs/Approvable_list_TimingHardwareClassApproval__"
         },
         "worker_trust_policy": {
           "$ref": "#/$defs/Approvable_WorkerTrustPolicy_"
@@ -1010,6 +1054,44 @@
         "time_counting_rule"
       ],
       "title": "EffortClockSettings",
+      "type": "object"
+    },
+    "EmulatedPlatformPair": {
+      "additionalProperties": false,
+      "description": "Question 111 approval for functional instruction-set emulation.",
+      "properties": {
+        "controller_architecture": {
+          "$ref": "#/$defs/MacArchitecture"
+        },
+        "emulation_mode": {
+          "minLength": 1,
+          "title": "Emulation Mode",
+          "type": "string"
+        },
+        "image_architecture": {
+          "enum": [
+            "arm64",
+            "amd64"
+          ],
+          "title": "Image Architecture",
+          "type": "string"
+        },
+        "worker_architecture": {
+          "enum": [
+            "arm64",
+            "x86_64"
+          ],
+          "title": "Worker Architecture",
+          "type": "string"
+        }
+      },
+      "required": [
+        "controller_architecture",
+        "worker_architecture",
+        "image_architecture",
+        "emulation_mode"
+      ],
+      "title": "EmulatedPlatformPair",
       "type": "object"
     },
     "EndpointLocationKind": {
@@ -1468,6 +1550,29 @@
         "allow_launchers"
       ],
       "title": "LauncherPolicy",
+      "type": "object"
+    },
+    "LocalWorkerPlatformPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "emulated_platform_pairs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EmulatedPlatformPair"
+          },
+          "title": "Emulated Platform Pairs",
+          "type": "array"
+        },
+        "native_image_platforms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Native Image Platforms",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "title": "LocalWorkerPlatformPolicy",
       "type": "object"
     },
     "LocalWorkerProviderDeclaration": {
@@ -2679,6 +2784,30 @@
         "scope"
       ],
       "title": "TimeLimit",
+      "type": "object"
+    },
+    "TimingHardwareClassApproval": {
+      "additionalProperties": false,
+      "description": "Question 109 approval for one exact virtualized Hardware_Class.",
+      "properties": {
+        "equivalent_worker_identities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Equivalent Worker Identities",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "hardware_class_id": {
+          "minLength": 1,
+          "title": "Hardware Class Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hardware_class_id"
+      ],
+      "title": "TimingHardwareClassApproval",
       "type": "object"
     },
     "Tolerance": {

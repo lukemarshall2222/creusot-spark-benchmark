@@ -126,6 +126,23 @@ class InteractiveLabel(StrEnum):
     UNDETERMINED = "undetermined"
 
 
+class WorkerComparability(StrEnum):
+    """Closed timing-environment classification for every execution worker."""
+
+    NATIVE_LINUX_COMPARABLE = "native-linux-comparable"
+    APPROVED_VIRTUALIZED_COMPARABLE = "approved-virtualized-comparable"
+    VIRTUALIZED_NOT_COMPARABLE = "virtualized-not-comparable"
+    EMULATED_NOT_COMPARABLE = "emulated-not-comparable"
+    UNKNOWN = "unknown"
+
+    @property
+    def timing_comparable(self) -> bool:
+        return self in {
+            WorkerComparability.NATIVE_LINUX_COMPARABLE,
+            WorkerComparability.APPROVED_VIRTUALIZED_COMPARABLE,
+        }
+
+
 class MutationKind(StrEnum):
     CONTROL = "control"
     SOURCE_IDENTIFIER_RENAMING = "source-level identifier renaming"

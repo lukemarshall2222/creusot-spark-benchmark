@@ -64,6 +64,12 @@ class WorkerScientificCapabilities(StrictModel):
     hardware_observation: bool
     resource_limit_observation: bool
     gate_observation: bool
+    path_round_trip: bool = False
+    bind_mount_round_trip: bool = False
+    executable_bit_round_trip: bool = False
+    monotonic_clock_observation: bool = False
+    process_cgroup_isolation: bool = False
+    image_platform_observation: bool = False
 
 
 class CapabilityResponse(WorkerMessage):
@@ -72,6 +78,15 @@ class CapabilityResponse(WorkerMessage):
     supported_protocol_versions: tuple[str, ...] = Field(min_length=1)
     operating_system: Literal["Linux"] = "Linux"
     architecture: str = Field(min_length=1)
+    linux_kernel: str | None = None
+    virtualization_mode: str | None = None
+    emulation_mode: str | None = None
+    provider_name: str | None = None
+    provider_version: str | None = None
+    allocated_cpu_count: int | None = Field(default=None, ge=1)
+    allocated_memory_bytes: int | None = Field(default=None, ge=1)
+    shared_filesystem_mode: str | None = None
+    supported_image_platforms: frozenset[str] = Field(default_factory=frozenset)
     capabilities: WorkerScientificCapabilities
 
 

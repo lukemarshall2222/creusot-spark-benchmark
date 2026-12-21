@@ -30,6 +30,7 @@ from scbench.core.enums import (
     TerminationScope,
     Tool,
     Track,
+    WorkerComparability,
 )
 from scbench.core.types import (
     CpuTimeMs,
@@ -78,6 +79,7 @@ __all__ = [
     "TerminationScope",
     "Tool",
     "Track",
+    "WorkerComparability",
     "Unavailable",
     "UtcInstant",
     "VersionedRuleRef",

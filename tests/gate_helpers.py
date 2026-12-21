@@ -12,10 +12,11 @@ from scbench.core import (
     TaskOutcome,
     Unavailable,
     UtcInstant,
+    WorkerComparability,
     content_hash,
 )
 from scbench.corpus.models import ConfigurationVersionReference, TaskVersion, TaskVersionReference
-from scbench.run.models import EligibilitySnapshot, RunExecutionEvidence, RunRecord
+from scbench.run.models import EligibilitySnapshot, RunExecutionEvidence, RunRecord, WorkerRecord
 from scbench.run.settings import resolve_assigned_settings
 from scbench.source.models import (
     EscapeHatchInventory,
@@ -136,6 +137,16 @@ def gate_run(
         run_status=RunStatus.COMPLETED,
         task_outcome=task_outcome,
         environment=environment,
+        worker=WorkerRecord(
+            authenticated_identity=Unavailable.with_value("worker-test-1"),
+            assigned_identity=Unavailable.with_value("worker-test-1"),
+            architecture=Unavailable.with_value("x86_64"),
+            hardware_class_id="test-native",
+            virtualization_mode="none",
+            emulation_mode="none",
+            comparability=WorkerComparability.NATIVE_LINUX_COMPARABLE,
+            undetermined_comparability_facts=(),
+        ),
         execution_evidence=evidence,
         source_analysis=source_analysis,
         collection_summary=collection_summary or {},

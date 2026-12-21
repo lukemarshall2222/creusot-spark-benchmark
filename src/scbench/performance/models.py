@@ -15,6 +15,7 @@ from scbench.core import (
     PropertyLevel,
     StrictModel,
     Unavailable,
+    WorkerComparability,
 )
 from scbench.corpus.models import BaselineLanguage, DataFixture, TaskVersionReference
 from scbench.execution.test_vectors import TestVectorResult
@@ -110,6 +111,17 @@ class PerformanceRecord(StrictModel):
     build_settings: CompilerSettings | None = None
     hardware_id: str | None = None
     host_attributes: HostAttributes | None = None
+    worker_identity: str | None = None
+    worker_architecture: str | None = None
+    hardware_class_id: str | None = None
+    virtualization_mode: str | None = None
+    emulation_mode: str | None = None
+    worker_comparability: WorkerComparability = WorkerComparability.UNKNOWN
+    undetermined_comparability_facts: tuple[str, ...] = ("worker_observation",)
+    controller_macos_release: str | None = None
+    controller_architecture: str | None = None
+    provider_name: str | None = None
+    provider_version: str | None = None
     cpuset: tuple[int, ...] | None = None
     measured_repetition_count: int | None = Field(default=None, ge=1)
     warmup_repetition_count: int | None = Field(default=None, ge=0)

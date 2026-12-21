@@ -184,7 +184,13 @@ class ControllerDiagnosticService:
             approval = check_configuration_approval(
                 configuration,
                 ApprovalRunKind.STUDY,
-                ("controller.macos_support_pairs", "controller.local_worker_providers", "controller.default_data_services"),
+                (
+                    "controller.macos_support_pairs",
+                    "controller.local_worker_providers",
+                    "controller.virtualized_timing_hardware_classes",
+                    "controller.local_worker_platforms",
+                    "controller.default_data_services",
+                ),
             )
             for path in approval.proposed_fields:
                 findings.append(DiagnosticFinding(

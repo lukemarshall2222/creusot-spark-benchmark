@@ -32,6 +32,42 @@ from scbench.worker.models import (
     WorkerStatus,
     public_worker_schemas,
 )
+from scbench.worker.comparability import (
+    ComparabilityResult,
+    ControllerHostObservation,
+    WorkerHardwareObservation,
+    WorkerObservation,
+    WorkerTimingIdentity,
+    WorkerTimingPairing,
+    classify_worker_comparability,
+    timing_pairing,
+)
+from scbench.worker.local_preflight import (
+    LocalPreflightBackend,
+    LocalPreflightKind,
+    LocalPreflightRequest,
+    LocalPreflightResult,
+    LocalWorkerPreflightDecision,
+    LocalWorkerPreflightService,
+    PodmanMachinePreflightBackend,
+    ProbeOutcome,
+)
+from scbench.worker.platforms import (
+    PlatformSelectionError,
+    WorkerPlatformSelection,
+    select_local_worker_platform,
+)
+from scbench.worker.provider import (
+    CommandResult,
+    LocalMachineInspection,
+    LocalWorkerConnection,
+    LocalWorkerProvider,
+    LocalWorkerProviderError,
+    PodmanMachineProvider,
+    ProvisionedMachine,
+    SubprocessCommandRunner,
+)
+from scbench.worker.records import environment_with_worker_observation, worker_record_from_observation
 from scbench.worker.preflight import WorkerPreflight, WorkerPreflightResult
 from scbench.worker.service import (
     ControllerWorkerClient,
@@ -104,4 +140,33 @@ __all__ = [
     "parse_verified_certificate_identity",
     "public_worker_schemas",
     "verify_evidence_manifest",
+    "CommandResult",
+    "ComparabilityResult",
+    "ControllerHostObservation",
+    "LocalMachineInspection",
+    "LocalPreflightBackend",
+    "LocalPreflightKind",
+    "LocalPreflightRequest",
+    "LocalPreflightResult",
+    "LocalWorkerConnection",
+    "LocalWorkerPreflightDecision",
+    "LocalWorkerPreflightService",
+    "LocalWorkerProvider",
+    "LocalWorkerProviderError",
+    "PlatformSelectionError",
+    "PodmanMachinePreflightBackend",
+    "PodmanMachineProvider",
+    "ProbeOutcome",
+    "ProvisionedMachine",
+    "SubprocessCommandRunner",
+    "WorkerHardwareObservation",
+    "WorkerObservation",
+    "WorkerPlatformSelection",
+    "WorkerTimingIdentity",
+    "WorkerTimingPairing",
+    "classify_worker_comparability",
+    "environment_with_worker_observation",
+    "select_local_worker_platform",
+    "timing_pairing",
+    "worker_record_from_observation",
 ]

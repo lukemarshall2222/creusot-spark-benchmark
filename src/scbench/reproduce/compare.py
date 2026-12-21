@@ -8,7 +8,7 @@ from uuid import UUID
 
 from scbench.archive.detail import DetailRole, read_detail_object
 from scbench.archive.fs import ArtifactArchive
-from scbench.config.models import ExperimentConfiguration, Tolerance
+from scbench.config.models import ApprovalStatus, ExperimentConfiguration, Tolerance
 from scbench.core import ExclusionFlag, ExclusionFlagReason, ProofCacheState, RunStatus
 from scbench.run.models import (
     EligibilitySnapshot,
@@ -22,6 +22,7 @@ from scbench.run.models import (
     TimingToleranceSnapshot,
 )
 from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
+from scbench.worker.comparability import WorkerTimingIdentity, timing_pairing
 
 
 def root_goal_outcomes(record: RunRecord, archive: ArtifactArchive) -> dict[str, str]:
@@ -97,6 +98,47 @@ def _host_differences(
     return tuple(differences)
 
 
+def _plain_unavailable(value: object) -> object:
+    return getattr(value, "value", None) if getattr(value, "state", None) == "value" else None
+
+
+def _worker_differences(
+    recorded: RunRecord, reproduced: RunRecord
+) -> tuple[HostAttributeDifference, ...]:
+    left = recorded.worker
+    right = reproduced.worker
+    values = {
+        "worker_identity": (
+            _plain_unavailable(left.authenticated_identity),
+            _plain_unavailable(right.authenticated_identity),
+        ),
+        "hardware_class": (left.hardware_class_id, right.hardware_class_id),
+        "architecture": (
+            _plain_unavailable(left.architecture),
+            _plain_unavailable(right.architecture),
+        ),
+        "virtualization_mode": (left.virtualization_mode, right.virtualization_mode),
+        "emulation_mode": (left.emulation_mode, right.emulation_mode),
+        "worker_comparability": (left.comparability.value, right.comparability.value),
+    }
+    return tuple(
+        HostAttributeDifference(attribute=name, recorded=old, measured=new)
+        for name, (old, new) in values.items()
+        if old != new
+    )
+
+
+def _worker_timing_identity(record: RunRecord) -> WorkerTimingIdentity:
+    identity = _plain_unavailable(record.worker.authenticated_identity)
+    architecture = _plain_unavailable(record.worker.architecture)
+    return WorkerTimingIdentity(
+        worker_identity=str(identity or "unknown"),
+        hardware_class_id=record.worker.hardware_class_id,
+        architecture=str(architecture or "unknown"),
+        comparability=record.worker.comparability,
+    )
+
+
 def _timing_difference(
     recorded: int | None,
     reproduced: int | None,
@@ -130,6 +172,7 @@ def compare_run_records(
     reproduced_root_goals: Mapping[str, str],
     wall_clock_tolerance: Tolerance | None,
     solver_cpu_tolerance: Tolerance | None,
+    equivalent_worker_groups: tuple[frozenset[str], ...] = (),
 ) -> ReproductionComparison:
     """Compute the exact outcome, root-goal, host, and timing diff."""
 
@@ -154,9 +197,16 @@ def compare_run_records(
         for goal in sorted(set(reproduced_root_goals) - set(recorded_root_goals))
     )
     host = _host_differences(recorded, reproduced)
+    worker = _worker_differences(recorded, reproduced)
+    pairing = timing_pairing(
+        _worker_timing_identity(recorded),
+        _worker_timing_identity(reproduced),
+        equivalent_worker_groups=equivalent_worker_groups,
+    )
     reasons: list[str] = []
     if host:
         reasons.append("hardware-class-attribute-mismatch")
+    reasons.extend(pairing.differences)
     if recorded.execution_evidence.proof_cache_state == ProofCacheState.AVAILABLE:
         reasons.append("original-proof-cache-available")
     common_reasons = tuple(reasons)
@@ -180,6 +230,7 @@ def compare_run_records(
             common_reasons,
         ),
         host_attribute_differences=host,
+        worker_differences=worker,
     )
 
 
@@ -197,6 +248,16 @@ def compare_archived_run_records(
         reproduced_root_goals=root_goal_outcomes(reproduced, archive),
         wall_clock_tolerance=configuration.reproduction.timing_tolerance,
         solver_cpu_tolerance=configuration.reproduction.solver_time_tolerance,
+        equivalent_worker_groups=(
+            tuple(
+                item.equivalent_worker_identities
+                for item in configuration.controller.virtualized_timing_hardware_classes.value
+                if item.equivalent_worker_identities
+            )
+            if configuration.controller.virtualized_timing_hardware_classes.status
+            == ApprovalStatus.APPROVED
+            else ()
+        ),
     )
 
 

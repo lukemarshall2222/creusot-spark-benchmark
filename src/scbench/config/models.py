@@ -693,6 +693,37 @@ class LocalWorkerProviderDeclaration(StrictModel):
     supported_controller_pairs: tuple[MacOSSupportPair, ...] = Field(min_length=1)
 
 
+class TimingHardwareClassApproval(StrictModel):
+    """Question 109 approval for one exact virtualized Hardware_Class."""
+
+    hardware_class_id: str = Field(min_length=1)
+    equivalent_worker_identities: frozenset[str] = Field(default_factory=frozenset)
+
+
+class EmulatedPlatformPair(StrictModel):
+    """Question 111 approval for functional instruction-set emulation."""
+
+    controller_architecture: MacArchitecture
+    worker_architecture: Literal["arm64", "x86_64"]
+    image_architecture: Literal["arm64", "amd64"]
+    emulation_mode: str = Field(min_length=1)
+
+
+class LocalWorkerPlatformPolicy(StrictModel):
+    native_image_platforms: frozenset[str] = Field(default_factory=frozenset)
+    emulated_platform_pairs: tuple[EmulatedPlatformPair, ...] = ()
+
+    @model_validator(mode="after")
+    def unique_emulated_pairs(self) -> Self:
+        keys = [
+            (item.controller_architecture, item.worker_architecture, item.image_architecture)
+            for item in self.emulated_platform_pairs
+        ]
+        if len(keys) != len(set(keys)):
+            raise ValueError("emulated platform pairs must be unique")
+        return self
+
+
 class DefaultDataServices(StrictModel):
     results_store_endpoint_id: str = Field(min_length=1)
     raw_artifact_archive_endpoint_id: str = Field(min_length=1)
@@ -755,6 +786,15 @@ class ControllerConfiguration(StrictModel):
     workers: tuple[WorkerDiagnosticDescriptor, ...] = ()
     worker_trust_policy: Approvable[WorkerTrustPolicy]
     local_worker_providers: Approvable[list[LocalWorkerProviderDeclaration]]
+    virtualized_timing_hardware_classes: Approvable[list[TimingHardwareClassApproval]] = Field(
+        default_factory=lambda: Approvable(status=ApprovalStatus.PROPOSED, value=[])
+    )
+    local_worker_platforms: Approvable[LocalWorkerPlatformPolicy] = Field(
+        default_factory=lambda: Approvable(
+            status=ApprovalStatus.PROPOSED,
+            value=LocalWorkerPlatformPolicy(),
+        )
+    )
     default_data_services: Approvable[DefaultDataServices]
 
     @model_validator(mode="after")
@@ -834,6 +874,19 @@ class ExperimentConfiguration(StrictModel):
         for task_id, settings in self.task_settings.items():
             if settings.task_id != task_id:
                 raise ValueError(f"task_settings key {task_id!r} must equal its task_id")
+        approvals = self.controller.virtualized_timing_hardware_classes.value
+        approval_ids = [item.hardware_class_id for item in approvals]
+        if len(approval_ids) != len(set(approval_ids)):
+            raise ValueError("virtualized timing Hardware_Class approvals must be unique")
+        for approval in approvals:
+            hardware = self.hardware_classes.get(approval.hardware_class_id)
+            if hardware is None:
+                raise ValueError(
+                    f"virtualized timing approval references unknown Hardware_Class "
+                    f"{approval.hardware_class_id!r}"
+                )
+            if hardware.machine_type != "virtual-machine":
+                raise ValueError("virtualized timing approval requires a virtual-machine Hardware_Class")
         return self
 
 

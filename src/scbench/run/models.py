@@ -25,6 +25,7 @@ from scbench.core import (
     UtcInstant,
     Unavailable,
     VersionedRuleRef,
+    WorkerComparability,
     canonical_payload_bytes,
     content_hash,
 )
@@ -341,6 +342,31 @@ class SolverEnvironment(StrictModel):
     executable_hash: Unavailable[Hash]
 
 
+class WorkerRecord(StrictModel):
+    """Secret-free worker identity and timing classification on a Run."""
+
+    worker_execution_id: WorkerExecutionId | None = None
+    authenticated_identity: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    assigned_identity: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    architecture: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    hardware_class_id: str | None = None
+    provider_name: str | None = None
+    provider_version: str | None = None
+    virtualization_mode: str | None = None
+    emulation_mode: str | None = None
+    native_architecture: str | None = None
+    image_architecture: str | None = None
+    comparability: WorkerComparability = WorkerComparability.UNKNOWN
+    undetermined_comparability_facts: tuple[str, ...] = ("worker_observation",)
+    preflight_results: tuple[dict[str, Any], ...] = ()
+
+
 class EnvironmentRecord(StrictModel):
     tool_version: Unavailable[str]
     why3_version: Unavailable[str]
@@ -357,6 +383,45 @@ class EnvironmentRecord(StrictModel):
     system_version: str = Field(min_length=1)
     corpus_version: str = Field(min_length=1)
     configuration_version: str = Field(min_length=1)
+    controller_macos_release: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].not_applicable("non-local-worker")
+    )
+    controller_architecture: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].not_applicable("non-local-worker")
+    )
+    authenticated_worker_identity: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    worker_linux_kernel: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    worker_architecture: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    provider_name: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].not_applicable("non-local-worker")
+    )
+    provider_version: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].not_applicable("non-local-worker")
+    )
+    virtualization_mode: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    emulation_mode: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].unavailable("not-recorded")
+    )
+    allocated_cpu_count: Unavailable[int] = Field(
+        default_factory=lambda: Unavailable[int].unavailable("not-recorded")
+    )
+    allocated_memory_bytes: Unavailable[int] = Field(
+        default_factory=lambda: Unavailable[int].unavailable("not-recorded")
+    )
+    shared_filesystem_mode: Unavailable[str] = Field(
+        default_factory=lambda: Unavailable[str].not_applicable("non-local-worker")
+    )
+    supported_image_platforms: tuple[str, ...] = ()
+    worker_comparability: WorkerComparability = WorkerComparability.UNKNOWN
+    undetermined_comparability_facts: tuple[str, ...] = ("worker_observation",)
 
 
 class EligibilitySnapshot(StrictModel):
@@ -440,6 +505,7 @@ class ReproductionComparison(StrictModel):
     wall_clock: TimingDifference
     total_solver_cpu: TimingDifference
     host_attribute_differences: tuple[HostAttributeDifference, ...] = ()
+    worker_differences: tuple[HostAttributeDifference, ...] = ()
 
     @property
     def matches(self) -> bool:
@@ -477,6 +543,7 @@ class RunRecord(StrictModel):
     run_status: RunStatus
     task_outcome: TaskOutcome | None = None
     environment: EnvironmentRecord | None = None
+    worker: WorkerRecord = Field(default_factory=WorkerRecord)
     execution_evidence: RunExecutionEvidence
     detail_objects: dict[str, DetailObjectRef] = Field(default_factory=dict)
     source_analysis: SourceAnalysisRecord | None = None

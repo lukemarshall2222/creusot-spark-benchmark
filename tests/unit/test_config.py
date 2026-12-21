@@ -116,6 +116,10 @@ def configuration_data() -> dict[str, Any]:
                 }
             ),
             "local_worker_providers": _approved([]),
+            "virtualized_timing_hardware_classes": _approved([]),
+            "local_worker_platforms": _approved(
+                {"native_image_platforms": [], "emulated_platform_pairs": []}
+            ),
             "default_data_services": _approved(
                 {
                     "results_store_endpoint_id": "results",

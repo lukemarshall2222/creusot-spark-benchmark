@@ -26,6 +26,7 @@ from scbench.run.models import (
     SettingSource,
     SettingSourceKind,
     WorkerExecutionId,
+    WorkerRecord,
 )
 
 _ORCHESTRATOR_EXPORTS = {
@@ -78,4 +79,5 @@ __all__ = [
     "SettingSource",
     "SettingSourceKind",
     "WorkerExecutionId",
+    "WorkerRecord",
 ]

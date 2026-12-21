@@ -7,9 +7,10 @@ from uuid import UUID
 
 from pydantic import Field
 
-from scbench.core import Hash, StrictModel, Unavailable, UtcInstant
+from scbench.core import Hash, StrictModel, Unavailable, UtcInstant, WorkerComparability
 from scbench.metrics.framework import DerivedMetricRecord
 from scbench.metrics.statistics import configured_quantile, sample_variation
+from scbench.worker.comparability import WorkerTimingIdentity, timing_pairing
 from scbench.performance.models import (
     PerformanceFailure,
     PerformanceRecord,
@@ -52,13 +53,22 @@ class PerformanceRecordEntry(StrictModel):
 class PerformanceMetricRow(StrictModel):
     record_id: UUID
     variant: PerformanceVariant
+    worker_comparability: WorkerComparability
+    worker_architecture: str
     statistics: PerformanceStatistics
     ratio_to_baseline: PerformanceRatio
+
+
+class PerformanceOmissionCount(StrictModel):
+    worker_comparability: WorkerComparability
+    worker_architecture: str
+    omitted_repetitions: int = Field(ge=0)
 
 
 class PerformanceMetricResults(StrictModel):
     rows: tuple[PerformanceMetricRow, ...]
     invalid_records: tuple[InvalidPerformanceResult, ...]
+    omitted_counts: tuple[PerformanceOmissionCount, ...] = ()
 
 
 def _unavailable_statistics(count: int, quartile_method: str, unit: str) -> PerformanceStatistics:
@@ -122,13 +132,39 @@ def calculate_performance_statistics(
     )
 
 
-def _same_series(record: PerformanceRecord, baseline: PerformanceRecord) -> bool:
+def _worker_architecture(record: PerformanceRecord) -> str:
+    if record.worker_architecture:
+        return record.worker_architecture
+    if record.host_attributes is not None:
+        return record.host_attributes.cpu_architecture
+    return "unknown"
+
+
+def _timing_identity(record: PerformanceRecord) -> WorkerTimingIdentity:
+    return WorkerTimingIdentity(
+        worker_identity=record.worker_identity or record.hardware_id or "unknown",
+        hardware_class_id=record.hardware_class_id,
+        architecture=_worker_architecture(record),
+        comparability=record.worker_comparability,
+    )
+
+
+def _same_series(
+    record: PerformanceRecord,
+    baseline: PerformanceRecord,
+    *,
+    equivalent_worker_groups: tuple[frozenset[str], ...] = (),
+) -> bool:
     return (
         baseline.variant == PerformanceVariant.UNVERIFIED_BASELINE
         and baseline.task_version == record.task_version
-        and baseline.hardware_id == record.hardware_id
         and baseline.series_experimental_condition == record.series_experimental_condition
         and baseline.series_property_level == record.series_property_level
+        and timing_pairing(
+            _timing_identity(record),
+            _timing_identity(baseline),
+            equivalent_worker_groups=equivalent_worker_groups,
+        ).comparable
     )
 
 
@@ -138,6 +174,7 @@ def derive_performance_metrics(
     quartile_method: str,
     unit: str,
     noise_threshold: Decimal,
+    equivalent_worker_groups: tuple[frozenset[str], ...] = (),
 ) -> PerformanceMetricResults:
     """Derive rows without pooling variants or invalid Performance_Records."""
 
@@ -151,18 +188,34 @@ def derive_performance_metrics(
         if entry.record.status == PerformanceStatus.INVALID
     )
     statistics = {
-        entry.record_id: calculate_performance_statistics(
-            tuple(
-                Decimal(value) / {
-                    "nanoseconds": Decimal(1),
-                    "microseconds": Decimal(1_000),
-                    "milliseconds": Decimal(1_000_000),
-                }[unit]
-                for value in entry.record.measured_times_ns()
-            ),
-            quartile_method=quartile_method,
-            unit=unit,
-            noise_threshold=noise_threshold,
+        entry.record_id: (
+            calculate_performance_statistics(
+                tuple(
+                    Decimal(value) / {
+                        "nanoseconds": Decimal(1),
+                        "microseconds": Decimal(1_000),
+                        "milliseconds": Decimal(1_000_000),
+                    }[unit]
+                    for value in entry.record.measured_times_ns()
+                ),
+                quartile_method=quartile_method,
+                unit=unit,
+                noise_threshold=noise_threshold,
+            )
+            if entry.record.worker_comparability.timing_comparable
+            else PerformanceStatistics(
+                sample_count=0,
+                quartile_method=quartile_method,
+                unit=unit,
+                minimum=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                first_quartile=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                median=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                third_quartile=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                interquartile_range=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                maximum=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                coefficient_of_variation=Unavailable[Decimal].unavailable("worker-not-timing-comparable"),
+                noisy=False,
+            )
         )
         for entry in entries
         if entry.record.status == PerformanceStatus.VALID
@@ -175,8 +228,18 @@ def derive_performance_metrics(
         stats = statistics[entry.record_id]
         if record.variant == PerformanceVariant.UNVERIFIED_BASELINE:
             ratio = PerformanceRatio(value=Unavailable.not_applicable("baseline-is-denominator"), noisy=stats.noisy)
+        elif not record.worker_comparability.timing_comparable:
+            ratio = PerformanceRatio(value=Unavailable.unavailable("worker-not-timing-comparable"))
         else:
-            candidates = tuple(item for item in entries if _same_series(record, item.record))
+            candidates = tuple(
+                item
+                for item in entries
+                if _same_series(
+                    record,
+                    item.record,
+                    equivalent_worker_groups=equivalent_worker_groups,
+                )
+            )
             valid = tuple(item for item in candidates if item.record.status == PerformanceStatus.VALID)
             if not valid:
                 reason = "baseline-invalid" if any(item.record.status == PerformanceStatus.INVALID for item in candidates) else "baseline-missing"
@@ -213,10 +276,32 @@ def derive_performance_metrics(
         rows.append(PerformanceMetricRow(
             record_id=entry.record_id,
             variant=record.variant,
+            worker_comparability=record.worker_comparability,
+            worker_architecture=_worker_architecture(record),
             statistics=stats,
             ratio_to_baseline=ratio,
         ))
-    return PerformanceMetricResults(rows=tuple(rows), invalid_records=invalid)
+    omitted: dict[tuple[WorkerComparability, str], int] = {}
+    for entry in entries:
+        record = entry.record
+        if record.status != PerformanceStatus.VALID or record.worker_comparability.timing_comparable:
+            continue
+        key = (record.worker_comparability, _worker_architecture(record))
+        omitted[key] = omitted.get(key, 0) + len(record.measured_times_ns())
+    return PerformanceMetricResults(
+        rows=tuple(rows),
+        invalid_records=invalid,
+        omitted_counts=tuple(
+            PerformanceOmissionCount(
+                worker_comparability=comparability,
+                worker_architecture=architecture,
+                omitted_repetitions=count,
+            )
+            for (comparability, architecture), count in sorted(
+                omitted.items(), key=lambda item: (item[0][0].value, item[0][1])
+            )
+        ),
+    )
 
 
 def performance_derived_metric_records(
@@ -233,7 +318,11 @@ def performance_derived_metric_records(
             metric_name="performance-statistics-and-ratio",
             function_name="derive_performance_metrics",
             function_version="1",
-            dimensions={"variant": row.variant.value},
+            dimensions={
+                "variant": row.variant.value,
+                "worker_comparability": row.worker_comparability.value,
+                "worker_architecture": row.worker_architecture,
+            },
             value=row,
             unit=row.statistics.unit,
             denominator=row.statistics.sample_count,

@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 from pydantic import Field
 
 from scbench.config.models import HardwareClass, PerformanceSettings, PerformanceVariantSettings
-from scbench.core import Hash, StrictModel, TaskOutcome, Tool, Track
+from scbench.core import Hash, StrictModel, TaskOutcome, Tool, Track, WorkerComparability
 from scbench.corpus.models import TaskVersion, TaskVersionReference
 from scbench.ops import OperationsStore, PerformanceHostReservation, ReservationConflict
 from scbench.performance.models import (
@@ -46,6 +46,17 @@ class PerformancePreparation(StrictModel):
     hardware_id: str
     host_attributes: HostAttributes
     cpuset: frozenset[int] | None
+    worker_identity: str
+    worker_architecture: str
+    hardware_class_id: str | None
+    virtualization_mode: str | None
+    emulation_mode: str | None
+    worker_comparability: WorkerComparability
+    undetermined_comparability_facts: tuple[str, ...]
+    provider_name: str | None
+    provider_version: str | None
+    controller_macos_release: str | None
+    controller_architecture: str | None
     reservation: PerformanceHostReservation
 
 
@@ -187,6 +198,17 @@ class PerformanceCoordinator:
         hardware_id: str,
         host_attributes: HostAttributes,
         effective_cpuset: frozenset[int] | None,
+        worker_identity: str | None = None,
+        worker_architecture: str | None = None,
+        hardware_class_id: str | None = None,
+        virtualization_mode: str | None = None,
+        emulation_mode: str | None = None,
+        worker_comparability: WorkerComparability | None = None,
+        undetermined_comparability_facts: tuple[str, ...] = (),
+        provider_name: str | None = None,
+        provider_version: str | None = None,
+        controller_macos_release: str | None = None,
+        controller_architecture: str | None = None,
         track7_expressible_for_both: bool = False,
     ) -> CoordinationResult:
         reasons: list[PerformanceFailure] = []
@@ -216,6 +238,38 @@ class PerformanceCoordinator:
             qualifying = self._qualifying_run(request)
             if qualifying is None:
                 reasons.append(PerformanceFailure(code="commit-not-qualified", message="commit has no fully verified, Headline-Eligible Run under the configured condition and Property_Level"))
+        qualifying_worker = qualifying.run.worker if qualifying is not None else None
+        if worker_identity is None and qualifying_worker is not None:
+            identity = qualifying_worker.authenticated_identity
+            worker_identity = identity.value if identity.state == "value" else None
+        worker_identity = worker_identity or hardware_id
+        if worker_architecture is None and qualifying_worker is not None:
+            architecture = qualifying_worker.architecture
+            worker_architecture = architecture.value if architecture.state == "value" else None
+        worker_architecture = worker_architecture or host_attributes.cpu_architecture
+        hardware_class_id = hardware_class_id or (
+            qualifying_worker.hardware_class_id if qualifying_worker is not None else None
+        )
+        virtualization_mode = virtualization_mode or (
+            qualifying_worker.virtualization_mode if qualifying_worker is not None else None
+        )
+        emulation_mode = emulation_mode or (
+            qualifying_worker.emulation_mode if qualifying_worker is not None else None
+        )
+        if worker_comparability is None:
+            worker_comparability = (
+                qualifying_worker.comparability
+                if qualifying_worker is not None
+                else WorkerComparability.UNKNOWN
+            )
+        if not undetermined_comparability_facts and qualifying_worker is not None:
+            undetermined_comparability_facts = qualifying_worker.undetermined_comparability_facts
+        provider_name = provider_name or (
+            qualifying_worker.provider_name if qualifying_worker is not None else None
+        )
+        provider_version = provider_version or (
+            qualifying_worker.provider_version if qualifying_worker is not None else None
+        )
         for mismatch in host_mismatches(self.hardware_class, host_attributes):
             reasons.append(PerformanceFailure(code="hardware-class-mismatch", message=mismatch))
         if effective_cpuset != self.hardware_class.cpuset:
@@ -257,5 +311,16 @@ class PerformanceCoordinator:
             hardware_id=hardware_id,
             host_attributes=host_attributes,
             cpuset=effective_cpuset,
+            worker_identity=worker_identity,
+            worker_architecture=worker_architecture,
+            hardware_class_id=hardware_class_id,
+            virtualization_mode=virtualization_mode,
+            emulation_mode=emulation_mode,
+            worker_comparability=worker_comparability,
+            undetermined_comparability_facts=undetermined_comparability_facts,
+            provider_name=provider_name,
+            provider_version=provider_version,
+            controller_macos_release=controller_macos_release,
+            controller_architecture=controller_architecture,
             reservation=reservation,
         ))
