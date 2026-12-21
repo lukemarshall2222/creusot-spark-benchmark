@@ -77,6 +77,7 @@ class PipelineContext:
 
 
 PipelineStage = Callable[[PipelineContext], None]
+RecoveryInputResolver = Callable[[QueueEntry], "RunExecutionInputs"]
 
 
 class PipelineRegistry:
@@ -311,12 +312,14 @@ class RunOrchestrator:
         results: ResultsStore,
         archive: ArtifactArchive,
         pipeline: PipelineRegistry | None = None,
+        recovery_input_resolver: RecoveryInputResolver | None = None,
     ) -> None:
         self.engine = engine
         self.operations = operations
         self.results = results
         self.archive = archive
         self.pipeline = pipeline or PipelineRegistry()
+        self.recovery_input_resolver = recovery_input_resolver
         self._recovery_inputs: dict[UUID, RunExecutionInputs] = {}
 
     def execute(self, inputs: RunExecutionInputs, *, execution_id: UUID | None = None) -> RunOutcome:
@@ -352,7 +355,16 @@ class RunOrchestrator:
             identifier,
             OperationState.RUNNING,
             "planned-and-running",
-            {"plan_hash": plan.plan_hash.hex, "budget_ms": budget},
+            {
+                "plan_hash": plan.plan_hash.hex,
+                "plan": plan.model_dump(mode="json"),
+                "assigned_settings": inputs.assigned_settings.model_dump(mode="json"),
+                "task_version": {"task_id": inputs.task.task_id, "version": inputs.task.version},
+                "adapter_id": inputs.adapter.manifest.adapter_id,
+                "repository": str(inputs.repository),
+                "workspace": str(inputs.workspace),
+                "budget_ms": budget,
+            },
         )
         normal_statuses = inputs.configuration.execution.normal_completion_exit_statuses.get(
             tool, inputs.adapter.manifest.normal_exit_statuses
@@ -552,10 +564,14 @@ class RunOrchestrator:
         existing = self._existing_terminal(execution_id)
         if existing is not None:
             return RunOutcome(RunRecord.model_validate(existing.decoded_payload()), existing, None)
+        queue_entry = self.operations.get(execution_id)
         inputs = self._recovery_inputs.get(execution_id)
+        if inputs is None and self.recovery_input_resolver is not None:
+            inputs = self.recovery_input_resolver(queue_entry)
+            self._recovery_inputs[execution_id] = inputs
         if inputs is None:
             raise KeyError(
-                "recovery inputs are unavailable; reconstruct RunExecutionInputs from the persisted plan journal"
+                "recovery inputs are unavailable; configure recovery_input_resolver to reconstruct them from the persisted plan journal"
             )
         self.engine.runtime.stop_execution(str(execution_id))
         request = inputs.request
@@ -595,7 +611,7 @@ class RunOrchestrator:
             solution_committer_timestamp_utc=committer_timestamp,
         )
         manifest_ref = commit_manifest(self.archive, manifest)
-        queue = self.operations.get(execution_id)
+        queue = queue_entry
         started = queue.updated_at
         ended = utc_now_ms()
         cache = assess_proof_cache(inputs.cache_inspections, ())

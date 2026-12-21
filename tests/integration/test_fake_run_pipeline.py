@@ -147,6 +147,32 @@ def test_frontend_forgery_is_not_collected_and_test_vectors_continue(tmp_path: P
     assert len(results.records(RecordType.RUN)) == 1
 
 
+def test_restart_recovery_finalizes_one_tool_error_record(tmp_path: Path) -> None:
+    orchestrator, inputs, runtime, results, operations, archive = orchestrator_fixture(
+        tmp_path, FakeStageBehavior()
+    )
+    execution_id = uuid4()
+    operations.enqueue(
+        execution_id,
+        inputs.request.model_dump(mode="json"),
+        idempotency_key=f"execution:{execution_id}",
+    )
+    operations.transition(execution_id, OperationState.RUNNING, "running")
+    restarted = RunOrchestrator(
+        engine=orchestrator.engine,
+        operations=operations,
+        results=results,
+        archive=archive,
+        recovery_input_resolver=lambda entry: inputs,
+    )
+    first = restarted.recover_interrupted(execution_id)
+    second = restarted.recover_interrupted(execution_id)
+    assert first.record.run_status == RunStatus.TOOL_ERROR
+    assert first.record.execution_evidence.interruption_reason is not None
+    assert first.envelope.record_id == second.envelope.record_id
+    assert len(results.records(RecordType.RUN)) == 1
+
+
 def test_execution_id_retry_returns_the_same_terminal_record(tmp_path: Path) -> None:
     orchestrator, inputs, runtime, results, operations, archive = orchestrator_fixture(
         tmp_path, FakeStageBehavior(artifacts=scenario_artifacts(tmp_path))
