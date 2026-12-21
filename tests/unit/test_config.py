@@ -61,6 +61,51 @@ def configuration_data() -> dict[str, Any]:
     return {
         "schema_version": CONFIGURATION_SCHEMA_VERSION,
         "configuration_version": "study-1",
+        "controller": {
+            "macos_support_pairs": _approved(
+                [{"macos_release": "14.0", "architecture": "arm64"}]
+            ),
+            "path_portability": {
+                "rule_id": "portable-posix",
+                "version": "1",
+                "unicode_normalization": "NFC",
+                "case_folding": "unicode-default",
+                "linux_incompatible_names": ["lost+found"],
+                "maximum_segment_utf8_bytes": 255,
+                "executable_designation": "boolean",
+            },
+            "dependencies": [],
+            "service_endpoints": [
+                {
+                    "endpoint_id": "results",
+                    "service_type": "results-store",
+                    "location_kind": "macos",
+                    "transport": "postgresql",
+                    "endpoint_identity": "postgresql://results",
+                    "authenticated_peer_identity": "spiffe://scbench/results",
+                    "credential_reference": {
+                        "reference_id": "keychain/results",
+                        "rotation_policy_ref": "rotation/results",
+                    },
+                },
+                {
+                    "endpoint_id": "archive",
+                    "service_type": "raw-artifact-archive",
+                    "location_kind": "remote",
+                    "transport": "https",
+                    "endpoint_identity": "https://archive.invalid",
+                    "authenticated_peer_identity": "spiffe://scbench/archive",
+                },
+            ],
+            "workers": [],
+            "local_worker_providers": _approved([]),
+            "default_data_services": _approved(
+                {
+                    "results_store_endpoint_id": "results",
+                    "raw_artifact_archive_endpoint_id": "archive",
+                }
+            ),
+        },
         "tools": {},
         "adapters": {},
         "hardware_classes": {},
@@ -270,6 +315,7 @@ def test_schema_contains_every_task_2_configuration_section() -> None:
     properties = set(experiment_configuration_json_schema()["properties"])
 
     assert {
+        "controller",
         "tools",
         "adapters",
         "hardware_classes",

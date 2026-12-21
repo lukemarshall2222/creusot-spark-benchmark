@@ -608,11 +608,167 @@ class ReproductionSettings(StrictModel):
     allow_hardware_class_difference: Approvable[bool]
 
 
+class MacArchitecture(StrEnum):
+    ARM64 = "arm64"
+    X86_64 = "x86_64"
+
+
+class MacOSSupportPair(StrictModel):
+    """One explicitly approved Controller Host release/architecture pair."""
+
+    macos_release: str = Field(min_length=1)
+    architecture: MacArchitecture
+
+
+class UnicodeNormalizationForm(StrEnum):
+    NFC = "NFC"
+    NFD = "NFD"
+    NFKC = "NFKC"
+    NFKD = "NFKD"
+
+
+class PathPortabilityRules(StrictModel):
+    """Versioned, host-independent rules used only to compare path names."""
+
+    rule_id: str = Field(min_length=1)
+    version: str = Field(min_length=1)
+    unicode_normalization: UnicodeNormalizationForm
+    case_folding: Literal["unicode-default"] = "unicode-default"
+    linux_incompatible_names: frozenset[str] = Field(default_factory=frozenset)
+    maximum_segment_utf8_bytes: int = Field(default=255, ge=1)
+    executable_designation: Literal["boolean"] = "boolean"
+
+
+class ControllerDependency(StrictModel):
+    dependency_id: str = Field(min_length=1)
+    executable: str = Field(min_length=1)
+    version_arguments: tuple[str, ...] = ("--version",)
+    supported_version_pattern: str = Field(min_length=1)
+    required_for_operations: frozenset[str] = Field(min_length=1)
+
+    @field_validator("supported_version_pattern")
+    @classmethod
+    def valid_version_pattern(cls, value: str) -> str:
+        try:
+            re.compile(value)
+        except re.error as error:
+            raise ValueError("supported_version_pattern must be a valid regular expression") from error
+        return value
+
+
+class ServiceType(StrEnum):
+    RESULTS_STORE = "results-store"
+    RAW_ARTIFACT_ARCHIVE = "raw-artifact-archive"
+    EXECUTION_WORKER = "execution-worker"
+
+
+class EndpointLocationKind(StrEnum):
+    MACOS = "macos"
+    LOCAL_LINUX_SERVICE = "local_linux_service"
+    REMOTE = "remote"
+
+
+class CredentialRotationReference(StrictModel):
+    """An opaque reference to credential management, never credential material."""
+
+    reference_id: str = Field(min_length=1)
+    rotation_policy_ref: str | None = Field(default=None, min_length=1)
+
+
+class ServiceEndpointDescriptor(StrictModel):
+    """A secret-free service identity shared by all endpoint implementations."""
+
+    endpoint_id: str = Field(min_length=1)
+    service_type: ServiceType
+    location_kind: EndpointLocationKind
+    transport: str = Field(min_length=1)
+    endpoint_identity: str = Field(min_length=1)
+    authenticated_peer_identity: str = Field(min_length=1)
+    credential_reference: CredentialRotationReference | None = None
+
+
+class LocalWorkerProviderDeclaration(StrictModel):
+    provider_id: str = Field(min_length=1)
+    provider_version: str = Field(min_length=1)
+    supported_controller_pairs: tuple[MacOSSupportPair, ...] = Field(min_length=1)
+
+
+class DefaultDataServices(StrictModel):
+    results_store_endpoint_id: str = Field(min_length=1)
+    raw_artifact_archive_endpoint_id: str = Field(min_length=1)
+
+
+class WorkerDiagnosticDescriptor(StrictModel):
+    """Transport-neutral worker expectations used by Controller diagnostics.
+
+    Task 32 supplies the authenticated transport.  Task 31 only declares the
+    compatibility facts a diagnostic probe must return.
+    """
+
+    worker_id: str = Field(min_length=1)
+    endpoint_id: str = Field(min_length=1)
+    authenticated_peer_identity: str = Field(min_length=1)
+    supported_protocol_versions: frozenset[str] = Field(min_length=1)
+    linux_architecture: Literal["arm64", "x86_64"]
+    required_image_platforms: frozenset[str] = Field(default_factory=frozenset)
+    required_capabilities: frozenset[str] = Field(default_factory=frozenset)
+
+
+class ControllerConfiguration(StrictModel):
+    macos_support_pairs: Approvable[list[MacOSSupportPair]]
+    path_portability: PathPortabilityRules
+    dependencies: tuple[ControllerDependency, ...] = ()
+    service_endpoints: tuple[ServiceEndpointDescriptor, ...] = ()
+    workers: tuple[WorkerDiagnosticDescriptor, ...] = ()
+    local_worker_providers: Approvable[list[LocalWorkerProviderDeclaration]]
+    default_data_services: Approvable[DefaultDataServices]
+
+    @model_validator(mode="after")
+    def validate_controller_references(self) -> Self:
+        pairs = [
+            (pair.macos_release, pair.architecture)
+            for pair in self.macos_support_pairs.value
+        ]
+        if len(pairs) != len(set(pairs)):
+            raise ValueError("macOS support pairs must be unique")
+        dependency_ids = [item.dependency_id for item in self.dependencies]
+        if len(dependency_ids) != len(set(dependency_ids)):
+            raise ValueError("Controller dependency IDs must be unique")
+        endpoint_ids = [item.endpoint_id for item in self.service_endpoints]
+        if len(endpoint_ids) != len(set(endpoint_ids)):
+            raise ValueError("service endpoint IDs must be unique")
+        endpoint_set = set(endpoint_ids)
+        defaults = self.default_data_services.value
+        expected = {
+            defaults.results_store_endpoint_id: ServiceType.RESULTS_STORE,
+            defaults.raw_artifact_archive_endpoint_id: ServiceType.RAW_ARTIFACT_ARCHIVE,
+        }
+        by_id = {item.endpoint_id: item for item in self.service_endpoints}
+        for endpoint_id, service_type in expected.items():
+            if endpoint_id not in endpoint_set:
+                raise ValueError(f"default data service references unknown endpoint {endpoint_id!r}")
+            if by_id[endpoint_id].service_type != service_type:
+                raise ValueError(
+                    f"default endpoint {endpoint_id!r} is not a {service_type.value}"
+                )
+        worker_ids = [item.worker_id for item in self.workers]
+        if len(worker_ids) != len(set(worker_ids)):
+            raise ValueError("worker diagnostic IDs must be unique")
+        for worker in self.workers:
+            endpoint = by_id.get(worker.endpoint_id)
+            if endpoint is None or endpoint.service_type != ServiceType.EXECUTION_WORKER:
+                raise ValueError(
+                    f"worker {worker.worker_id!r} requires an execution-worker endpoint"
+                )
+        return self
+
+
 class ExperimentConfiguration(StrictModel):
     """The complete versioned Experiment Configuration authoring model."""
 
     schema_version: Literal[CONFIGURATION_SCHEMA_VERSION] = CONFIGURATION_SCHEMA_VERSION
     configuration_version: str = Field(min_length=1)
+    controller: ControllerConfiguration
     tools: dict[Tool, ToolPin] = Field(default_factory=dict)
     adapters: dict[str, AdapterPin] = Field(default_factory=dict)
     hardware_classes: dict[str, HardwareClass] = Field(default_factory=dict)

@@ -14,6 +14,8 @@ from typing import Self
 from pydantic import Field, model_validator
 
 from scbench.core import Hash, StrictModel, UtcInstant, canonical_payload_bytes
+from scbench.config.models import PathPortabilityRules
+from scbench.controller.snapshot import load_git_portable_snapshot
 from scbench.archive.fs import ArchiveObject, ArtifactArchive, normalized_staging_path
 
 ARTIFACT_MANIFEST_SCHEMA_VERSION = "artifact-manifest-v1"
@@ -76,6 +78,9 @@ class ArtifactManifestEntry(StrictModel):
     expected: bool
     state: ArtifactState
     missing_reason: str | None = None
+    source_original_path: str | None = None
+    source_canonical_key: str | None = None
+    executable_file: bool | None = None
 
     @model_validator(mode="after")
     def validate_state(self) -> Self:
@@ -94,6 +99,24 @@ class ArtifactManifestEntry(StrictModel):
                 raise ValueError(
                     "missing Solver_Input must identify root goal, attempt node, and Solver"
                 )
+        if self.logical_kind == "Solution":
+            if (
+                self.source_original_path is None
+                or self.source_canonical_key is None
+                or self.executable_file is None
+            ):
+                raise ValueError(
+                    "Solution snapshot entries require original path, canonical key, and executable designation"
+                )
+        elif any(
+            value is not None
+            for value in (
+                self.source_original_path,
+                self.source_canonical_key,
+                self.executable_file,
+            )
+        ):
+            raise ValueError("portable source fields belong only to Solution entries")
         if self.run_relative_path is not None:
             _validate_relative_path(self.run_relative_path)
         return self
@@ -287,8 +310,10 @@ def archive_solution_commit(
     archive: ArtifactArchive,
     repository: str | Path,
     commit: str,
+    *,
+    portability_rules: PathPortabilityRules | None = None,
 ) -> tuple[str, UtcInstant, tuple[ArtifactManifestEntry, ...]]:
-    """Archive every tracked regular file from a Git commit without identities."""
+    """Archive every tracked file after atomic portable-snapshot validation."""
 
     repo = Path(repository)
     full_commit = subprocess.run(
@@ -307,25 +332,30 @@ def archive_solution_commit(
     timestamp = timestamp.replace(microsecond=(timestamp.microsecond // 1000) * 1000)
     committer_timestamp = UtcInstant(timestamp)
 
-    raw_paths = subprocess.run(
-        ["git", "-C", str(repo), "ls-tree", "-r", "-z", "--name-only", full_commit],
-        check=True,
-        capture_output=True,
-    ).stdout
-    paths = sorted(item.decode("utf-8") for item in raw_paths.split(b"\0") if item)
+    rules = portability_rules or PathPortabilityRules(
+        rule_id="portable-posix-default",
+        version="1",
+        unicode_normalization="NFC",
+        linux_incompatible_names=frozenset(),
+    )
+    # Read and validate the complete tree before writing any archive object.
+    snapshot = load_git_portable_snapshot(repo, full_commit, rules)
     entries: list[ArtifactManifestEntry] = []
-    for path in paths:
-        _validate_relative_path(path)
-        blob = subprocess.run(
-            ["git", "-C", str(repo), "show", f"{full_commit}:{path}"],
-            check=True,
-            capture_output=True,
-        ).stdout
-        archived = archive.put_bytes(blob)
+    for manifest_entry, source_file in zip(
+        snapshot.manifest.entries, snapshot.files, strict=True
+    ):
+        archived = archive.put_bytes(source_file.content)
+        if (
+            archived.content_hash != manifest_entry.content_hash
+            or archived.byte_size != manifest_entry.byte_size
+        ):
+            raise ValueError(
+                f"archive changed source snapshot bytes for {source_file.original_path!r}"
+            )
         entries.append(
             ArtifactManifestEntry(
                 logical_kind="Solution",
-                run_relative_path=f"solution/{path}",
+                run_relative_path=f"solution/{source_file.original_path}",
                 media_type="application/octet-stream",
                 byte_size=archived.byte_size,
                 content_hash=archived.content_hash,
@@ -333,6 +363,9 @@ def archive_solution_commit(
                 producer_stage="source-snapshot",
                 expected=True,
                 state=ArtifactState.OBSERVED,
+                source_original_path=source_file.original_path,
+                source_canonical_key=manifest_entry.canonical_key,
+                executable_file=source_file.executable,
             )
         )
     return full_commit, committer_timestamp, tuple(sorted(entries, key=_entry_sort_key))

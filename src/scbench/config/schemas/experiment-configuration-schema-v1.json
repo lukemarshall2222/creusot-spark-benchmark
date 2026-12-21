@@ -192,6 +192,23 @@
       "title": "Approvable[DecimalString]",
       "type": "object"
     },
+    "Approvable_DefaultDataServices_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/DefaultDataServices"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[DefaultDataServices]",
+      "type": "object"
+    },
     "Approvable_EffortClockSettings_": {
       "additionalProperties": false,
       "properties": {
@@ -406,6 +423,48 @@
         "value"
       ],
       "title": "Approvable[int]",
+      "type": "object"
+    },
+    "Approvable_list_LocalWorkerProviderDeclaration__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/LocalWorkerProviderDeclaration"
+          },
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[list[LocalWorkerProviderDeclaration]]",
+      "type": "object"
+    },
+    "Approvable_list_MacOSSupportPair__": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/MacOSSupportPair"
+          },
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[list[MacOSSupportPair]]",
       "type": "object"
     },
     "Approvable_list_SolverIdentity__": {
@@ -685,6 +744,102 @@
       "title": "ControlledStrategyMode",
       "type": "object"
     },
+    "ControllerConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "default_data_services": {
+          "$ref": "#/$defs/Approvable_DefaultDataServices_"
+        },
+        "dependencies": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ControllerDependency"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "local_worker_providers": {
+          "$ref": "#/$defs/Approvable_list_LocalWorkerProviderDeclaration__"
+        },
+        "macos_support_pairs": {
+          "$ref": "#/$defs/Approvable_list_MacOSSupportPair__"
+        },
+        "path_portability": {
+          "$ref": "#/$defs/PathPortabilityRules"
+        },
+        "service_endpoints": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ServiceEndpointDescriptor"
+          },
+          "title": "Service Endpoints",
+          "type": "array"
+        },
+        "workers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WorkerDiagnosticDescriptor"
+          },
+          "title": "Workers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "macos_support_pairs",
+        "path_portability",
+        "local_worker_providers",
+        "default_data_services"
+      ],
+      "title": "ControllerConfiguration",
+      "type": "object"
+    },
+    "ControllerDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency_id": {
+          "minLength": 1,
+          "title": "Dependency Id",
+          "type": "string"
+        },
+        "executable": {
+          "minLength": 1,
+          "title": "Executable",
+          "type": "string"
+        },
+        "required_for_operations": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required For Operations",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "supported_version_pattern": {
+          "minLength": 1,
+          "title": "Supported Version Pattern",
+          "type": "string"
+        },
+        "version_arguments": {
+          "default": [
+            "--version"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Version Arguments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dependency_id",
+        "executable",
+        "supported_version_pattern",
+        "required_for_operations"
+      ],
+      "title": "ControllerDependency",
+      "type": "object"
+    },
     "CounterbalancingDesign": {
       "additionalProperties": false,
       "properties": {
@@ -714,10 +869,60 @@
       "title": "CounterbalancingDesign",
       "type": "object"
     },
+    "CredentialRotationReference": {
+      "additionalProperties": false,
+      "description": "An opaque reference to credential management, never credential material.",
+      "properties": {
+        "reference_id": {
+          "minLength": 1,
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "rotation_policy_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotation Policy Ref"
+        }
+      },
+      "required": [
+        "reference_id"
+      ],
+      "title": "CredentialRotationReference",
+      "type": "object"
+    },
     "DecimalString": {
       "description": "A finite decimal represented as a JSON/YAML string, never a number.",
       "title": "DecimalString",
       "type": "string"
+    },
+    "DefaultDataServices": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_artifact_archive_endpoint_id": {
+          "minLength": 1,
+          "title": "Raw Artifact Archive Endpoint Id",
+          "type": "string"
+        },
+        "results_store_endpoint_id": {
+          "minLength": 1,
+          "title": "Results Store Endpoint Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "results_store_endpoint_id",
+        "raw_artifact_archive_endpoint_id"
+      ],
+      "title": "DefaultDataServices",
+      "type": "object"
     },
     "DefaultSource": {
       "additionalProperties": false,
@@ -785,6 +990,15 @@
       ],
       "title": "EffortClockSettings",
       "type": "object"
+    },
+    "EndpointLocationKind": {
+      "enum": [
+        "macos",
+        "local_linux_service",
+        "remote"
+      ],
+      "title": "EndpointLocationKind",
+      "type": "string"
     },
     "ExecutionConfiguration": {
       "additionalProperties": false,
@@ -1227,6 +1441,64 @@
       "title": "LauncherPolicy",
       "type": "object"
     },
+    "LocalWorkerProviderDeclaration": {
+      "additionalProperties": false,
+      "properties": {
+        "provider_id": {
+          "minLength": 1,
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "provider_version": {
+          "minLength": 1,
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "supported_controller_pairs": {
+          "items": {
+            "$ref": "#/$defs/MacOSSupportPair"
+          },
+          "minItems": 1,
+          "title": "Supported Controller Pairs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider_id",
+        "provider_version",
+        "supported_controller_pairs"
+      ],
+      "title": "LocalWorkerProviderDeclaration",
+      "type": "object"
+    },
+    "MacArchitecture": {
+      "enum": [
+        "arm64",
+        "x86_64"
+      ],
+      "title": "MacArchitecture",
+      "type": "string"
+    },
+    "MacOSSupportPair": {
+      "additionalProperties": false,
+      "description": "One explicitly approved Controller Host release/architecture pair.",
+      "properties": {
+        "architecture": {
+          "$ref": "#/$defs/MacArchitecture"
+        },
+        "macos_release": {
+          "minLength": 1,
+          "title": "Macos Release",
+          "type": "string"
+        }
+      },
+      "required": [
+        "macos_release",
+        "architecture"
+      ],
+      "title": "MacOSSupportPair",
+      "type": "object"
+    },
     "MaintenanceSettings": {
       "additionalProperties": false,
       "properties": {
@@ -1442,6 +1714,58 @@
         "effort_clock"
       ],
       "title": "ParticipantSettings",
+      "type": "object"
+    },
+    "PathPortabilityRules": {
+      "additionalProperties": false,
+      "description": "Versioned, host-independent rules used only to compare path names.",
+      "properties": {
+        "case_folding": {
+          "const": "unicode-default",
+          "default": "unicode-default",
+          "title": "Case Folding",
+          "type": "string"
+        },
+        "executable_designation": {
+          "const": "boolean",
+          "default": "boolean",
+          "title": "Executable Designation",
+          "type": "string"
+        },
+        "linux_incompatible_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Linux Incompatible Names",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "maximum_segment_utf8_bytes": {
+          "default": 255,
+          "minimum": 1,
+          "title": "Maximum Segment Utf8 Bytes",
+          "type": "integer"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "unicode_normalization": {
+          "$ref": "#/$defs/UnicodeNormalizationForm"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "version",
+        "unicode_normalization"
+      ],
+      "title": "PathPortabilityRules",
       "type": "object"
     },
     "PerformanceQualification": {
@@ -1965,6 +2289,68 @@
       "title": "RuntimeClosureEntry",
       "type": "object"
     },
+    "ServiceEndpointDescriptor": {
+      "additionalProperties": false,
+      "description": "A secret-free service identity shared by all endpoint implementations.",
+      "properties": {
+        "authenticated_peer_identity": {
+          "minLength": 1,
+          "title": "Authenticated Peer Identity",
+          "type": "string"
+        },
+        "credential_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CredentialRotationReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "endpoint_id": {
+          "minLength": 1,
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "endpoint_identity": {
+          "minLength": 1,
+          "title": "Endpoint Identity",
+          "type": "string"
+        },
+        "location_kind": {
+          "$ref": "#/$defs/EndpointLocationKind"
+        },
+        "service_type": {
+          "$ref": "#/$defs/ServiceType"
+        },
+        "transport": {
+          "minLength": 1,
+          "title": "Transport",
+          "type": "string"
+        }
+      },
+      "required": [
+        "endpoint_id",
+        "service_type",
+        "location_kind",
+        "transport",
+        "endpoint_identity",
+        "authenticated_peer_identity"
+      ],
+      "title": "ServiceEndpointDescriptor",
+      "type": "object"
+    },
+    "ServiceType": {
+      "enum": [
+        "results-store",
+        "raw-artifact-archive",
+        "execution-worker"
+      ],
+      "title": "ServiceType",
+      "type": "string"
+    },
     "SolverConfiguration": {
       "additionalProperties": false,
       "properties": {
@@ -2367,6 +2753,16 @@
       "title": "TracerPolicy",
       "type": "object"
     },
+    "UnicodeNormalizationForm": {
+      "enum": [
+        "NFC",
+        "NFD",
+        "NFKC",
+        "NFKD"
+      ],
+      "title": "UnicodeNormalizationForm",
+      "type": "string"
+    },
     "VendoredCrate": {
       "additionalProperties": false,
       "properties": {
@@ -2496,6 +2892,69 @@
       ],
       "title": "Why3findCalibrationPolicy",
       "type": "object"
+    },
+    "WorkerDiagnosticDescriptor": {
+      "additionalProperties": false,
+      "description": "Transport-neutral worker expectations used by Controller diagnostics.\n\nTask 32 supplies the authenticated transport.  Task 31 only declares the\ncompatibility facts a diagnostic probe must return.",
+      "properties": {
+        "authenticated_peer_identity": {
+          "minLength": 1,
+          "title": "Authenticated Peer Identity",
+          "type": "string"
+        },
+        "endpoint_id": {
+          "minLength": 1,
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "linux_architecture": {
+          "enum": [
+            "arm64",
+            "x86_64"
+          ],
+          "title": "Linux Architecture",
+          "type": "string"
+        },
+        "required_capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Capabilities",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required_image_platforms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Image Platforms",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "supported_protocol_versions": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Supported Protocol Versions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "worker_id": {
+          "minLength": 1,
+          "title": "Worker Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "worker_id",
+        "endpoint_id",
+        "authenticated_peer_identity",
+        "supported_protocol_versions",
+        "linux_architecture"
+      ],
+      "title": "WorkerDiagnosticDescriptor",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -2521,6 +2980,9 @@
     },
     "controlled_strategy_modes": {
       "$ref": "#/$defs/Approvable_dict_Tool__list_ControlledStrategyMode___"
+    },
+    "controller": {
+      "$ref": "#/$defs/ControllerConfiguration"
     },
     "execution": {
       "$ref": "#/$defs/ExecutionConfiguration"
@@ -2604,6 +3066,7 @@
   },
   "required": [
     "configuration_version",
+    "controller",
     "controlled_strategy_modes",
     "solvers",
     "proof_policies",

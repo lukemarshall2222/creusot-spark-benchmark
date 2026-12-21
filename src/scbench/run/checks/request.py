@@ -82,6 +82,32 @@ def register_request_checks(registry: CheckRegistry) -> None:
             )
         return tuple(failures)
 
+    @registry.check("controller-host-support", depends_on=("request-shape",))
+    def controller_host_support(context: PreStartContext) -> tuple[CheckFailure, ...]:
+        host = context.controller_host
+        if host is None or getattr(host, "operating_system", None) != "Darwin":
+            return ()
+        detected = (host.macos_release, host.architecture)
+        supported = tuple(
+            (pair.macos_release, pair.architecture.value)
+            for pair in context.configuration.controller.macos_support_pairs.value
+        )
+        if detected in supported:
+            return ()
+        return (_failure(
+            "unsupported-controller-host-pair",
+            (
+                f"Controller Host pair {detected[0]}/{detected[1]} is unsupported; "
+                "supported pairs are "
+                + ", ".join(f"{release}/{architecture}" for release, architecture in supported)
+            ),
+            detected_pair={"macos_release": detected[0], "architecture": detected[1]},
+            supported_pairs=[
+                {"macos_release": release, "architecture": architecture}
+                for release, architecture in supported
+            ],
+        ),)
+
     @registry.check("request-values", depends_on=("request-shape",))
     def request_values(context: PreStartContext) -> tuple[CheckFailure, ...]:
         request = context.request
@@ -219,7 +245,7 @@ def register_request_checks(registry: CheckRegistry) -> None:
 
     @registry.check("configuration-approval", depends_on=("request-shape",))
     def configuration_approval(context: PreStartContext) -> tuple[CheckFailure, ...]:
-        dependencies = ["proof_policies", "controlled_strategy_modes"]
+        dependencies = ["proof_policies", "controlled_strategy_modes", "controller"]
         condition = context.request.valid_condition()
         if condition == ExperimentalCondition.CONTROLLED:
             dependencies.append("solvers")

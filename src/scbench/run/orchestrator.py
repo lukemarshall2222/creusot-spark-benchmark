@@ -37,6 +37,7 @@ from scbench.core import (
     canonical_payload_bytes,
     content_hash,
 )
+from scbench.controller.snapshot import load_git_portable_snapshot
 from scbench.corpus.models import ConfigurationVersionReference, TaskVersion, TaskVersionReference
 from scbench.execution.cache import LocationInspection, assess_proof_cache, build_cold_plan
 from scbench.execution.engine import ExecutionEngine, ExecutionResult, materialize_commit, utc_now_ms
@@ -580,6 +581,13 @@ class RunOrchestrator:
                 envelope=existing,
                 execution=None,
             )
+        if inputs.request.solution_commit is not None:
+            # Validate the complete source snapshot atomically before queueing or dispatch.
+            load_git_portable_snapshot(
+                inputs.repository,
+                inputs.request.solution_commit,
+                inputs.configuration.controller.path_portability,
+            )
         request_payload = inputs.request.model_dump(mode="json")
         self.operations.enqueue(identifier, request_payload, idempotency_key=f"execution:{identifier}")
         self._recovery_inputs[identifier] = inputs
@@ -823,7 +831,10 @@ class RunOrchestrator:
                 producer_stage="test",
             ))
         full_commit, committer_timestamp, source_entries = archive_solution_commit(
-            self.archive, inputs.repository, execution.source.commit_hash
+            self.archive,
+            inputs.repository,
+            execution.source.commit_hash,
+            portability_rules=inputs.configuration.controller.path_portability,
         )
         entries.extend(source_entries)
         context.manifest_entries = tuple(entries)
@@ -1253,7 +1264,10 @@ class RunOrchestrator:
             observed_paths=_all_regular_paths(partial_root),
         ))
         full_commit, committer_timestamp, source_entries = archive_solution_commit(
-            self.archive, inputs.repository, source.commit_hash
+            self.archive,
+            inputs.repository,
+            source.commit_hash,
+            portability_rules=inputs.configuration.controller.path_portability,
         )
         entries.extend(source_entries)
         manifest = build_manifest(

@@ -40,6 +40,66 @@ def _invoke(context: typer.Context, operation: Callable[[CliServices], CommandRe
 
 def register_commands(app: typer.Typer) -> None:
     document_argument = typer.Argument(..., exists=True, dir_okay=False, readable=True)
+    controller_app = typer.Typer(help="Diagnose and operate the macOS Controller Host.")
+    app.add_typer(controller_app, name="controller")
+
+    @controller_app.command("diagnose")
+    def controller_diagnose(
+        context: typer.Context,
+        document: Path = document_argument,
+    ) -> None:
+        """Check host support, dependencies, data services, and workers."""
+        try:
+            result = services_from_context(context).diagnose_controller(document)
+        except ServiceConfigurationError as error:
+            typer.echo(f"configuration error: {error}", err=True)
+            raise typer.Exit(code=2) from error
+        except Exception as error:
+            typer.echo(f"controller diagnostic failed: {error}", err=True)
+            raise typer.Exit(code=1) from error
+        typer.echo(
+            "detected: "
+            f"{result.detected_host.operating_system} "
+            f"{result.detected_host.macos_release}/{result.detected_host.architecture}"
+        )
+        typer.echo(
+            "supported: "
+            + ", ".join(
+                f"{pair.macos_release}/{pair.architecture.value}"
+                for pair in result.supported_pairs
+            )
+        )
+        for finding in result.findings:
+            typer.echo(f"[{finding.status.value}] {finding.check_id}: {finding.message}")
+            if finding.correction:
+                typer.echo(f"  correction: {finding.correction}")
+        if not result.passed:
+            raise typer.Exit(code=1)
+
+    @app.command("corpus-init")
+    def corpus_init(context: typer.Context, document: Path = document_argument) -> None:
+        """Initialize a versioned corpus through Controller services."""
+        _invoke(context, lambda services: services.initialize_corpus(document))
+
+    @app.command("protocol-record")
+    def protocol_record(context: typer.Context, document: Path = document_argument) -> None:
+        """Append a Task-independent protocol record."""
+        _invoke(context, lambda services: services.submit_protocol_record(document))
+
+    @app.command("run-cancel")
+    def run_cancel(context: typer.Context, run_id: str = typer.Argument(...)) -> None:
+        """Request idempotent cancellation of a submitted Run."""
+        _invoke(context, lambda services: services.cancel_run(run_id))
+
+    @app.command("run-status")
+    def run_status(context: typer.Context, run_id: str = typer.Argument(...)) -> None:
+        """Query Run operation status."""
+        _invoke(context, lambda services: services.run_status(run_id))
+
+    @app.command("inspect")
+    def inspect_record(context: typer.Context, record_id: str = typer.Argument(...)) -> None:
+        """Inspect one immutable record through Controller services."""
+        _invoke(context, lambda services: services.inspect_record(record_id))
 
     @app.command("config-register")
     def config_register(context: typer.Context, document: Path = document_argument) -> None:

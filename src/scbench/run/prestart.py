@@ -52,6 +52,7 @@ class PreStartContext:
     git_commit_metadata: Any | None = None
     repository_path: Any | None = None
     pilot_run: bool = False
+    controller_host: Any | None = None
     resolved_task: TaskVersion | None = None
     state: dict[str, Any] = field(default_factory=dict)
 

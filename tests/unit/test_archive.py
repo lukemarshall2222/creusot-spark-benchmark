@@ -148,6 +148,7 @@ def test_solution_snapshot_archives_tracked_commit_without_git_identities(tmp_pa
     repository.mkdir()
     subprocess.run(["git", "init", "-q", str(repository)], check=True)
     (repository / "tracked.txt").write_text("tracked\n")
+    (repository / "tracked.txt").chmod(0o755)
     (repository / "untracked.txt").write_text("not archived\n")
     subprocess.run(["git", "-C", str(repository), "add", "tracked.txt"], check=True)
     environment = {
@@ -177,6 +178,9 @@ def test_solution_snapshot_archives_tracked_commit_without_git_identities(tmp_pa
     assert len(commit) == 40
     assert str(timestamp) == "2025-01-02T03:04:05.000Z"
     assert [entry.run_relative_path for entry in entries] == ["solution/tracked.txt"]
+    assert entries[0].source_original_path == "tracked.txt"
+    assert entries[0].source_canonical_key == "tracked.txt"
+    assert entries[0].executable_file is True
     serialized = manifest.canonical_bytes()
     assert b"Participant P1" not in serialized
     assert b"example.invalid" not in serialized
