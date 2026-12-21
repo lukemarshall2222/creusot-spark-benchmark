@@ -78,7 +78,10 @@ def fake_capability_report() -> CapabilityReport:
     )
 
 
-def build_fake_manifest() -> AdapterManifest:
+def build_fake_manifest(
+    tool: Tool = Tool.CREUSOT,
+    adapter_id: str = "scbench.fake",
+) -> AdapterManifest:
     parser_rules = {
         name: fake_rule(name)
         for name in (
@@ -93,9 +96,9 @@ def build_fake_manifest() -> AdapterManifest:
         )
     }
     return AdapterManifest(
-        adapter_id="scbench.fake",
+        adapter_id=adapter_id,
         adapter_version=FAKE_ADAPTER_VERSION,
-        tool=Tool.CREUSOT,
+        tool=tool,
         tool_version=FAKE_TOOL_VERSION,
         package_hash=fake_hash("scbench.fake:1.0"),
         command_templates=(
@@ -194,8 +197,15 @@ def build_fake_manifest() -> AdapterManifest:
 class FakeToolAdapter:
     manifest = build_fake_manifest()
 
-    def __init__(self, probes: FakeProbeConfiguration = FakeProbeConfiguration()) -> None:
+    def __init__(
+        self,
+        probes: FakeProbeConfiguration = FakeProbeConfiguration(),
+        *,
+        tool: Tool = Tool.CREUSOT,
+        adapter_id: str = "scbench.fake",
+    ) -> None:
         self.probes = probes
+        self.manifest = build_fake_manifest(tool=tool, adapter_id=adapter_id)
 
     def capabilities(self, environment: Mapping[str, object]) -> CapabilityReport:
         del environment

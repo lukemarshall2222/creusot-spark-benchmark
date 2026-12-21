@@ -15,6 +15,8 @@ from scbench.adapters.evidence import (
 )
 from scbench.adapters.fake.common import fake_hash, provenance
 from scbench.adapters.protocol import EnvironmentProbe
+from scbench.core import Unavailable
+from scbench.solvers.resolve import runtime_closure_hash
 
 FAKE_IMAGE_DIGEST = fake_hash("fake-image-manifest-v1")
 FAKE_SOLVER_PATH = "/opt/fake/bin/fake-solver"
@@ -54,8 +56,8 @@ def probe_environment(
 
 
 def resolve_runtime_closure(image: str, executable: str) -> RuntimeClosure:
-    executable_hash = fake_hash(f"{image}:{executable}:bytes")
-    library_hash = fake_hash(f"{image}:/opt/fake/lib/libsolver.so:bytes")
+    executable_hash = fake_hash(f"{executable}:bytes")
+    library_hash = fake_hash("/opt/fake/lib/libsolver.so:bytes")
     entries = (
         RuntimeClosureEntry(
             path=executable,
@@ -72,7 +74,7 @@ def resolve_runtime_closure(image: str, executable: str) -> RuntimeClosure:
     )
     return RuntimeClosure(
         entries=entries,
-        closure_hash=fake_hash("\n".join(f"{entry.path}:{entry.content_hash}" for entry in entries)),
+        closure_hash=runtime_closure_hash(entries),
         **provenance("probes/runtime-closure.json", "fake-runtime-closure-probe"),
     )
 
@@ -89,10 +91,12 @@ def probe_solver(
         executable_hash=closure.entries[0].content_hash,
         platform_image_manifest_digest=FAKE_IMAGE_DIGEST,
         runtime_closure=closure,
-        driver=DriverIdentity(
-            name="fake-smt2-driver",
-            bundle_hash=fake_hash("fake-smt2-driver-v1"),
-            **provenance("probes/driver.json", "fake-driver-probe"),
+        driver=Unavailable.with_value(
+            DriverIdentity(
+                name="fake-smt2-driver",
+                bundle_hash=fake_hash("fake-smt2-driver-v1"),
+                **provenance("probes/driver.json", "fake-driver-probe"),
+            )
         ),
         version_probe_stdout=f"fake-solver {configuration.solver_version}\n",
         version_probe_stderr="",

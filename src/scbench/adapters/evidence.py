@@ -149,7 +149,7 @@ class ResolvedSolver(ProvenancedModel):
     executable_hash: Hash
     platform_image_manifest_digest: Hash
     runtime_closure: RuntimeClosure
-    driver: DriverIdentity
+    driver: Unavailable[DriverIdentity]
     version_probe_stdout: str
     version_probe_stderr: str
 
