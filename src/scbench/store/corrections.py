@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
 from pydantic import Field
 
-from scbench.core import ExclusionFlagReason, Hash, StrictModel, canonical_payload_bytes, content_hash
+from scbench.core import ExclusionFlagReason, Hash, StrictModel, UtcInstant, canonical_payload_bytes, content_hash
 from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
 
 ORIGINAL_VALUE_HASH_DOMAIN = "correction-original-value-v1"
@@ -157,9 +158,17 @@ def _exclusion_codes(value: Any) -> list[str]:
     return codes
 
 
-def _correction_payloads(store: ResultsStore, target_id: UUID) -> list[tuple[RecordEnvelope[Any], CorrectionRecordPayload]]:
+def _correction_payloads(
+    store: ResultsStore,
+    target_id: UUID,
+    *,
+    before: UtcInstant | datetime | None = None,
+) -> list[tuple[RecordEnvelope[Any], CorrectionRecordPayload]]:
+    cutoff = before.root if isinstance(before, UtcInstant) else before
     found: list[tuple[RecordEnvelope[Any], CorrectionRecordPayload]] = []
     for envelope in store.records(RecordType.CORRECTION):
+        if cutoff is not None and envelope.write_timestamp_utc.root >= cutoff:
+            continue
         try:
             payload = CorrectionRecordPayload.model_validate(envelope.decoded_payload())
         except ValueError:
@@ -169,15 +178,22 @@ def _correction_payloads(store: ResultsStore, target_id: UUID) -> list[tuple[Rec
     return sorted(found, key=lambda item: item[0].write_sequence)
 
 
-def effective_record(store: ResultsStore, record_id: UUID | str) -> EffectiveRecord:
-    """Fold every applicable Correction in ascending store write order."""
+def effective_record(
+    store: ResultsStore,
+    record_id: UUID | str,
+    *,
+    before: UtcInstant | datetime | None = None,
+) -> EffectiveRecord:
+    """Fold applicable Corrections in write order, optionally before an instant."""
 
     original = store.get(record_id)
     original_payload = original.decoded_payload()
     effective_payload = deepcopy(original_payload)
     original_values: dict[str, Any] = {}
     correction_ids: list[UUID] = []
-    for envelope, correction in _correction_payloads(store, original.record_id):
+    for envelope, correction in _correction_payloads(
+        store, original.record_id, before=before
+    ):
         correction_ids.append(envelope.record_id)
         for change in correction.changes:
             if change.field not in original_values:

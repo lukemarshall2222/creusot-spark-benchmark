@@ -21,7 +21,7 @@ from scbench.execution import (
     VectorObservation,
 )
 from scbench.ops import InMemoryOperationsStore, OperationState
-from scbench.run.orchestrator import RunExecutionInputs, RunOrchestrator
+from scbench.run.orchestrator import PipelineRegistry, RunExecutionInputs, RunOrchestrator
 from scbench.run.settings import resolve_assigned_settings
 from scbench.store import InMemoryResultsStore, RecordType
 from tests.corpus_helpers import task_data
@@ -192,3 +192,28 @@ def test_execution_id_retry_returns_the_same_terminal_record(tmp_path: Path) -> 
     second = orchestrator.execute(inputs, execution_id=execution_id)
     assert first.envelope.record_id == second.envelope.record_id
     assert len(results.records(RecordType.RUN)) == 1
+
+
+def test_gate_stage_runs_after_normalization_and_before_recording(tmp_path: Path) -> None:
+    orchestrator, inputs, runtime, results, operations, archive = orchestrator_fixture(
+        tmp_path, FakeStageBehavior(artifacts=scenario_artifacts(tmp_path))
+    )
+    events: list[str] = []
+    pipeline = PipelineRegistry()
+    pipeline.register(
+        "normalize",
+        lambda context: events.append(
+            "normalize-with-evidence" if context.normalized is not None else "normalize-missing"
+        ),
+    )
+    pipeline.register("gate", lambda context: events.append("gate"))
+    pipeline.register("record", lambda context: events.append("record"))
+    orchestrator.pipeline = pipeline
+
+    outcome = orchestrator.execute(inputs)
+
+    assert events == ["normalize-with-evidence", "gate", "record"]
+    assert outcome.record.exclusion_flags
+    assert outcome.record.eligibility_snapshot_at_finalization.exclusion_reason_codes == tuple(
+        flag.reason_code.value for flag in outcome.record.exclusion_flags
+    )

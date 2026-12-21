@@ -12,6 +12,7 @@ from scbench.config.models import ProofCertificateMode, ProverSettings, SolverId
 from scbench.core import (
     DetailObjectRef,
     EvidenceRef,
+    ExclusionFlag,
     ExperimentalCondition,
     Hash,
     PropertyLevel,
@@ -352,6 +353,7 @@ class RunRecord(StrictModel):
     collection_diagnostics: tuple[dict[str, Any], ...] = ()
     mapping_versions: dict[str, VersionedRuleRef] = Field(default_factory=dict)
     pre_start_checks: tuple[CheckResult, ...] = ()
+    exclusion_flags: tuple[ExclusionFlag, ...] = ()
     eligibility_snapshot_at_finalization: EligibilitySnapshot
 
 

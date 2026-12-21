@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -38,7 +39,25 @@ from scbench.execution.cache import LocationInspection, assess_proof_cache
 from scbench.execution.engine import ExecutionEngine, ExecutionResult, materialize_commit, utc_now_ms
 from scbench.execution.test_vectors import TestPhaseResult, TestResultStatus, TestVectorRunner
 from scbench.execution.probes import count_overlapping_measurements
+from scbench.gates import (
+    GateContext,
+    GateRegistry,
+    default_gate_registry,
+    store_specification_review_alert,
+)
 from scbench.ops.client import OperationState, OperationsStore, QueueEntry
+from scbench.protocol import (
+    AssignmentCondition,
+    AssignmentService,
+    FrozenCheckResult,
+    ParticipantService,
+    PilotConfiguration,
+    PilotService,
+    RunPilotMembership,
+    SignOffCondition,
+    SignOffService,
+    UnequalTrainingEvidence,
+)
 from scbench.run.models import (
     AssignedSettings,
     CheckResult,
@@ -89,6 +108,7 @@ class PipelineContext:
     detail_objects: dict[str, Any] = field(default_factory=dict)
     collection_diagnostics: list[dict[str, Any]] = field(default_factory=list)
     exclusion_reason_codes: list[str] = field(default_factory=list)
+    normalization_error: str | None = None
 
 
 PipelineStage = Callable[[PipelineContext], None]
@@ -133,6 +153,11 @@ class RunExecutionInputs:
     escape_hatch_declarations: tuple[EscapeHatchDeclaration | dict[str, Any], ...] | None = None
     pilot_capability_run: bool = False
     pre_start_specification: SpecificationAnalysis | None = None
+    sign_off_condition: SignOffCondition | None = None
+    frozen_check: FrozenCheckResult | None = None
+    unequal_training: UnequalTrainingEvidence | None = None
+    assignment_condition: AssignmentCondition | None = None
+    pilot_membership: RunPilotMembership | None = None
 
 
 @dataclass(frozen=True)
@@ -188,6 +213,71 @@ def _run_budget(inputs: RunExecutionInputs) -> int:
             entry = next(item for item in task_settings.entries if item.tool == tool and item.condition == condition)
             return entry.run_wall_clock_budget.root
     raise ValueError("no run budget exists for the resolved Task settings reference")
+
+
+def _protocol_request_evidence(
+    inputs: RunExecutionInputs,
+    results: ResultsStore,
+    execution_id: UUID,
+) -> tuple[
+    SignOffCondition,
+    UnequalTrainingEvidence | None,
+    AssignmentCondition | None,
+    RunPilotMembership,
+    int,
+]:
+    """Freeze request-time protocol predicates before process execution."""
+
+    records = results.records()
+    request_sequence = max((item.write_sequence for item in records), default=0) + 1
+    sign_off_service = SignOffService(results, None, None)  # type: ignore[arg-type]
+    sign_off = inputs.sign_off_condition or sign_off_service.sign_off_condition(
+        inputs.task.task_id,
+        inputs.task.version,
+        run_request_write_sequence=request_sequence,
+    )
+    requester = inputs.request.requester
+    unequal = inputs.unequal_training
+    assignment = inputs.assignment_condition
+    participant_id = None
+    if requester is not None and requester.kind.value == "participant":
+        participant_id = requester.identifier
+        participant_settings = inputs.configuration.participants
+        participants = ParticipantService(
+            results,
+            experience_minimum=participant_settings.experience_scale.minimum,
+            experience_maximum=participant_settings.experience_scale.maximum,
+        )
+        if unequal is None:
+            try:
+                unequal = participants.unequal_training_condition(
+                    participant_id,
+                    Decimal(participant_settings.training_hour_tolerance.value.root),
+                )
+            except KeyError:
+                unequal = None
+        if assignment is None:
+            assignment = AssignmentService(  # type: ignore[arg-type]
+                results, None, participants
+            ).assignment_condition(
+                participant_id, inputs.task.task_id, inputs.request.valid_tool()
+            )
+    pilot = inputs.pilot_membership
+    if pilot is None:
+        pilot = PilotService(
+            (
+                PilotConfiguration(
+                    configuration_version=inputs.configuration.configuration_version,
+                    participant_ids=inputs.configuration.participants.pilot_participant_ids,
+                    run_ids=inputs.configuration.participants.pilot_run_ids,
+                ),
+            )
+        ).run_membership(
+            execution_id,
+            inputs.configuration.configuration_version,
+            participant_id=participant_id,
+        )
+    return sign_off, unequal, assignment, pilot, request_sequence
 
 
 def _test_configuration(configuration: ExperimentConfiguration, tool: Tool) -> TestConfiguration:
@@ -360,6 +450,7 @@ class RunOrchestrator:
         results: ResultsStore,
         archive: ArtifactArchive,
         pipeline: PipelineRegistry | None = None,
+        gates: GateRegistry | None = None,
         recovery_input_resolver: RecoveryInputResolver | None = None,
     ) -> None:
         self.engine = engine
@@ -367,6 +458,7 @@ class RunOrchestrator:
         self.results = results
         self.archive = archive
         self.pipeline = pipeline or PipelineRegistry()
+        self.gates = gates or default_gate_registry()
         self.recovery_input_resolver = recovery_input_resolver
         self._recovery_inputs: dict[UUID, RunExecutionInputs] = {}
 
@@ -387,6 +479,13 @@ class RunOrchestrator:
         tool = inputs.request.valid_tool()
         if condition is None or tool is None or inputs.request.solution_commit is None:
             raise ValueError("RunOrchestrator accepts only requests that passed pre-start checks")
+        (
+            sign_off_condition,
+            unequal_training,
+            assignment_condition,
+            pilot_membership,
+            request_sequence,
+        ) = _protocol_request_evidence(inputs, self.results, identifier)
         source_snapshot = load_git_source_tree(inputs.repository, inputs.request.solution_commit)
         source_rules = inputs.source_rules or resolve_source_rule_set(
             inputs.configuration, tool, inputs.adapter.manifest
@@ -582,6 +681,7 @@ class RunOrchestrator:
         except Exception as error:
             context.normalized = None
             context.collected = None
+            context.normalization_error = str(error)
             context.exclusion_reason_codes.append("collection-failed")
             context.collection_diagnostics.append({
                 "code": "unreadable-or-invalid-result-artifact",
@@ -601,6 +701,16 @@ class RunOrchestrator:
             declarations=inputs.escape_hatch_declarations,
             unreadable_files=source_snapshot.unreadable_files,
             pre_start_specification=pre_start_specification,
+        )
+        frozen_check = inputs.frozen_check or SignOffService(  # type: ignore[arg-type]
+            self.results, None, None
+        ).check_frozen_specification(
+            task_id=inputs.task.task_id,
+            task_version=inputs.task.version,
+            tool=tool,
+            tool_version=inputs.configuration.tools[tool].tool_version,
+            analysis=source_analysis.specification,
+            run_start_write_sequence=request_sequence,
         )
         if source_analysis.specification.specification_hash.state != "value":
             context.exclusion_reason_codes.append("invalid-specification")
@@ -624,7 +734,6 @@ class RunOrchestrator:
 
         context.lifecycle = LifecycleState.GATING
         self.pipeline.run("gate", context)
-        flags = tuple(sorted(set(context.exclusion_reason_codes)))
         final_stage = execution.stages[-1] if execution.stages else None
         if test_phase is not None:
             test_result_payloads = tuple(result.model_dump(mode="json") for result in test_phase.results)
@@ -645,8 +754,6 @@ class RunOrchestrator:
                 }
                 for vector in inputs.task.test_vectors
             )
-            if status == RunStatus.COMPLETED:
-                flags = tuple(sorted(set(flags) | {"tests-not-executed"}))
         start_ms = _timestamp_epoch_ms(execution.started_at)
         end_ms = _timestamp_epoch_ms(execution.ended_at)
         hardware_id = None
@@ -692,6 +799,7 @@ class RunOrchestrator:
             ),
             peak_concurrency=overlap.peak_concurrency if overlap is not None else 0,
         )
+        is_pilot = pilot_membership.is_pilot
         record = RunRecord(
             execution_id=identifier,
             request=inputs.request,
@@ -710,6 +818,11 @@ class RunOrchestrator:
             execution_evidence=evidence,
             detail_objects=context.detail_objects,
             source_analysis=source_analysis,
+            frozen_specification_id=frozen_check.associated_frozen_specification_id,
+            frozen_sign_off_id=(
+                frozen_check.sign_off_id or sign_off_condition.complete_sign_off_id
+            ),
+            pilot=is_pilot,
             collection_summary=(
                 {
                     "counts": context.collected.counts.model_dump(mode="json"),
@@ -740,11 +853,42 @@ class RunOrchestrator:
                 context.collected.mapping_versions if context.collected is not None else {}
             ),
             pre_start_checks=inputs.pre_start_checks,
+            exclusion_flags=(),
             eligibility_snapshot_at_finalization=EligibilitySnapshot(
                 determined_at=execution.ended_at,
-                headline_eligible=not flags,
-                exclusion_reason_codes=flags,
+                headline_eligible=True,
+                exclusion_reason_codes=(),
             ),
+        )
+        artifact_findings = tuple(
+            entry.model_dump(mode="json")
+            for entry in context.manifest_entries
+            if entry.state != ArtifactState.OBSERVED
+        )
+        gate_evaluation = self.gates.evaluate(
+            GateContext(
+                run=record,
+                task=inputs.task,
+                store=self.results,
+                artifact_findings=artifact_findings,
+                normalization_error=context.normalization_error,
+                sign_off_condition=sign_off_condition,
+                frozen_check=frozen_check,
+                unequal_training=unequal_training,
+                assignment_condition=assignment_condition,
+                pilot_membership=pilot_membership,
+            )
+        )
+        reason_codes = tuple(flag.reason_code.value for flag in gate_evaluation.flags)
+        record = record.model_copy(
+            update={
+                "exclusion_flags": gate_evaluation.flags,
+                "eligibility_snapshot_at_finalization": EligibilitySnapshot(
+                    determined_at=execution.ended_at,
+                    headline_eligible=not gate_evaluation.flags,
+                    exclusion_reason_codes=reason_codes,
+                ),
+            }
         )
         self.pipeline.run("record", context)
         envelope = self.results.append(
@@ -753,6 +897,7 @@ class RunOrchestrator:
             record,
             idempotency_key=f"execution:{identifier}",
         )
+        store_specification_review_alert(self.results, envelope, record, inputs.task)
         self.operations.finalize(identifier, envelope.record_id)
         context.lifecycle = LifecycleState.RECORDED
         self._recovery_inputs.pop(identifier, None)
@@ -780,6 +925,16 @@ class RunOrchestrator:
         property_level = request.valid_property_level()
         if tool is None or condition is None or property_level is None or request.solution_commit is None:
             raise ValueError("persisted interrupted request is invalid")
+        (
+            sign_off_condition,
+            unequal_training,
+            assignment_condition,
+            pilot_membership,
+            _request_sequence,
+        ) = _protocol_request_evidence(inputs, self.results, execution_id)
+        frozen_check = inputs.frozen_check or FrozenCheckResult(
+            reason="worker restart interrupted Frozen_Specification check"
+        )
         if condition == ExperimentalCondition.CONTROLLED:
             process = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
         else:
@@ -815,7 +970,6 @@ class RunOrchestrator:
         started = queue.updated_at
         ended = utc_now_ms()
         cache = assess_proof_cache(inputs.cache_inspections, ())
-        flags = ("incomplete-artifacts",) if manifest.incomplete_artifacts else ()
         evidence = RunExecutionEvidence(
             started_at=started,
             ended_at=ended,
@@ -847,12 +1001,48 @@ class RunOrchestrator:
             environment=inputs.environment,
             execution_evidence=evidence,
             detail_objects={},
+            frozen_specification_id=frozen_check.associated_frozen_specification_id,
+            frozen_sign_off_id=(
+                frozen_check.sign_off_id or sign_off_condition.complete_sign_off_id
+            ),
+            pilot=pilot_membership.is_pilot,
             pre_start_checks=inputs.pre_start_checks,
+            exclusion_flags=(),
             eligibility_snapshot_at_finalization=EligibilitySnapshot(
                 determined_at=ended,
-                headline_eligible=not flags,
-                exclusion_reason_codes=flags,
+                headline_eligible=True,
+                exclusion_reason_codes=(),
             ),
+        )
+        gate_evaluation = self.gates.evaluate(
+            GateContext(
+                run=record,
+                task=inputs.task,
+                store=self.results,
+                artifact_findings=tuple(
+                    entry.model_dump(mode="json")
+                    for entry in entries
+                    if entry.state != ArtifactState.OBSERVED
+                ),
+                normalization_error="worker restart interrupted normalization",
+                sign_off_condition=sign_off_condition,
+                frozen_check=frozen_check,
+                unequal_training=unequal_training,
+                assignment_condition=assignment_condition,
+                pilot_membership=pilot_membership,
+            )
+        )
+        record = record.model_copy(
+            update={
+                "exclusion_flags": gate_evaluation.flags,
+                "eligibility_snapshot_at_finalization": EligibilitySnapshot(
+                    determined_at=ended,
+                    headline_eligible=not gate_evaluation.flags,
+                    exclusion_reason_codes=tuple(
+                        flag.reason_code.value for flag in gate_evaluation.flags
+                    ),
+                ),
+            }
         )
         return self.finalize_interrupted(execution_id, record)
 

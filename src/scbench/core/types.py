@@ -16,6 +16,8 @@ from pydantic import (
     model_validator,
 )
 
+from scbench.core.enums import ExclusionFlagReason
+
 T = TypeVar("T")
 
 
@@ -172,6 +174,17 @@ class EvidenceRef(StrictModel):
         ):
             raise ValueError("evidence reference must identify at least one source")
         return self
+
+
+class ExclusionFlag(StrictModel):
+    """Stable structured evidence for one gate acceptance criterion."""
+
+    reason_code: ExclusionFlagReason
+    gate: str = Field(min_length=1)
+    criterion: str = Field(min_length=1)
+    evidence: dict[str, Any] = Field(default_factory=dict)
+    record_refs: tuple[UUID, ...] = ()
+    artifact_refs: tuple[EvidenceRef, ...] = ()
 
 
 class VersionedRuleRef(StrictModel):
