@@ -192,6 +192,9 @@ def test_execution_id_retry_returns_the_same_terminal_record(tmp_path: Path) -> 
     second = orchestrator.execute(inputs, execution_id=execution_id)
     assert first.envelope.record_id == second.envelope.record_id
     assert len(results.records(RecordType.RUN)) == 1
+    assert len(results.records(RecordType.TASK_START)) == 1
+    assert len(operations.derivations()) == 1
+    assert operations.derivations()[0].source_record_id == first.envelope.record_id
 
 
 def test_gate_stage_runs_after_normalization_and_before_recording(tmp_path: Path) -> None:

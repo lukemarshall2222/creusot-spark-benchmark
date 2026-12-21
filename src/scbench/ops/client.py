@@ -12,7 +12,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Any, Protocol
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import psycopg
 from pydantic import Field
@@ -44,6 +44,24 @@ class QueueEntry(StrictModel):
     terminal_record_id: UUID | None = None
 
 
+class DerivationState(StrEnum):
+    QUEUED = "queued"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class DerivationJob(StrictModel):
+    job_id: UUID
+    idempotency_key: str = Field(min_length=1)
+    trigger: str = Field(min_length=1)
+    source_record_id: UUID
+    correction_record_id: UUID | None = None
+    configuration_version: str | None = None
+    configuration_hash: str | None = None
+    state: DerivationState = DerivationState.QUEUED
+    created_at: UtcInstant
+
+
 class JournalEntry(StrictModel):
     execution_id: UUID
     event_kind: str = Field(min_length=1)
@@ -58,6 +76,17 @@ class OperationsStore(Protocol):
     def get(self, execution_id: UUID) -> QueueEntry: ...
     def journal(self, execution_id: UUID) -> tuple[JournalEntry, ...]: ...
     def recoverable(self) -> tuple[QueueEntry, ...]: ...
+    def enqueue_derivation(
+        self,
+        *,
+        trigger: str,
+        source_record_id: UUID,
+        idempotency_key: str,
+        correction_record_id: UUID | None = None,
+        configuration_version: str | None = None,
+        configuration_hash: str | None = None,
+    ) -> DerivationJob: ...
+    def derivations(self, state: DerivationState | None = None) -> tuple[DerivationJob, ...]: ...
 
 
 class InMemoryOperationsStore:
@@ -69,6 +98,8 @@ class InMemoryOperationsStore:
         self._queue: dict[UUID, QueueEntry] = {}
         self._keys: dict[str, UUID] = {}
         self._journal: list[JournalEntry] = []
+        self._derivations: dict[UUID, DerivationJob] = {}
+        self._derivation_keys: dict[str, UUID] = {}
 
     def _now(self) -> UtcInstant:
         return UtcInstant(self._clock())
@@ -169,6 +200,50 @@ class InMemoryOperationsStore:
                 if entry.state in {OperationState.LEASED, OperationState.RUNNING, OperationState.FINALIZING}
             )
 
+    def enqueue_derivation(
+        self,
+        *,
+        trigger: str,
+        source_record_id: UUID,
+        idempotency_key: str,
+        correction_record_id: UUID | None = None,
+        configuration_version: str | None = None,
+        configuration_hash: str | None = None,
+    ) -> DerivationJob:
+        if not trigger.strip() or not idempotency_key.strip():
+            raise ValueError("derivation trigger and idempotency key are required")
+        with self._lock:
+            existing_id = self._derivation_keys.get(idempotency_key)
+            if existing_id is not None:
+                existing = self._derivations[existing_id]
+                if (
+                    existing.source_record_id != source_record_id
+                    or existing.correction_record_id != correction_record_id
+                    or existing.trigger != trigger
+                ):
+                    raise ValueError("derivation idempotency key already identifies another job")
+                return existing
+            job = DerivationJob(
+                job_id=uuid4(),
+                idempotency_key=idempotency_key,
+                trigger=trigger,
+                source_record_id=source_record_id,
+                correction_record_id=correction_record_id,
+                configuration_version=configuration_version,
+                configuration_hash=configuration_hash,
+                created_at=self._now(),
+            )
+            self._derivations[job.job_id] = job
+            self._derivation_keys[idempotency_key] = job.job_id
+            return job
+
+    def derivations(self, state: DerivationState | None = None) -> tuple[DerivationJob, ...]:
+        with self._lock:
+            jobs = tuple(self._derivations.values())
+        if state is None:
+            return jobs
+        return tuple(job for job in jobs if job.state == state)
+
 
 class PostgreSQLOperationsStore:
     """Small psycopg client for mutable operations rows."""
@@ -251,3 +326,56 @@ class PostgreSQLOperationsStore:
                 "FROM operations.run_queue WHERE state IN ('leased','running','finalizing') ORDER BY created_at"
             )
             return tuple(self._entry(row) for row in cursor.fetchall())
+
+    @staticmethod
+    def _derivation(row: tuple[Any, ...]) -> DerivationJob:
+        return DerivationJob(
+            job_id=row[0], idempotency_key=row[1], trigger=row[2], source_record_id=row[3],
+            correction_record_id=row[4], configuration_version=row[5], configuration_hash=row[6],
+            state=row[7], created_at=row[8],
+        )
+
+    def enqueue_derivation(
+        self,
+        *,
+        trigger: str,
+        source_record_id: UUID,
+        idempotency_key: str,
+        correction_record_id: UUID | None = None,
+        configuration_version: str | None = None,
+        configuration_hash: str | None = None,
+    ) -> DerivationJob:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO operations.metric_derivation_queue("
+                "job_id,idempotency_key,trigger,source_record_id,correction_record_id,"
+                "configuration_version,configuration_hash) VALUES (%s,%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (idempotency_key) DO NOTHING",
+                (uuid4(), idempotency_key, trigger, source_record_id, correction_record_id,
+                 configuration_version, configuration_hash),
+            )
+            cursor.execute(
+                "SELECT job_id,idempotency_key,trigger,source_record_id,correction_record_id,"
+                "configuration_version,configuration_hash,state,created_at "
+                "FROM operations.metric_derivation_queue WHERE idempotency_key=%s",
+                (idempotency_key,),
+            )
+            row = cursor.fetchone()
+        if row is None:
+            raise RuntimeError("failed to enqueue metric derivation")
+        return self._derivation(row)
+
+    def derivations(self, state: DerivationState | None = None) -> tuple[DerivationJob, ...]:
+        query = (
+            "SELECT job_id,idempotency_key,trigger,source_record_id,correction_record_id,"
+            "configuration_version,configuration_hash,state,created_at "
+            "FROM operations.metric_derivation_queue"
+        )
+        parameters: tuple[Any, ...] = ()
+        if state is not None:
+            query += " WHERE state=%s"
+            parameters = (state.value,)
+        query += " ORDER BY created_at,job_id"
+        with self.connection.cursor() as cursor:
+            cursor.execute(query, parameters)
+            return tuple(self._derivation(row) for row in cursor.fetchall())

@@ -57,6 +57,21 @@ ON operations.execution_journal(execution_id, journal_id);
 CREATE INDEX IF NOT EXISTS host_reservations_overlap_index
 ON operations.host_reservations(hardware_id, reserved_from, reserved_until);
 
+CREATE TABLE IF NOT EXISTS operations.metric_derivation_queue (
+    job_id uuid PRIMARY KEY,
+    idempotency_key text NOT NULL UNIQUE,
+    trigger text NOT NULL,
+    source_record_id uuid NOT NULL,
+    correction_record_id uuid,
+    configuration_version text,
+    configuration_hash text,
+    state text NOT NULL DEFAULT 'queued' CHECK (state IN ('queued', 'completed', 'failed')),
+    created_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp()
+);
+ALTER TABLE operations.metric_derivation_queue OWNER TO scbench_operations;
+CREATE INDEX IF NOT EXISTS metric_derivation_claim_index
+ON operations.metric_derivation_queue(state, created_at, job_id);
+
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE
 ON ALL TABLES IN SCHEMA operations TO scbench_operations;
 GRANT USAGE, SELECT, UPDATE

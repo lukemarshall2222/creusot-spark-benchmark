@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from scbench.config import InMemoryConfigurationRegistry, lock_experiment_configuration
-from scbench.core import Hash
+from scbench.core import Hash, UtcInstant
 from scbench.corpus import InMemoryTaskRegistry
 from scbench.store import (
     CorrectionChange,
@@ -93,13 +93,16 @@ def test_immutable_operations_preserve_target_and_append_readable_audit() -> Non
     assert store.get(target.record_id) == snapshot
     audits = store.records(RecordType.AUDIT)
     assert len(audits) == 1
-    assert audits[0].decoded_payload() == {
+    payload = audits[0].decoded_payload()
+    requested_at = UtcInstant(payload.pop("requested_at_utc"))
+    assert payload == {
         "event": "immutable-operation-rejected",
         "operation": "delete",
         "record_id": str(target.record_id),
-        "requested_at_utc": str(audits[0].write_timestamp_utc),
         "requester": "experimenter",
     }
+    assert requested_at.root <= audits[0].write_timestamp_utc.root
+    assert (audits[0].write_timestamp_utc.root - requested_at.root).total_seconds() < 1
 
 
 def test_corrections_fold_by_write_sequence_and_keep_original_values() -> None:

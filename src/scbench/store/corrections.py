@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
 from pydantic import Field
 
 from scbench.core import ExclusionFlagReason, Hash, StrictModel, UtcInstant, canonical_payload_bytes, content_hash
 from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
+
+if TYPE_CHECKING:
+    from scbench.ops import OperationsStore
 
 ORIGINAL_VALUE_HASH_DOMAIN = "correction-original-value-v1"
 _FORBIDDEN_ENVELOPE_FIELDS = {
@@ -218,9 +221,11 @@ class CorrectionService:
         store: ResultsStore,
         *,
         allow_corrections_to_corrections: bool = False,
+        operations: "OperationsStore | None" = None,
     ) -> None:
         self.store = store
         self.allow_corrections_to_corrections = allow_corrections_to_corrections
+        self.operations = operations
 
     def submit(
         self,
@@ -308,12 +313,33 @@ class CorrectionService:
             self._reject(rejection, requester or candidate.corrector, candidate.model_dump(mode="python"))
             raise CorrectionRejected(rejection)
 
-        return self.store.append(
+        appended = self.store.append(
             RecordType.CORRECTION,
             "correction-record-v1",
             candidate,
             idempotency_key=idempotency_key,
         )
+        if self.operations is not None and target is not None and target.record_type in {
+            RecordType.RUN,
+            RecordType.TASK_START,
+        }:
+            configuration = (
+                effective_record(self.store, target.record_id).effective_payload.get("configuration", {})
+                if isinstance(effective_record(self.store, target.record_id).effective_payload, dict)
+                else {}
+            )
+            digest = configuration.get("content_hash")
+            if isinstance(digest, dict):
+                digest = digest.get("hex")
+            self.operations.enqueue_derivation(
+                trigger="correction-appended",
+                source_record_id=target.record_id,
+                correction_record_id=appended.record_id,
+                configuration_version=configuration.get("version"),
+                configuration_hash=digest,
+                idempotency_key=f"metric-derivation:correction:{appended.record_id}",
+            )
+        return appended
 
     def _reject(self, issues: tuple[CorrectionValidationIssue, ...], requester: str, submitted: Any) -> None:
         target = None

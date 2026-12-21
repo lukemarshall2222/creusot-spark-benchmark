@@ -339,6 +339,7 @@ class RunRecord(StrictModel):
     assigned_settings: AssignedSettings
     execution_plan_hash: Hash
     solution_commit: str = Field(min_length=40, max_length=64)
+    solution_committer_timestamp_utc: UtcInstant | None = None
     run_level_budget_ms: int = Field(ge=0)
     run_status: RunStatus
     task_outcome: TaskOutcome | None = None

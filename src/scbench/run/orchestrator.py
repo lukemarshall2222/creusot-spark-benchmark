@@ -171,6 +171,36 @@ def _timestamp_epoch_ms(value: UtcInstant) -> int:
     return int(value.root.timestamp() * 1_000)
 
 
+def _ensure_task_start_event(
+    store: ResultsStore,
+    inputs: RunExecutionInputs,
+    started_at: UtcInstant,
+) -> RecordEnvelope[Any] | None:
+    requester = inputs.request.requester
+    tool = inputs.request.valid_tool()
+    if requester is None or requester.kind.value != "participant" or tool is None:
+        return None
+    for envelope in store.records(RecordType.TASK_START):
+        payload = envelope.decoded_payload()
+        if (
+            payload.get("participant_id") == requester.identifier
+            and payload.get("task_id") == inputs.task.task_id
+            and payload.get("tool") == tool.value
+        ):
+            return envelope
+    return store.append(
+        RecordType.TASK_START,
+        "task-start-event-v1",
+        {
+            "participant_id": requester.identifier,
+            "task_id": inputs.task.task_id,
+            "tool": tool,
+            "started_at_utc": started_at,
+        },
+        idempotency_key=f"task-start:{requester.identifier}:{inputs.task.task_id}:{tool.value}",
+    )
+
+
 def _configuration_reference(configuration: ExperimentConfiguration, digest: Hash) -> ConfigurationVersionReference:
     return ConfigurationVersionReference(version=configuration.configuration_version, content_hash=digest)
 
@@ -536,6 +566,7 @@ class RunOrchestrator:
         normal_statuses = inputs.configuration.execution.normal_completion_exit_statuses.get(
             tool, inputs.adapter.manifest.normal_exit_statuses
         )
+        _ensure_task_start_event(self.results, inputs, utc_now_ms())
         execution = self.engine.execute(
             plan,
             execution_id=str(identifier),
@@ -811,6 +842,7 @@ class RunOrchestrator:
             assigned_settings=inputs.assigned_settings,
             execution_plan_hash=plan.plan_hash,
             solution_commit=execution.source.commit_hash,
+            solution_committer_timestamp_utc=committer_timestamp,
             run_level_budget_ms=budget,
             run_status=status,
             task_outcome=_normalized_task_outcome(context.collected, status),
@@ -896,6 +928,13 @@ class RunOrchestrator:
             RUN_RECORD_SCHEMA_VERSION,
             record,
             idempotency_key=f"execution:{identifier}",
+        )
+        self.operations.enqueue_derivation(
+            trigger="run-record-appended",
+            source_record_id=envelope.record_id,
+            configuration_version=record.configuration.version,
+            configuration_hash=record.configuration.content_hash.hex,
+            idempotency_key=f"metric-derivation:run:{envelope.record_id}",
         )
         store_specification_review_alert(self.results, envelope, record, inputs.task)
         self.operations.finalize(identifier, envelope.record_id)
@@ -995,6 +1034,7 @@ class RunOrchestrator:
             assigned_settings=inputs.assigned_settings,
             execution_plan_hash=plan.plan_hash,
             solution_commit=source.commit_hash,
+            solution_committer_timestamp_utc=committer_timestamp,
             run_level_budget_ms=_run_budget(inputs),
             run_status=RunStatus.TOOL_ERROR,
             task_outcome=None,
@@ -1063,6 +1103,13 @@ class RunOrchestrator:
             RUN_RECORD_SCHEMA_VERSION,
             record,
             idempotency_key=f"execution:{execution_id}",
+        )
+        self.operations.enqueue_derivation(
+            trigger="run-record-appended",
+            source_record_id=envelope.record_id,
+            configuration_version=record.configuration.version,
+            configuration_hash=record.configuration.content_hash.hex,
+            idempotency_key=f"metric-derivation:run:{envelope.record_id}",
         )
         self.operations.finalize(execution_id, envelope.record_id)
         return RunOutcome(record, envelope, None)
