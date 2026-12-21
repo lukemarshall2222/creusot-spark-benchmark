@@ -318,6 +318,7 @@ class ExtractedSpecification(ProvenancedModel):
     elements: tuple[ResolvedSpecificationElement, ...]
     unresolved_dependencies: tuple[str, ...]
     specification_hash: Unavailable[Hash]
+    extraction_mode: Literal["name-resolved", "syntax-only"] = "name-resolved"
 
     @model_validator(mode="after")
     def unresolved_means_missing_hash(self) -> Self:

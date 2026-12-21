@@ -7,8 +7,15 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from scbench.adapters.evidence import EscapeHatchCandidate, NormalizedRun, ResolvedSolver, RuntimeClosure
-from scbench.adapters.fake.common import fake_hash, fake_rule
+from scbench.adapters.evidence import (
+    EscapeHatchCandidate,
+    NormalizedRun,
+    ProofAssistantScript,
+    ResolvedSolver,
+    RuntimeClosure,
+    TransformationEvidence,
+)
+from scbench.adapters.fake.common import fake_hash, fake_rule, provenance
 from scbench.adapters.fake.probes import (
     FakeProbeConfiguration,
     probe_environment,
@@ -171,6 +178,44 @@ def build_fake_manifest(
             ),
         ),
         parser_rule_refs=parser_rules,
+        source_analysis_rule_definitions={
+            "specification": {
+                "fake-specification-extractor": {
+                    "declared_dependencies": [],
+                    "extraction_mode": "name-resolved",
+                }
+            },
+            "classification": {
+                "fake-toy-classification": {
+                    "precedence": [
+                        "trusted escape hatch",
+                        "flow contract",
+                        "specification",
+                        "proof annotation",
+                        "executable code",
+                    ],
+                    "default_class": "executable code",
+                    "include_patterns": ["*.toy", "**/*.toy"],
+                    "exclude_patterns": ["vendor/**"],
+                    "line_comment_markers": ["#", "//", "--"],
+                    "block_comment_markers": [["/*", "*/"]],
+                }
+            },
+            "escape_hatches": {
+                "fake-toy-escape-hatch-catalog": {
+                    "kinds": ["trusted-region", "external-specification", "uncataloged"],
+                    "declaration_matching": "same-kind-file-overlap",
+                    "uncataloged_kind": "uncataloged",
+                }
+            },
+            "interactive": {
+                "fake-interactive-proof-rules": {
+                    "automatic_transformations": ["simplify"],
+                    "participant_transformations": ["split"],
+                    "script_languages": {".v": "Coq", ".why": "Why3"},
+                }
+            },
+        },
         source_file_scope=SourceFileScope(
             include_patterns=("**/*.toy", "*.toy"),
             exclude_patterns=("vendor/**",),
@@ -301,8 +346,13 @@ class FakeToolAdapter:
         return normalize_artifacts(tuple(raw_artifacts))
 
     def extract_specification(self, source_tree: str | Path | Mapping[str, str], extraction_rules: object):
-        del extraction_rules
-        return extract_specification(source_tree)
+        declared = getattr(extraction_rules, "declared_dependencies", frozenset())
+        mode = getattr(extraction_rules, "extraction_mode", "name-resolved")
+        return extract_specification(
+            source_tree,
+            declared_dependencies=frozenset(declared),
+            extraction_mode=str(mode),
+        )
 
     def classify_lines(
         self, source_tree: str | Path | Mapping[str, str], classification_rules: object
@@ -323,14 +373,52 @@ class FakeToolAdapter:
         rules: object,
     ) -> InteractiveProofInventory:
         del raw_artifacts, rules
-        names: list[str] = []
-        for text in load_source_tree(source_tree).values():
+        transformations: list[TransformationEvidence] = []
+        scripts: list[ProofAssistantScript] = []
+        files = load_source_tree(source_tree)
+        for path, text in files.items():
             for line in text.splitlines():
                 if line.startswith("transformation "):
-                    names.append(line.split()[-1])
+                    parts = line.split()
+                    if len(parts) >= 3:
+                        transformations.append(
+                            TransformationEvidence(
+                                root_goal_id=parts[1],
+                                name=parts[2],
+                                origin="unclassified",
+                                applications=1,
+                                **provenance(path, "fake-interactive-proof-rules"),
+                            )
+                        )
+            if path.endswith(".v"):
+                goal_ids: tuple[str, ...] = ()
+                for line in text.splitlines():
+                    stripped = line.strip()
+                    if stripped.startswith("(* goals:") and stripped.endswith("*)"):
+                        payload = stripped[len("(* goals:") : -2]
+                        goal_ids = tuple(
+                            goal.strip() for goal in payload.split(",") if goal.strip()
+                        )
+                        break
+                count = sum(
+                    1
+                    for line in text.splitlines()
+                    if line.strip() and not line.strip().startswith("(*")
+                )
+                scripts.append(
+                    ProofAssistantScript(
+                        path=path,
+                        language="Coq",
+                        nonblank_noncomment_lines=count,
+                        root_goal_ids=goal_ids,
+                        **provenance(path, "fake-interactive-proof-rules"),
+                    )
+                )
         return InteractiveProofInventory(
-            transformation_names=tuple(names),
-            proof_script_paths=(),
+            transformation_names=tuple(item.name for item in transformations),
+            proof_script_paths=tuple(item.path for item in scripts),
+            transformations=tuple(transformations),
+            scripts=tuple(scripts),
         )
 
     def proof_cache_plan(self, source_tree: str | Path, run_kind: object) -> ProofCachePlan:

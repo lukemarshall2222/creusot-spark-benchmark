@@ -250,6 +250,7 @@ def registered_default_checks() -> CheckRegistry:
     from scbench.run.checks.build_policy import register_build_policy_checks
     from scbench.run.checks.conditions import register_condition_checks
     from scbench.run.checks.request import register_request_checks
+    from scbench.run.checks.source_analysis import register_source_analysis_check
     from scbench.execution.cache import register_cache_isolation_check
     from scbench.execution.observe import register_observation_check
     from scbench.execution.probes import register_environment_check
@@ -258,6 +259,7 @@ def registered_default_checks() -> CheckRegistry:
     from scbench.strategy.modes import register_controlled_strategy_check
 
     register_request_checks(registry)
+    register_source_analysis_check(registry)
     register_condition_checks(registry)
     register_build_policy_checks(registry)
     register_identity_checks(registry)

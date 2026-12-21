@@ -52,6 +52,16 @@ from scbench.run.models import (
     RunRequest,
 )
 from scbench.store.client import RecordEnvelope, RecordType, ResultsStore
+from scbench.source import (
+    EscapeHatchDeclaration,
+    FrozenSpecificationSnapshot,
+    SourceRuleSet,
+    SpecificationAnalysis,
+    analyze_run_sources,
+    analyze_specification,
+    load_git_source_tree,
+    resolve_source_rule_set,
+)
 
 RUN_RECORD_SCHEMA_VERSION = "run-record-v1"
 
@@ -118,6 +128,11 @@ class RunExecutionInputs:
     environment: EnvironmentRecord | None = None
     cache_inspections: tuple[LocationInspection, ...] = ()
     test_runner: TestVectorRunner | None = None
+    source_rules: SourceRuleSet | None = None
+    frozen_specification: FrozenSpecificationSnapshot | None = None
+    escape_hatch_declarations: tuple[EscapeHatchDeclaration | dict[str, Any], ...] | None = None
+    pilot_capability_run: bool = False
+    pre_start_specification: SpecificationAnalysis | None = None
 
 
 @dataclass(frozen=True)
@@ -372,6 +387,26 @@ class RunOrchestrator:
         tool = inputs.request.valid_tool()
         if condition is None or tool is None or inputs.request.solution_commit is None:
             raise ValueError("RunOrchestrator accepts only requests that passed pre-start checks")
+        source_snapshot = load_git_source_tree(inputs.repository, inputs.request.solution_commit)
+        source_rules = inputs.source_rules or resolve_source_rule_set(
+            inputs.configuration, tool, inputs.adapter.manifest
+        )
+        pre_start_specification = inputs.pre_start_specification or analyze_specification(
+            inputs.adapter,
+            source_snapshot.files,
+            source_rules.specification,
+            pilot_capability_run=inputs.pilot_capability_run,
+            frozen=inputs.frozen_specification,
+        )
+        if pre_start_specification.refused:
+            raise ValueError("scored Run refused: syntax-only specification extraction")
+        if (
+            not inputs.pilot_capability_run
+            and not inputs.adapter.manifest.capabilities.name_resolved_specification_extraction
+        ):
+            raise ValueError(
+                "scored Run refused: adapter lacks name-resolved specification extraction"
+            )
         if condition == ExperimentalCondition.CONTROLLED:
             process_plan = inputs.adapter.plan_controlled_strategy(inputs.task, inputs.assigned_settings)
         else:
@@ -554,6 +589,27 @@ class RunOrchestrator:
             })
         self.pipeline.run("normalize", context)
 
+        source_analysis = analyze_run_sources(
+            inputs.adapter,
+            source_snapshot.files,
+            source_rules,
+            normalized_run=context.normalized,
+            track=inputs.task.track,
+            raw_artifacts=context.discovered,
+            pilot_capability_run=inputs.pilot_capability_run,
+            frozen=inputs.frozen_specification,
+            declarations=inputs.escape_hatch_declarations,
+            unreadable_files=source_snapshot.unreadable_files,
+            pre_start_specification=pre_start_specification,
+        )
+        if source_analysis.specification.specification_hash.state != "value":
+            context.exclusion_reason_codes.append("invalid-specification")
+        if (
+            source_analysis.escape_hatches.collection_failed
+            or source_analysis.interactive_proof.collection_failed
+        ):
+            context.exclusion_reason_codes.append("collection-failed")
+
         goals = tuple(getattr(context.normalized, "root_goals", ()))
         cache = assess_proof_cache(inputs.cache_inspections, goals)
         manifest = build_manifest(
@@ -653,6 +709,7 @@ class RunOrchestrator:
             environment=inputs.environment,
             execution_evidence=evidence,
             detail_objects=context.detail_objects,
+            source_analysis=source_analysis,
             collection_summary=(
                 {
                     "counts": context.collected.counts.model_dump(mode="json"),

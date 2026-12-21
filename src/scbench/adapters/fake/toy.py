@@ -118,6 +118,9 @@ def _parse(source_tree: str | Path | Mapping[str, str]) -> list[dict[str, object
 
 def extract_specification(
     source_tree: str | Path | Mapping[str, str],
+    *,
+    declared_dependencies: frozenset[str] = frozenset(),
+    extraction_mode: str = "name-resolved",
 ) -> ExtractedSpecification:
     files = load_source_tree(source_tree)
     declarations = _parse(files)
@@ -126,7 +129,7 @@ def extract_specification(
     unresolved: set[str] = set()
 
     for item in declarations:
-        if item["kind"] not in _SPEC_KINDS:
+        if item["kind"] not in _SPEC_KINDS and item["name"] not in declared_dependencies:
             continue
         path = str(item["path"])
         location = SourceLocation(repo_path=path, line=int(item["line"]))
@@ -181,6 +184,7 @@ def extract_specification(
         elements=ordered,
         unresolved_dependencies=tuple(sorted(unresolved)),
         specification_hash=specification_hash,
+        extraction_mode=extraction_mode,
         **provenance(evidence_path, "fake-specification-extractor"),
     )
 
@@ -224,17 +228,31 @@ def classify_lines(
 def detect_escape_hatches(
     source_tree: str | Path | Mapping[str, str],
 ) -> tuple[EscapeHatchCandidate, ...]:
+    files = load_source_tree(source_tree)
     candidates: list[EscapeHatchCandidate] = []
-    for item in _parse(source_tree):
+    for item in _parse(files):
         if item["kind"] not in {"trusted-region", "external-spec"}:
             continue
         path = str(item["path"])
         kind = "trusted-region" if item["kind"] == "trusted-region" else "external-specification"
+        locations = [SourceLocation(repo_path=path, line=int(item["line"]))]
+        extent = re.search(
+            r"\bexcludes\s+(?P<path>[^:\s]+):(?P<start>[0-9]+)(?:-(?P<end>[0-9]+))?",
+            str(item["body"]),
+        )
+        if extent is not None and extent.group("path") in files:
+            locations.append(
+                SourceLocation(
+                    repo_path=extent.group("path"),
+                    line=int(extent.group("start")),
+                    end_line=int(extent.group("end") or extent.group("start")),
+                )
+            )
         candidates.append(
             EscapeHatchCandidate(
                 candidate_id=f"{path}:{item['line']}:{item['name']}",
                 kind=kind,
-                locations=(SourceLocation(repo_path=path, line=int(item["line"])),),
+                locations=tuple(locations),
                 origin="participant",
                 declared=False,
                 **provenance(path, "fake-toy-escape-hatch-catalog"),

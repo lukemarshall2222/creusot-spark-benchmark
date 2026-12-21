@@ -14,8 +14,10 @@ from scbench.adapters.evidence import (
     EscapeHatchCandidate,
     ExtractedSpecification,
     NormalizedRun,
+    ProofAssistantScript,
     ResolvedSolver,
     RuntimeClosure,
+    TransformationEvidence,
 )
 from scbench.core import (
     ExperimentalCondition,
@@ -165,6 +167,9 @@ class AdapterManifest(StrictModel):
     proof_affecting_switch_sources: tuple[ProofAffectingSwitchSource, ...]
     state_locations: tuple[ManifestStateLocation, ...]
     parser_rule_refs: dict[str, VersionedRuleRef] = Field(min_length=1)
+    source_analysis_rule_definitions: dict[str, dict[str, dict[str, Any]]] = Field(
+        default_factory=dict
+    )
     source_file_scope: SourceFileScope
     stage_layout: tuple[StageDefinition, ...] = Field(min_length=1)
     capabilities: CapabilityReport
@@ -285,6 +290,8 @@ class LineClassificationResult(StrictModel):
 class InteractiveProofInventory(StrictModel):
     transformation_names: tuple[str, ...]
     proof_script_paths: tuple[str, ...]
+    transformations: tuple[TransformationEvidence, ...] = ()
+    scripts: tuple[ProofAssistantScript, ...] = ()
 
 
 class ProofCachePlan(StrictModel):

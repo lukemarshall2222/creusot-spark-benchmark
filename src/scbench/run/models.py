@@ -28,6 +28,7 @@ from scbench.core import (
     content_hash,
 )
 from scbench.corpus.models import ConfigurationVersionReference, TaskVersionReference
+from scbench.source.models import SourceAnalysisRecord
 
 ASSIGNED_SETTINGS_HASH_DOMAIN = "assigned-settings-v1"
 EXECUTION_PLAN_HASH_DOMAIN = "execution-plan-v1"
@@ -343,6 +344,7 @@ class RunRecord(StrictModel):
     environment: EnvironmentRecord | None = None
     execution_evidence: RunExecutionEvidence
     detail_objects: dict[str, DetailObjectRef] = Field(default_factory=dict)
+    source_analysis: SourceAnalysisRecord | None = None
     collection_summary: dict[str, Any] = Field(default_factory=dict)
     collection_diagnostics: tuple[dict[str, Any], ...] = ()
     mapping_versions: dict[str, VersionedRuleRef] = Field(default_factory=dict)

@@ -199,6 +199,20 @@ def run_configuration() -> ExperimentConfiguration:
     data["rules"]["goal_category_mappings"] = {
         "1.0": {"id": "goal-map", "version": "1", "content_hash": h("goal-map")}
     }
+    source_rule_ids = {
+        "classification_rules": "fake-toy-classification",
+        "escape_hatch_catalogs": "fake-toy-escape-hatch-catalog",
+        "interactive_proof_rules": "fake-interactive-proof-rules",
+        "specification_extraction_rules": "fake-specification-extractor",
+    }
+    for field, rule_id in source_rule_ids.items():
+        data["rules"][field] = {
+            "Creusot:1.0": {
+                "id": rule_id,
+                "version": "1",
+                "content_hash": h(f"{rule_id}:1"),
+            }
+        }
     return ExperimentConfiguration.model_validate(data)
 
 

@@ -151,6 +151,10 @@ def test_frontend_forgery_is_not_collected_and_test_vectors_continue(tmp_path: P
     assert read_detail_object(archive, outcome.record.detail_objects["root-goals"]).height == 2
     assert read_detail_object(archive, outcome.record.detail_objects["solver-attempts"]).height == 2
     assert outcome.record.mapping_versions["goal_category"].version == "1"
+    assert outcome.record.source_analysis is not None
+    assert outcome.record.source_analysis.lines.counts.state == "value"
+    assert outcome.record.source_analysis.escape_hatches.catalog is not None
+    assert outcome.record.source_analysis.interactive_proof.rules is not None
 
 
 def test_restart_recovery_finalizes_one_tool_error_record(tmp_path: Path) -> None:
