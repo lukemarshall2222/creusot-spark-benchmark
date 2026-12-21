@@ -565,6 +565,15 @@ class PerformanceSettings(StrictModel):
     qualifying_run: Approvable[PerformanceQualification]
     require_exclusive_host: Approvable[bool]
 
+    @model_validator(mode="after")
+    def validate_performance_settings(self) -> Self:
+        variants = [item.variant for item in self.variants]
+        if len(variants) != len(set(variants)):
+            raise ValueError("each Performance_Variant may have one compiler setting")
+        if Decimal(self.noise_threshold.root) < 0:
+            raise ValueError("performance noise threshold cannot be negative")
+        return self
+
 
 class StatisticsSettings(StrictModel):
     verification_repetitions: Approvable[int]

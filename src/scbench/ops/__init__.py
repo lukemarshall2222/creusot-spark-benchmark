@@ -9,8 +9,10 @@ from scbench.ops.client import (
     JournalEntry,
     OperationState,
     OperationsStore,
+    PerformanceHostReservation,
     PostgreSQLOperationsStore,
     QueueEntry,
+    ReservationConflict,
 )
 
 OPERATIONS_MIGRATION = Path(__file__).with_name("sql") / "001_operations.sql"
@@ -23,6 +25,8 @@ __all__ = [
     "OPERATIONS_MIGRATION",
     "OperationState",
     "OperationsStore",
+    "PerformanceHostReservation",
     "PostgreSQLOperationsStore",
     "QueueEntry",
+    "ReservationConflict",
 ]

@@ -57,6 +57,18 @@ ON operations.execution_journal(execution_id, journal_id);
 CREATE INDEX IF NOT EXISTS host_reservations_overlap_index
 ON operations.host_reservations(hardware_id, reserved_from, reserved_until);
 
+-- One immutable-in-operations host/cpuset pin per scientific measurement series.
+CREATE TABLE IF NOT EXISTS operations.performance_series_reservations (
+    reservation_id uuid PRIMARY KEY,
+    task_id text NOT NULL,
+    task_version text NOT NULL,
+    hardware_id text NOT NULL,
+    cpuset integer[],
+    created_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    UNIQUE (task_id, task_version)
+);
+ALTER TABLE operations.performance_series_reservations OWNER TO scbench_operations;
+
 CREATE TABLE IF NOT EXISTS operations.metric_derivation_queue (
     job_id uuid PRIMARY KEY,
     idempotency_key text NOT NULL UNIQUE,

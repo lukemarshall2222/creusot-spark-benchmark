@@ -69,6 +69,21 @@ class JournalEntry(StrictModel):
     occurred_at: UtcInstant
 
 
+class PerformanceHostReservation(StrictModel):
+    """Mutable host pin for one Task-version performance series."""
+
+    reservation_id: UUID
+    task_id: str = Field(min_length=1)
+    task_version: str = Field(min_length=1)
+    hardware_id: str = Field(min_length=1)
+    cpuset: frozenset[int] | None = None
+    created_at: UtcInstant
+
+
+class ReservationConflict(ValueError):
+    """Raised when a Task-version series is already pinned elsewhere."""
+
+
 class OperationsStore(Protocol):
     def enqueue(self, execution_id: UUID, request_payload: dict[str, Any], *, idempotency_key: str) -> QueueEntry: ...
     def transition(self, execution_id: UUID, state: OperationState, event_kind: str, payload: dict[str, Any] | None = None) -> QueueEntry: ...
@@ -87,6 +102,15 @@ class OperationsStore(Protocol):
         configuration_hash: str | None = None,
     ) -> DerivationJob: ...
     def derivations(self, state: DerivationState | None = None) -> tuple[DerivationJob, ...]: ...
+    def reserve_performance_series(
+        self,
+        *,
+        task_id: str,
+        task_version: str,
+        hardware_id: str,
+        cpuset: frozenset[int] | None,
+    ) -> PerformanceHostReservation: ...
+    def performance_reservation(self, task_id: str, task_version: str) -> PerformanceHostReservation | None: ...
 
 
 class InMemoryOperationsStore:
@@ -100,6 +124,7 @@ class InMemoryOperationsStore:
         self._journal: list[JournalEntry] = []
         self._derivations: dict[UUID, DerivationJob] = {}
         self._derivation_keys: dict[str, UUID] = {}
+        self._performance_reservations: dict[tuple[str, str], PerformanceHostReservation] = {}
 
     def _now(self) -> UtcInstant:
         return UtcInstant(self._clock())
@@ -244,6 +269,43 @@ class InMemoryOperationsStore:
             return jobs
         return tuple(job for job in jobs if job.state == state)
 
+    def reserve_performance_series(
+        self,
+        *,
+        task_id: str,
+        task_version: str,
+        hardware_id: str,
+        cpuset: frozenset[int] | None,
+    ) -> PerformanceHostReservation:
+        if not task_id.strip() or not task_version.strip() or not hardware_id.strip():
+            raise ValueError("Task, version, and Hardware_ID are required")
+        key = (task_id, task_version)
+        with self._lock:
+            existing = self._performance_reservations.get(key)
+            if existing is not None:
+                if existing.hardware_id != hardware_id or existing.cpuset != cpuset:
+                    raise ReservationConflict(
+                        f"performance series is reserved for Hardware_ID {existing.hardware_id!r} "
+                        f"and cpuset {sorted(existing.cpuset) if existing.cpuset is not None else None}"
+                    )
+                return existing
+            reservation = PerformanceHostReservation(
+                reservation_id=uuid4(),
+                task_id=task_id,
+                task_version=task_version,
+                hardware_id=hardware_id,
+                cpuset=cpuset,
+                created_at=self._now(),
+            )
+            self._performance_reservations[key] = reservation
+            return reservation
+
+    def performance_reservation(
+        self, task_id: str, task_version: str
+    ) -> PerformanceHostReservation | None:
+        with self._lock:
+            return self._performance_reservations.get((task_id, task_version))
+
 
 class PostgreSQLOperationsStore:
     """Small psycopg client for mutable operations rows."""
@@ -379,3 +441,48 @@ class PostgreSQLOperationsStore:
         with self.connection.cursor() as cursor:
             cursor.execute(query, parameters)
             return tuple(self._derivation(row) for row in cursor.fetchall())
+
+    @staticmethod
+    def _performance_reservation(row: tuple[Any, ...]) -> PerformanceHostReservation:
+        return PerformanceHostReservation(
+            reservation_id=row[0], task_id=row[1], task_version=row[2],
+            hardware_id=row[3], cpuset=frozenset(row[4]) if row[4] is not None else None,
+            created_at=row[5],
+        )
+
+    def reserve_performance_series(
+        self,
+        *,
+        task_id: str,
+        task_version: str,
+        hardware_id: str,
+        cpuset: frozenset[int] | None,
+    ) -> PerformanceHostReservation:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO operations.performance_series_reservations("
+                "reservation_id,task_id,task_version,hardware_id,cpuset) "
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (task_id,task_version) DO NOTHING",
+                (uuid4(), task_id, task_version, hardware_id, sorted(cpuset) if cpuset is not None else None),
+            )
+        existing = self.performance_reservation(task_id, task_version)
+        if existing is None:
+            raise RuntimeError("failed to reserve performance series host")
+        if existing.hardware_id != hardware_id or existing.cpuset != cpuset:
+            raise ReservationConflict(
+                f"performance series is reserved for Hardware_ID {existing.hardware_id!r} "
+                f"and cpuset {sorted(existing.cpuset) if existing.cpuset is not None else None}"
+            )
+        return existing
+
+    def performance_reservation(
+        self, task_id: str, task_version: str
+    ) -> PerformanceHostReservation | None:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT reservation_id,task_id,task_version,hardware_id,cpuset,created_at "
+                "FROM operations.performance_series_reservations WHERE task_id=%s AND task_version=%s",
+                (task_id, task_version),
+            )
+            row = cursor.fetchone()
+        return None if row is None else self._performance_reservation(row)
