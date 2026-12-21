@@ -86,11 +86,13 @@ def register_commands(app: typer.Typer) -> None:
         """Append a Task-independent protocol record."""
         _invoke(context, lambda services: services.submit_protocol_record(document))
 
+    @app.command("cancel")
     @app.command("run-cancel")
     def run_cancel(context: typer.Context, run_id: str = typer.Argument(...)) -> None:
         """Request idempotent cancellation of a submitted Run."""
         _invoke(context, lambda services: services.cancel_run(run_id))
 
+    @app.command("status")
     @app.command("run-status")
     def run_status(context: typer.Context, run_id: str = typer.Argument(...)) -> None:
         """Query Run operation status."""

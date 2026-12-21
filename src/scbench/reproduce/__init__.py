@@ -18,6 +18,19 @@ from scbench.reproduce.planner import (
     ReproductionPlanningOutcome,
 )
 
+from scbench.reproduce.workers import (
+    LocalProviderProvisioner,
+    ReproductionLocalProvisioner,
+    ReproductionWorkerCandidate,
+    ReproductionWorkerRequirements,
+    ReproductionWorkerSelection,
+    ReproductionWorkerSelector,
+    SolverClosureRequirement,
+    WorkerCapabilityEvaluation,
+    derive_worker_requirements,
+    evaluate_worker,
+)
+
 from scbench.reproduce.service import (
     ReproductionExecutor,
     ReproductionService,
@@ -35,6 +48,16 @@ __all__ = [
     "ReproductionExecutor",
     "ReproductionService",
     "ReproductionServiceResult",
+    "LocalProviderProvisioner",
+    "ReproductionLocalProvisioner",
+    "ReproductionWorkerCandidate",
+    "ReproductionWorkerRequirements",
+    "ReproductionWorkerSelection",
+    "ReproductionWorkerSelector",
+    "SolverClosureRequirement",
+    "WorkerCapabilityEvaluation",
+    "derive_worker_requirements",
+    "evaluate_worker",
     "append_reproduction_record",
     "compare_archived_run_records",
     "compare_run_records",

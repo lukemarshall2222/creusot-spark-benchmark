@@ -26,6 +26,27 @@ def _utc_now_ms() -> datetime:
     return now.replace(microsecond=(now.microsecond // 1_000) * 1_000)
 
 
+class ReconciliationState(StrEnum):
+    """Crash-recovery phase kept separately from monotonic worker status."""
+
+    NOT_REQUIRED = "not-required"
+    REQUIRED = "required"
+    QUERYING = "querying"
+    RESUMED = "resumed"
+    TERMINAL = "terminal"
+    ABSENT = "absent"
+    CONFLICT = "conflict"
+
+    @property
+    def resolved(self) -> bool:
+        return self in {
+            ReconciliationState.RESUMED,
+            ReconciliationState.TERMINAL,
+            ReconciliationState.ABSENT,
+            ReconciliationState.CONFLICT,
+        }
+
+
 class DispatchState(StrEnum):
     PERSISTED = "persisted"
     ACCEPTED = "accepted"
@@ -73,6 +94,16 @@ class WorkerDispatchState(StrictModel):
     heartbeat_at: UtcInstant
     cancellation_requested: bool = False
     terminal_evidence_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    reconciliation_state: ReconciliationState = ReconciliationState.NOT_REQUIRED
+    reconciliation_reason: str | None = None
+    reconciliation_started_at: UtcInstant | None = None
+    reconciliation_resolved_at: UtcInstant | None = None
+
+    @property
+    def replacement_dispatch_allowed(self) -> bool:
+        """Replacement is safe only after the original worker proved absence."""
+
+        return self.reconciliation_state == ReconciliationState.ABSENT
 
 
 class OperationState(StrEnum):
@@ -158,8 +189,19 @@ class OperationsStore(Protocol):
         heartbeat_sequence: int,
         heartbeat_at: UtcInstant,
         terminal_evidence_digest: str | None = None,
+        lease_expires_at: UtcInstant | None = None,
     ) -> WorkerDispatchState: ...
     def request_dispatch_cancellation(self, worker_execution_id: UUID) -> WorkerDispatchState: ...
+    def begin_reconciliation(
+        self, worker_execution_id: UUID, *, reason: str
+    ) -> WorkerDispatchState: ...
+    def resolve_reconciliation(
+        self, worker_execution_id: UUID, outcome: ReconciliationState
+    ) -> WorkerDispatchState: ...
+    def replacement_dispatch_allowed(
+        self, worker_execution_id: UUID, *, plan_hash: str
+    ) -> bool: ...
+    def expired_dispatches(self, at: UtcInstant) -> tuple[WorkerDispatchState, ...]: ...
     def get_dispatch(self, worker_execution_id: UUID) -> WorkerDispatchState: ...
     def enqueue_derivation(
         self,
@@ -351,6 +393,7 @@ class InMemoryOperationsStore:
         heartbeat_sequence: int,
         heartbeat_at: UtcInstant,
         terminal_evidence_digest: str | None = None,
+        lease_expires_at: UtcInstant | None = None,
     ) -> WorkerDispatchState:
         with self._lock:
             current = self.get_dispatch(worker_execution_id)
@@ -374,6 +417,7 @@ class InMemoryOperationsStore:
                 "heartbeat_sequence": heartbeat_sequence,
                 "heartbeat_at": heartbeat_at,
                 "terminal_evidence_digest": terminal_evidence_digest,
+                "lease_expires_at": lease_expires_at or current.lease_expires_at,
             })
             self._dispatches[worker_execution_id] = updated
             return updated
@@ -390,6 +434,79 @@ class InMemoryOperationsStore:
             })
             self._dispatches[worker_execution_id] = updated
             return updated
+
+    def begin_reconciliation(
+        self, worker_execution_id: UUID, *, reason: str
+    ) -> WorkerDispatchState:
+        if not reason.strip():
+            raise ValueError("reconciliation reason is required")
+        with self._lock:
+            current = self.get_dispatch(worker_execution_id)
+            if current.state.terminal:
+                return current
+            elif current.reconciliation_state in {
+                ReconciliationState.REQUIRED,
+                ReconciliationState.QUERYING,
+            }:
+                return current
+            elif current.reconciliation_state in {
+                ReconciliationState.ABSENT,
+                ReconciliationState.CONFLICT,
+            }:
+                raise ValueError("resolved reconciliation state is immutable")
+            else:
+                now = self._now()
+                updated = current.model_copy(update={
+                    "reconciliation_state": ReconciliationState.REQUIRED,
+                    "reconciliation_reason": reason,
+                    "reconciliation_started_at": now,
+                    "reconciliation_resolved_at": None,
+                })
+            self._dispatches[worker_execution_id] = updated
+            return updated
+
+    def resolve_reconciliation(
+        self, worker_execution_id: UUID, outcome: ReconciliationState
+    ) -> WorkerDispatchState:
+        if outcome not in {
+            ReconciliationState.RESUMED,
+            ReconciliationState.TERMINAL,
+            ReconciliationState.ABSENT,
+            ReconciliationState.CONFLICT,
+        }:
+            raise ValueError("reconciliation outcome must be resolved")
+        with self._lock:
+            current = self.get_dispatch(worker_execution_id)
+            if current.reconciliation_state == outcome:
+                return current
+            if current.reconciliation_state not in {
+                ReconciliationState.REQUIRED,
+                ReconciliationState.QUERYING,
+            }:
+                raise ValueError("reconciliation was not required")
+            updated = current.model_copy(update={
+                "reconciliation_state": outcome,
+                "reconciliation_resolved_at": self._now(),
+            })
+            self._dispatches[worker_execution_id] = updated
+            return updated
+
+    def replacement_dispatch_allowed(
+        self, worker_execution_id: UUID, *, plan_hash: str
+    ) -> bool:
+        with self._lock:
+            current = self.get_dispatch(worker_execution_id)
+            if current.plan_hash != plan_hash:
+                raise ValueError("replacement plan hash differs from persisted dispatch")
+            return current.replacement_dispatch_allowed
+
+    def expired_dispatches(self, at: UtcInstant) -> tuple[WorkerDispatchState, ...]:
+        with self._lock:
+            return tuple(
+                item
+                for item in self._dispatches.values()
+                if not item.state.terminal and item.lease_expires_at.root <= at.root
+            )
 
     def enqueue_derivation(
         self,
@@ -562,7 +679,9 @@ class PostgreSQLOperationsStore:
             canonical_plan_bytes=bytes(row[3]), assigned_worker_identity=row[4],
             state=row[5], lease_expires_at=row[6], heartbeat_sequence=row[7],
             heartbeat_at=row[8], cancellation_requested=row[9],
-            terminal_evidence_digest=row[10],
+            terminal_evidence_digest=row[10], reconciliation_state=row[11],
+            reconciliation_reason=row[12], reconciliation_started_at=row[13],
+            reconciliation_resolved_at=row[14],
         )
 
     def persist_dispatch(
@@ -600,7 +719,9 @@ class PostgreSQLOperationsStore:
             cursor.execute(
                 "SELECT worker_execution_id,execution_id,plan_hash,canonical_plan_bytes,"
                 "assigned_worker_identity,state,lease_expires_at,heartbeat_sequence,"
-                "heartbeat_at,cancellation_requested,terminal_evidence_digest "
+                "heartbeat_at,cancellation_requested,terminal_evidence_digest,"
+                "reconciliation_state,reconciliation_reason,reconciliation_started_at,"
+                "reconciliation_resolved_at "
                 "FROM operations.worker_dispatch WHERE worker_execution_id=%s",
                 (worker_execution_id,),
             )
@@ -617,18 +738,30 @@ class PostgreSQLOperationsStore:
         heartbeat_sequence: int,
         heartbeat_at: UtcInstant,
         terminal_evidence_digest: str | None = None,
+        lease_expires_at: UtcInstant | None = None,
     ) -> WorkerDispatchState:
         current = self.get_dispatch(worker_execution_id)
         if current.state.terminal:
             if state != current.state or terminal_evidence_digest != current.terminal_evidence_digest:
                 raise ValueError("terminal worker dispatch state is immutable")
             return current
+        if state.rank < current.state.rank:
+            raise ValueError("worker dispatch state cannot move backwards")
+        if heartbeat_sequence < current.heartbeat_sequence:
+            raise ValueError("worker heartbeat sequence cannot move backwards")
+        if heartbeat_sequence == current.heartbeat_sequence and state == current.state:
+            return current
+        if state.terminal and not terminal_evidence_digest:
+            raise ValueError("terminal worker dispatch state requires evidence digest")
         with self.connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE operations.worker_dispatch SET state=%s,heartbeat_sequence=%s,"
-                "heartbeat_at=%s,terminal_evidence_digest=%s WHERE worker_execution_id=%s",
+                "heartbeat_at=%s,terminal_evidence_digest=%s,lease_expires_at=COALESCE(%s,lease_expires_at) "
+                "WHERE worker_execution_id=%s",
                 (state.value, heartbeat_sequence, heartbeat_at.root,
-                 terminal_evidence_digest, worker_execution_id),
+                 terminal_evidence_digest,
+                 lease_expires_at.root if lease_expires_at is not None else None,
+                 worker_execution_id),
             )
         return self.get_dispatch(worker_execution_id)
 
@@ -644,6 +777,79 @@ class PostgreSQLOperationsStore:
                 (worker_execution_id,),
             )
         return self.get_dispatch(worker_execution_id)
+
+    def begin_reconciliation(
+        self, worker_execution_id: UUID, *, reason: str
+    ) -> WorkerDispatchState:
+        if not reason.strip():
+            raise ValueError("reconciliation reason is required")
+        current = self.get_dispatch(worker_execution_id)
+        if current.state.terminal:
+            return current
+        if current.reconciliation_state in {
+            ReconciliationState.REQUIRED,
+            ReconciliationState.QUERYING,
+        }:
+            return current
+        if current.reconciliation_state in {
+            ReconciliationState.ABSENT,
+            ReconciliationState.CONFLICT,
+        }:
+            raise ValueError("resolved reconciliation state is immutable")
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE operations.worker_dispatch SET reconciliation_state='required',"
+                "reconciliation_reason=%s,reconciliation_started_at=pg_catalog.clock_timestamp(),"
+                "reconciliation_resolved_at=NULL WHERE worker_execution_id=%s",
+                (reason, worker_execution_id),
+            )
+        return self.get_dispatch(worker_execution_id)
+
+    def resolve_reconciliation(
+        self, worker_execution_id: UUID, outcome: ReconciliationState
+    ) -> WorkerDispatchState:
+        if outcome not in {
+            ReconciliationState.RESUMED,
+            ReconciliationState.TERMINAL,
+            ReconciliationState.ABSENT,
+            ReconciliationState.CONFLICT,
+        }:
+            raise ValueError("reconciliation outcome must be resolved")
+        current = self.get_dispatch(worker_execution_id)
+        if current.reconciliation_state == outcome:
+            return current
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE operations.worker_dispatch SET reconciliation_state=%s,"
+                "reconciliation_resolved_at=pg_catalog.clock_timestamp() "
+                "WHERE worker_execution_id=%s AND reconciliation_state IN ('required','querying')",
+                (outcome.value, worker_execution_id),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("reconciliation was not required")
+        return self.get_dispatch(worker_execution_id)
+
+    def replacement_dispatch_allowed(
+        self, worker_execution_id: UUID, *, plan_hash: str
+    ) -> bool:
+        current = self.get_dispatch(worker_execution_id)
+        if current.plan_hash != plan_hash:
+            raise ValueError("replacement plan hash differs from persisted dispatch")
+        return current.replacement_dispatch_allowed
+
+    def expired_dispatches(self, at: UtcInstant) -> tuple[WorkerDispatchState, ...]:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT worker_execution_id,execution_id,plan_hash,canonical_plan_bytes,"
+                "assigned_worker_identity,state,lease_expires_at,heartbeat_sequence,"
+                "heartbeat_at,cancellation_requested,terminal_evidence_digest,"
+                "reconciliation_state,reconciliation_reason,reconciliation_started_at,"
+                "reconciliation_resolved_at FROM operations.worker_dispatch "
+                "WHERE lease_expires_at<=%s AND state NOT IN "
+                "('succeeded','failed','cancelled','refused') ORDER BY worker_execution_id",
+                (at.root,),
+            )
+            return tuple(self._dispatch(row) for row in cursor.fetchall())
 
     @staticmethod
     def _derivation(row: tuple[Any, ...]) -> DerivationJob:

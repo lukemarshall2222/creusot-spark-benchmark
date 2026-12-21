@@ -13,6 +13,7 @@ from scbench.ops.client import (
     PerformanceHostReservation,
     PostgreSQLOperationsStore,
     QueueEntry,
+    ReconciliationState,
     ReservationConflict,
     WorkerDispatchState,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "PerformanceHostReservation",
     "PostgreSQLOperationsStore",
     "QueueEntry",
+    "ReconciliationState",
     "ReservationConflict",
     "WorkerDispatchState",
 ]

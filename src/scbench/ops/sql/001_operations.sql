@@ -57,6 +57,12 @@ CREATE TABLE IF NOT EXISTS operations.worker_dispatch (
     terminal_evidence_digest text CHECK (
         terminal_evidence_digest IS NULL OR terminal_evidence_digest ~ '^[0-9a-f]{64}$'
     ),
+    reconciliation_state text NOT NULL DEFAULT 'not-required' CHECK (reconciliation_state IN (
+        'not-required','required','querying','resumed','terminal','absent','conflict'
+    )),
+    reconciliation_reason text,
+    reconciliation_started_at timestamptz,
+    reconciliation_resolved_at timestamptz,
     CHECK (
         (state IN ('succeeded','failed','cancelled','refused')) =
         (terminal_evidence_digest IS NOT NULL)
@@ -92,6 +98,13 @@ BEGIN
     END IF;
     IF NEW.heartbeat_sequence < OLD.heartbeat_sequence THEN
         RAISE EXCEPTION 'worker heartbeat sequence cannot move backwards';
+    END IF;
+    IF OLD.reconciliation_state IN ('absent','conflict','terminal')
+       AND NEW.reconciliation_state <> OLD.reconciliation_state THEN
+        RAISE EXCEPTION 'resolved reconciliation state is immutable';
+    END IF;
+    IF NEW.reconciliation_state = 'absent' AND NEW.reconciliation_resolved_at IS NULL THEN
+        RAISE EXCEPTION 'replacement-safe absence requires reconciliation resolution time';
     END IF;
     RETURN NEW;
 END;

@@ -46,6 +46,7 @@ class EvidenceVerificationFailure(StrictModel):
     subject: str = Field(min_length=1)
     expected: str = Field(min_length=1)
     observed: str = Field(min_length=1)
+    source_endpoint_id: str | None = None
 
 
 class EvidenceVerificationResult(StrictModel):
@@ -118,12 +119,20 @@ def create_signed_manifest(
     )
 
 
-def _failure(code: str, subject: str, expected: object, observed: object) -> EvidenceVerificationFailure:
+def _failure(
+    code: str,
+    subject: str,
+    expected: object,
+    observed: object,
+    *,
+    source_endpoint_id: str | None = None,
+) -> EvidenceVerificationFailure:
     return EvidenceVerificationFailure(
         code=code,
         subject=subject,
         expected=str(expected),
         observed=str(observed),
+        source_endpoint_id=source_endpoint_id,
     )
 
 
@@ -135,6 +144,7 @@ def verify_evidence_manifest(
     policy: WorkerTrustPolicy,
     object_loader: Callable[[str], bytes | None],
     signature_verifier: EvidenceSignatureVerifier | None = None,
+    source_endpoint_id: str | None = None,
 ) -> EvidenceVerificationResult:
     """Verify every binding and hash, collecting all independent failures."""
 
@@ -222,6 +232,7 @@ def verify_evidence_manifest(
                 reference.object_id,
                 reference.content_hash,
                 "absent",
+                source_endpoint_id=source_endpoint_id,
             ))
             continue
         observed = Hash.from_hex(hashlib.sha256(value).hexdigest())
@@ -232,6 +243,7 @@ def verify_evidence_manifest(
                 reference.object_id,
                 f"{reference.content_hash}/{reference.byte_size}",
                 f"{observed}/{len(value)}",
+                source_endpoint_id=source_endpoint_id,
             ))
             continue
         accepted_objects.append(reference.object_id)

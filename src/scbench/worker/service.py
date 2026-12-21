@@ -13,6 +13,7 @@ from pydantic import Field
 from scbench.config import EvidenceTrustMode, RequestReplayMode, WorkerTrustPolicy
 from scbench.core import Hash, StrictModel, UtcInstant
 from scbench.ops import DispatchState, OperationsStore
+from scbench.store import ResultsStore
 from scbench.run.models import ExecutionPlan
 from scbench.worker.evidence import (
     EvidenceSignatureVerifier,
@@ -44,6 +45,7 @@ from scbench.worker.models import (
     WorkerStatus,
 )
 from scbench.worker.preflight import WorkerPreflight
+from scbench.worker.recovery import ReconciliationResult, WorkerReconciler
 from scbench.worker.trust import (
     AuthenticatedPeer,
     AuthorizationError,
@@ -87,6 +89,8 @@ class WorkerClient(Protocol):
     def status(self, plan: ExecutionPlan) -> StatusResponse: ...
     def cancel(self, plan: ExecutionPlan, reason: str) -> CancelResponse: ...
     def reconcile(self, plan: ExecutionPlan) -> ReconcileResponse: ...
+    def mark_interrupted(self, plan: ExecutionPlan, *, reason: str) -> None: ...
+    def replacement_dispatch_allowed(self, plan: ExecutionPlan) -> bool: ...
     def retrieve_and_verify_evidence(self, plan: ExecutionPlan) -> EvidenceVerificationResult: ...
 
 
@@ -363,6 +367,8 @@ class ControllerWorkerClient:
         output_object_loader: Callable[[str], bytes | None],
         signature_verifier: EvidenceSignatureVerifier | None = None,
         lease_duration: timedelta = timedelta(minutes=5),
+        results_store: ResultsStore | None = None,
+        endpoint_id: str | None = None,
     ) -> None:
         self.service = service
         self.operations = operations
@@ -373,8 +379,14 @@ class ControllerWorkerClient:
         self.output_object_loader = output_object_loader
         self.signature_verifier = signature_verifier
         self.lease_duration = lease_duration
+        self.endpoint_id = endpoint_id or worker_identity
+        self.reconciler = WorkerReconciler(operations, results_store)
         self._sequence = 0
         self._known_plans: dict[str, ExecutionPlan] = {}
+
+    def _lease_expiry(self) -> UtcInstant:
+        value = datetime.now(timezone.utc) + self.lease_duration
+        return UtcInstant(value.replace(microsecond=(value.microsecond // 1_000) * 1_000))
 
     def _next_binding(self, plan: ExecutionPlan) -> RequestBinding:
         self._sequence += 1
@@ -416,15 +428,14 @@ class ControllerWorkerClient:
         if plan.assigned_worker_identity != self.worker_identity:
             raise AuthorizationError("client endpoint differs from assigned worker")
         plan_bytes = plan.canonical_bytes()
-        lease = datetime.now(timezone.utc) + self.lease_duration
-        lease = lease.replace(microsecond=(lease.microsecond // 1_000) * 1_000)
+        lease = self._lease_expiry()
         self.operations.persist_dispatch(
             execution_id=execution_id,
             worker_execution_id=plan.worker_execution_id.root,
             plan_hash=str(plan.plan_hash),
             canonical_plan_bytes=plan_bytes,
             assigned_worker_identity=plan.assigned_worker_identity,
-            lease_expires_at=UtcInstant(lease),
+            lease_expires_at=lease,
         )
         self._known_plans[str(plan.worker_execution_id)] = plan
         response = self.service.submit(
@@ -444,6 +455,7 @@ class ControllerWorkerClient:
             heartbeat_sequence=response.heartbeat_sequence,
             heartbeat_at=_now(),
             terminal_evidence_digest=digest,
+            lease_expires_at=self._lease_expiry(),
         )
         return response
 
@@ -462,6 +474,7 @@ class ControllerWorkerClient:
                 if response.terminal_evidence_digest is not None
                 else None
             ),
+            lease_expires_at=self._lease_expiry(),
         )
         return response
 
@@ -482,15 +495,32 @@ class ControllerWorkerClient:
                 if response.terminal_evidence_digest is not None
                 else None
             ),
+            lease_expires_at=self._lease_expiry(),
         )
         return response
 
     def reconcile(self, plan: ExecutionPlan) -> ReconcileResponse:
+        self.reconciler.mark_interrupted(
+            plan.worker_execution_id.root, reason="worker connectivity interrupted"
+        )
         response = self.service.reconcile(
             ReconcileRequest(binding=self._next_binding(plan)), self.controller_peer
         )
         self._verify_worker(response.worker_identity, plan.assigned_worker_identity)
+        self.reconciler.accept(
+            response,
+            source_endpoint_id=self.endpoint_id,
+            lease_expires_at=self._lease_expiry(),
+        )
         return response
+
+    def mark_interrupted(self, plan: ExecutionPlan, *, reason: str) -> None:
+        self.reconciler.mark_interrupted(plan.worker_execution_id.root, reason=reason)
+
+    def replacement_dispatch_allowed(self, plan: ExecutionPlan) -> bool:
+        return self.reconciler.replacement_dispatch_allowed(
+            plan.worker_execution_id.root, plan_hash=str(plan.plan_hash)
+        )
 
     def retrieve_and_verify_evidence(self, plan: ExecutionPlan) -> EvidenceVerificationResult:
         response = self.service.evidence(
@@ -504,4 +534,5 @@ class ControllerWorkerClient:
             policy=self.policy,
             object_loader=self.output_object_loader,
             signature_verifier=self.signature_verifier,
+            source_endpoint_id=self.endpoint_id,
         )

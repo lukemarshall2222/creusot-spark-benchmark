@@ -21,6 +21,14 @@ from scbench.controller.diagnostics import (
     EndpointObservation,
     WorkerObservation,
 )
+from scbench.controller.endpoints import (
+    EndpointArtifactArchive,
+    EndpointResultsStore,
+    ObjectReceipt,
+    SafeEndpointIdentity,
+    TransportHashMismatch,
+    safe_endpoint_identity,
+)
 from scbench.controller.paths import (
     AtomicPathSet,
     PathPortabilityError,
@@ -56,6 +64,11 @@ __all__ = [
     "DiagnosticFinding",
     "DiagnosticStatus",
     "EndpointObservation",
+    "EndpointArtifactArchive",
+    "EndpointResultsStore",
+    "ObjectReceipt",
+    "SafeEndpointIdentity",
+    "TransportHashMismatch",
     "PathPortabilityError",
     "PathPortabilityService",
     "PathValidationResult",
@@ -75,5 +88,6 @@ __all__ = [
     "build_portable_snapshot",
     "guard_controller_process_launch",
     "load_git_portable_snapshot",
+    "safe_endpoint_identity",
     "verify_portable_snapshot_round_trip",
 ]

@@ -67,6 +67,12 @@ from scbench.worker.provider import (
     ProvisionedMachine,
     SubprocessCommandRunner,
 )
+from scbench.worker.recovery import (
+    IntegrityReviewEvidence,
+    ReconciliationDecision,
+    ReconciliationResult,
+    WorkerReconciler,
+)
 from scbench.worker.records import environment_with_worker_observation, worker_record_from_observation
 from scbench.worker.preflight import WorkerPreflight, WorkerPreflightResult
 from scbench.worker.service import (
@@ -109,6 +115,10 @@ __all__ = [
     "EvidenceVerificationFailure",
     "EvidenceVerificationResult",
     "LinuxWorkerService",
+    "IntegrityReviewEvidence",
+    "ReconciliationDecision",
+    "ReconciliationResult",
+    "WorkerReconciler",
     "OutputObject",
     "PreflightMismatch",
     "ReconcileRequest",
