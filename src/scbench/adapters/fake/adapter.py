@@ -206,6 +206,14 @@ class FakeToolAdapter:
     ) -> None:
         self.probes = probes
         self.manifest = build_fake_manifest(tool=tool, adapter_id=adapter_id)
+        self.controlled_strategy_modes = (
+            ConstrainedWhy3findFakeMode().registration(
+                adapter_id=adapter_id, adapter_version=FAKE_ADAPTER_VERSION
+            ),
+            HarnessDrivenWhy3FakeMode().registration(
+                adapter_id=adapter_id, adapter_version=FAKE_ADAPTER_VERSION
+            ),
+        )
 
     def capabilities(self, environment: Mapping[str, object]) -> CapabilityReport:
         del environment

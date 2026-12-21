@@ -10,12 +10,38 @@ from scbench.adapters.protocol import (
     ControlledStrategyPlan,
     ProcessStagePlan,
 )
+from scbench.strategy.modes import (
+    EffectiveLimitEvidenceKind,
+    RegisteredControlledStrategyMode,
+)
 
 
 @dataclass(frozen=True)
 class ConstrainedWhy3findFakeMode:
     fixture_hash = fake_hash("fake-constrained-why3find-fixture-v1")
     kind = ControlledStrategyModeKind.CONSTRAINED_WHY3FIND
+
+    def registration(
+        self,
+        adapter_id: str = "scbench.fake",
+        adapter_version: str = "1.0",
+        *,
+        fixture_passed: bool = True,
+    ) -> RegisteredControlledStrategyMode:
+        return RegisteredControlledStrategyMode(
+            adapter_id=adapter_id,
+            adapter_version=adapter_version,
+            name=self.kind.value,
+            command_template=(
+                "fake-why3find",
+                "--single-round",
+                "--calibration-velocity=1",
+                "--limit-ms={limit_ms}",
+            ),
+            effective_limit_evidence=EffectiveLimitEvidenceKind.PROCESS_TELEMETRY,
+            fixture_hash=self.fixture_hash,
+            fixture_passed=fixture_passed,
+        )
 
     def plan(self, limit_ms: int = 1000) -> ControlledStrategyPlan:
         return ControlledStrategyPlan(
@@ -51,6 +77,23 @@ class ConstrainedWhy3findFakeMode:
 class HarnessDrivenWhy3FakeMode:
     fixture_hash = fake_hash("fake-harness-driven-why3-fixture-v1")
     kind = ControlledStrategyModeKind.HARNESS_DRIVEN_WHY3
+
+    def registration(
+        self,
+        adapter_id: str = "scbench.fake",
+        adapter_version: str = "1.0",
+        *,
+        fixture_passed: bool = True,
+    ) -> RegisteredControlledStrategyMode:
+        return RegisteredControlledStrategyMode(
+            adapter_id=adapter_id,
+            adapter_version=adapter_version,
+            name=self.kind.value,
+            command_template=("fake-why3", "--direct", "--limit-ms={limit_ms}"),
+            effective_limit_evidence=EffectiveLimitEvidenceKind.PROCESS_TELEMETRY,
+            fixture_hash=self.fixture_hash,
+            fixture_passed=fixture_passed,
+        )
 
     def plan(self, limit_ms: int = 1000) -> ControlledStrategyPlan:
         return ControlledStrategyPlan(

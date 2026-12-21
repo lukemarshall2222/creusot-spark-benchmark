@@ -274,7 +274,7 @@ def register_request_checks(registry: CheckRegistry) -> None:
             context.assigned_settings = result.settings
         return result.errors
 
-    @registry.check("supplied-settings", depends_on=("assigned-settings",))
+    @registry.check("supplied-settings", depends_on=("controlled-strategy",))
     def supplied_settings(context: PreStartContext) -> tuple[CheckFailure, ...]:
         if context.assigned_settings is None:
             return ()

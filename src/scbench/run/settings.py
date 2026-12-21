@@ -170,9 +170,11 @@ def _configuration_settings(
         update={"proof_affecting_switch_values": switches}
     )
     controlled_mode: str | None = None
+    controlled_fixture_hash = None
     if condition.value == "controlled":
-        modes = configuration.controlled_strategy_modes.value.get(tool, [])
-        controlled_mode = modes[0].name if modes else None
+        # Selection is capability-evidence dependent and is completed by the
+        # controlled-strategy pre-start check. Never choose an unproven first
+        # entry here or fall back to a stock command.
         sources["controlled_strategy_mode"] = _source(
             SettingSourceKind.CONFIGURATION,
             f"controlled_strategy_modes.{tool.value}",
@@ -195,6 +197,7 @@ def _configuration_settings(
             prover_settings=prover,
             solver_identities=identities,
             controlled_strategy_mode=controlled_mode,
+            controlled_strategy_fixture_hash=controlled_fixture_hash,
             proof_certificate_mode=certificate,
             value_sources=sources,
         )
@@ -274,6 +277,7 @@ def _mutation_settings(
             prover_settings=prover,
             solver_identities=identities,
             controlled_strategy_mode=base.controlled_strategy_mode,
+            controlled_strategy_fixture_hash=base.controlled_strategy_fixture_hash,
             proof_certificate_mode=base.proof_certificate_mode,
             value_sources=sources,
         )
@@ -310,6 +314,7 @@ def resolve_assigned_settings(
                 prover_settings=original.prover_settings,
                 solver_identities=original.solver_identities,
                 controlled_strategy_mode=original.controlled_strategy_mode,
+                controlled_strategy_fixture_hash=original.controlled_strategy_fixture_hash,
                 proof_certificate_mode=original.proof_certificate_mode,
                 value_sources=sources,
             )
@@ -330,6 +335,7 @@ def resolve_assigned_settings(
                     prover_settings=base.prover_settings,
                     solver_identities=base.solver_identities,
                     controlled_strategy_mode=base.controlled_strategy_mode,
+                    controlled_strategy_fixture_hash=base.controlled_strategy_fixture_hash,
                     proof_certificate_mode=base.proof_certificate_mode,
                     value_sources=sources,
                 )
@@ -350,6 +356,11 @@ def flattened_assigned_values(settings: AssignedSettings) -> dict[str, Any]:
         "goal_splitting": prover.goal_splitting.model_dump(mode="json"),
         "parallelism": prover.parallelism.model_dump(mode="json"),
         "controlled_strategy_mode": settings.controlled_strategy_mode,
+        "controlled_strategy_fixture_hash": (
+            settings.controlled_strategy_fixture_hash.hex
+            if settings.controlled_strategy_fixture_hash is not None
+            else None
+        ),
         "proof_certificate_mode": settings.proof_certificate_mode.model_dump(mode="json"),
     }
     values.update(

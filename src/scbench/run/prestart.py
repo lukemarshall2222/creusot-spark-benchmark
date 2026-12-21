@@ -252,10 +252,12 @@ def registered_default_checks() -> CheckRegistry:
     from scbench.run.checks.request import register_request_checks
     from scbench.repo.identity import register_identity_checks
     from scbench.solvers.identity import register_solver_identity_check
+    from scbench.strategy.modes import register_controlled_strategy_check
 
     register_request_checks(registry)
     register_condition_checks(registry)
     register_build_policy_checks(registry)
     register_identity_checks(registry)
     register_solver_identity_check(registry)
+    register_controlled_strategy_check(registry)
     return registry

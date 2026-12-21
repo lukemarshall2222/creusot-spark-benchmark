@@ -143,6 +143,7 @@ class AssignedSettings(StrictModel):
     prover_settings: ProverSettings
     solver_identities: dict[str, SolverIdentity] = Field(default_factory=dict)
     controlled_strategy_mode: str | None = None
+    controlled_strategy_fixture_hash: Hash | None = None
     proof_certificate_mode: ProofCertificateMode
     value_sources: dict[str, SettingSource]
     settings_hash: Hash
@@ -154,6 +155,7 @@ class AssignedSettings(StrictModel):
         prover_settings: ProverSettings,
         solver_identities: dict[str, SolverIdentity] | None = None,
         controlled_strategy_mode: str | None,
+        controlled_strategy_fixture_hash: Hash | None,
         proof_certificate_mode: ProofCertificateMode,
         value_sources: dict[str, SettingSource],
     ) -> AssignedSettings:
@@ -161,6 +163,7 @@ class AssignedSettings(StrictModel):
             "prover_settings": prover_settings,
             "solver_identities": solver_identities or {},
             "controlled_strategy_mode": controlled_strategy_mode,
+            "controlled_strategy_fixture_hash": controlled_strategy_fixture_hash,
             "proof_certificate_mode": proof_certificate_mode,
             "value_sources": value_sources,
         }
@@ -174,6 +177,7 @@ class AssignedSettings(StrictModel):
             prover_settings=self.prover_settings,
             solver_identities=self.solver_identities,
             controlled_strategy_mode=self.controlled_strategy_mode,
+            controlled_strategy_fixture_hash=self.controlled_strategy_fixture_hash,
             proof_certificate_mode=self.proof_certificate_mode,
             value_sources=self.value_sources,
         )

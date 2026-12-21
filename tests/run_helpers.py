@@ -6,7 +6,11 @@ from typing import Any
 from uuid import uuid4
 
 from scbench.adapters import AdapterRegistry
-from scbench.adapters.fake import FakeToolAdapter
+from scbench.adapters.fake import (
+    ConstrainedWhy3findFakeMode,
+    FakeToolAdapter,
+    HarnessDrivenWhy3FakeMode,
+)
 from scbench.config import ExperimentConfiguration
 from scbench.core import (
     ExperimentalCondition,
@@ -139,17 +143,28 @@ def run_configuration() -> ExperimentConfiguration:
         "version_probe_timeout": "1s",
     }
     data["solvers"]["shared_solver_set"]["value"] = [solver]
+    constrained = ConstrainedWhy3findFakeMode().registration()
+    harness = HarnessDrivenWhy3FakeMode().registration()
     data["controlled_strategy_modes"]["value"] = {
-        tool: [
+        "Creusot": [
+            {
+                "name": mode.name,
+                "adapter_id": mode.adapter_id,
+                "command_template": list(mode.command_template),
+                "effective_limit_evidence": mode.effective_limit_evidence.value,
+                "fixture_hash": mode.fixture_hash.model_dump(mode="json"),
+            }
+            for mode in (constrained, harness)
+        ],
+        "GNATprove": [
             {
                 "name": "fixed-one-shot",
-                "adapter_id": "scbench.fake" if tool == "Creusot" else "gnat.fake",
+                "adapter_id": "gnat.fake",
                 "command_template": ["prove"],
-                "effective_limit_evidence": "telemetry",
-                "fixture_hash": h(f"{tool}-mode"),
+                "effective_limit_evidence": "process-telemetry",
+                "fixture_hash": h("GNATprove-mode"),
             }
-        ]
-        for tool in ("GNATprove", "Creusot")
+        ],
     }
     data["proof_policies"]["affecting_switches"] = {
         "Creusot": [

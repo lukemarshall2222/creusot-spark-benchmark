@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 
 from scbench.adapters.protocol import AdapterManifest, Capability, ToolAdapter
 from scbench.core import StrictModel, Tool
+from scbench.strategy.modes import StrategyModeRegistry
 
 
 class AdapterRegistrationError(ValueError):
@@ -39,6 +40,7 @@ class AdapterRegistry:
     def __init__(self) -> None:
         self._manifests: dict[tuple[Tool, str, str], AdapterManifest] = {}
         self._adapters: dict[tuple[Tool, str, str], ToolAdapter] = {}
+        self.strategy_modes = StrategyModeRegistry()
 
     def register(self, manifest: AdapterManifest, adapter: ToolAdapter | None = None) -> None:
         # Hash validation is provided by the Hash type.  This explicit check
@@ -56,6 +58,8 @@ class AdapterRegistry:
         self._manifests[key] = manifest
         if adapter is not None:
             self._adapters[key] = adapter
+            for mode in getattr(adapter, "controlled_strategy_modes", ()):
+                self.strategy_modes.register(mode)
 
     def resolve_manifest(
         self, tool: Tool, tool_version: str, adapter_version: str | None = None

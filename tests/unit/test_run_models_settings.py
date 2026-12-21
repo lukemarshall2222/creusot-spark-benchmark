@@ -59,7 +59,8 @@ def test_normal_settings_include_pinned_undeclared_switch_defaults_and_sources()
         "prover_settings.proof_affecting_switch_values.overflow-checks"
     ]
     assert source.kind.value == "pinned-default"
-    assert result.settings.controlled_strategy_mode == "fixed-one-shot"
+    assert result.settings.controlled_strategy_mode is None
+    assert result.settings.controlled_strategy_fixture_hash is None
     assert result.settings.verify_hash()
 
 
