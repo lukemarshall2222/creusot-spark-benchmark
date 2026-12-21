@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -18,6 +19,7 @@ from scbench.store.client import (
 class IntegrityMismatch(StrictModel):
     kind: str
     record_id: UUID | None = None
+    archive_reference: str | None = None
     stored_hash: Hash | None = None
     recomputed_hash: Hash | None = None
     detail: str | None = None
@@ -38,6 +40,9 @@ class IntegrityReport(StrictModel):
     missing_sequences: tuple[int, ...]
     broken_references: tuple[BrokenReference, ...]
     valid: bool
+    archive_manifests_checked: int = 0
+    archive_objects_checked: int = 0
+    detail_objects_checked: int = 0
 
 
 class IntegrityCheckResult(StrictModel):
@@ -66,8 +71,11 @@ def check_integrity(
     signer: str | None = None,
     signature: str | None = None,
     publication_uri: str | None = None,
+    archive: Any | None = None,
+    artifact_manifest_refs: Iterable[Any] = (),
+    detail_object_refs: Iterable[Any] = (),
 ) -> IntegrityCheckResult:
-    """Verify a stable store snapshot, then append checkpoint and result records."""
+    """Verify a stable store snapshot and referenced archive objects."""
 
     snapshot = store.records()
     identifiers = {record.record_id for record in snapshot}
@@ -153,6 +161,31 @@ def check_integrity(
                         )
                     )
 
+    archive_manifests_checked = 0
+    archive_objects_checked = 0
+    detail_objects_checked = 0
+    if archive is not None:
+        from scbench.archive.integrity import check_archive_integrity
+
+        archive_report = check_archive_integrity(
+            archive,
+            artifact_manifest_refs,
+            detail_object_refs,
+        )
+        archive_manifests_checked = archive_report.manifests_checked
+        archive_objects_checked = archive_report.objects_checked
+        detail_objects_checked = archive_report.detail_objects_checked
+        mismatches.extend(
+            IntegrityMismatch(
+                kind=f"archive-{item.kind}",
+                archive_reference=item.archive_reference,
+                stored_hash=item.stored_hash,
+                recomputed_hash=item.recomputed_hash,
+                detail=item.detail,
+            )
+            for item in archive_report.mismatches
+        )
+
     sequences = {record.write_sequence for record in snapshot}
     highest = max(sequences, default=0)
     missing = tuple(sequence for sequence in range(1, highest + 1) if sequence not in sequences)
@@ -166,6 +199,9 @@ def check_integrity(
         missing_sequences=missing,
         broken_references=tuple(broken),
         valid=not mismatches and not missing and not broken,
+        archive_manifests_checked=archive_manifests_checked,
+        archive_objects_checked=archive_objects_checked,
+        detail_objects_checked=detail_objects_checked,
     )
 
     checkpoint_payload = {
