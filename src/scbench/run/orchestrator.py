@@ -372,8 +372,16 @@ def _process_to_execution_plan(
             mounts=tuple(mounts),
         ))
     hardware = next(iter(configuration.hardware_classes.values()), None)
+    assigned_worker_identity = (
+        configuration.controller.workers[0].authenticated_peer_identity
+        if configuration.controller.workers
+        else "spiffe://scbench/worker/in-process"
+    )
     return ExecutionPlan.create(
         request_id=request.request_id,
+        request=request,
+        worker_execution_id=uuid4(),
+        assigned_worker_identity=assigned_worker_identity,
         configuration=_configuration_reference(configuration, configuration_hash),
         platform=platform_name,
         image_manifest_digest=image.manifest_digest,

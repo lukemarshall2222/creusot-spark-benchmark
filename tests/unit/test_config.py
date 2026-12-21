@@ -98,6 +98,23 @@ def configuration_data() -> dict[str, Any]:
                 },
             ],
             "workers": [],
+            "worker_trust_policy": _approved(
+                {
+                    "approved_protocol_versions": ["worker-v1"],
+                    "authorized_worker_identities": ["spiffe://scbench/worker-1"],
+                    "authorized_controller_identities": ["spiffe://scbench/controller"],
+                    "certificate_issuer_references": ["ca/scbench-test"],
+                    "certificate_rotation_reference": {
+                        "reference_id": "test/worker-certificates",
+                        "rotation_policy_ref": "rotation/test",
+                    },
+                    "revocation_policy_reference": "revocation/test",
+                    "evidence_trust_mode": "content-hash-root",
+                    "replay_mode": "sequence",
+                    "allow_authenticated_unix_socket": True,
+                    "unix_uid_identities": {"1000": "spiffe://scbench/worker-1"},
+                }
+            ),
             "local_worker_providers": _approved([]),
             "default_data_services": _approved(
                 {

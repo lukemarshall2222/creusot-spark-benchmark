@@ -698,6 +698,39 @@ class DefaultDataServices(StrictModel):
     raw_artifact_archive_endpoint_id: str = Field(min_length=1)
 
 
+class EvidenceTrustMode(StrEnum):
+    SIGNATURE = "signature"
+    CONTENT_HASH_ROOT = "content-hash-root"
+
+
+class RequestReplayMode(StrEnum):
+    SEQUENCE = "sequence"
+    NONCE = "nonce"
+
+
+class WorkerTrustPolicy(StrictModel):
+    """Question 110 policy. Values are references and identities, never secrets."""
+
+    approved_protocol_versions: frozenset[str] = Field(min_length=1)
+    authorized_worker_identities: frozenset[str] = Field(min_length=1)
+    authorized_controller_identities: frozenset[str] = Field(min_length=1)
+    certificate_issuer_references: frozenset[str] = Field(min_length=1)
+    certificate_rotation_reference: CredentialRotationReference
+    revocation_policy_reference: str = Field(min_length=1)
+    evidence_trust_mode: EvidenceTrustMode
+    replay_mode: RequestReplayMode
+    allow_authenticated_unix_socket: bool = False
+    unix_uid_identities: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("unix_uid_identities")
+    @classmethod
+    def valid_unix_uids(cls, value: dict[str, str]) -> dict[str, str]:
+        for uid, identity in value.items():
+            if not uid.isdecimal() or not identity.strip():
+                raise ValueError("Unix peer identities require decimal UIDs and nonempty identities")
+        return value
+
+
 class WorkerDiagnosticDescriptor(StrictModel):
     """Transport-neutral worker expectations used by Controller diagnostics.
 
@@ -720,6 +753,7 @@ class ControllerConfiguration(StrictModel):
     dependencies: tuple[ControllerDependency, ...] = ()
     service_endpoints: tuple[ServiceEndpointDescriptor, ...] = ()
     workers: tuple[WorkerDiagnosticDescriptor, ...] = ()
+    worker_trust_policy: Approvable[WorkerTrustPolicy]
     local_worker_providers: Approvable[list[LocalWorkerProviderDeclaration]]
     default_data_services: Approvable[DefaultDataServices]
 

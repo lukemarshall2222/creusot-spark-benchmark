@@ -99,6 +99,7 @@ def test_controller_open_questions_remain_approvable_and_refuse_study_use() -> N
     data["controller"]["macos_support_pairs"]["status"] = "proposed"
     data["controller"]["local_worker_providers"]["status"] = "proposed"
     data["controller"]["default_data_services"]["status"] = "proposed"
+    data["controller"]["worker_trust_policy"]["status"] = "proposed"
     configuration = ExperimentConfiguration.model_validate(data)
 
     result = check_configuration_approval(
@@ -110,6 +111,7 @@ def test_controller_open_questions_remain_approvable_and_refuse_study_use() -> N
         "controller.default_data_services",
         "controller.local_worker_providers",
         "controller.macos_support_pairs",
+        "controller.worker_trust_policy",
     )
 
 

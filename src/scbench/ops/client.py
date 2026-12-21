@@ -26,6 +26,55 @@ def _utc_now_ms() -> datetime:
     return now.replace(microsecond=(now.microsecond // 1_000) * 1_000)
 
 
+class DispatchState(StrEnum):
+    PERSISTED = "persisted"
+    ACCEPTED = "accepted"
+    PREFLIGHT = "preflight"
+    RUNNING = "running"
+    CANCELLING = "cancelling"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    REFUSED = "refused"
+
+    @property
+    def terminal(self) -> bool:
+        return self in {
+            DispatchState.SUCCEEDED,
+            DispatchState.FAILED,
+            DispatchState.CANCELLED,
+            DispatchState.REFUSED,
+        }
+
+    @property
+    def rank(self) -> int:
+        return {
+            DispatchState.PERSISTED: 0,
+            DispatchState.ACCEPTED: 1,
+            DispatchState.PREFLIGHT: 2,
+            DispatchState.RUNNING: 3,
+            DispatchState.CANCELLING: 4,
+            DispatchState.SUCCEEDED: 5,
+            DispatchState.FAILED: 5,
+            DispatchState.CANCELLED: 5,
+            DispatchState.REFUSED: 5,
+        }[self]
+
+
+class WorkerDispatchState(StrictModel):
+    execution_id: UUID
+    worker_execution_id: UUID
+    plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    canonical_plan_bytes: bytes
+    assigned_worker_identity: str = Field(min_length=1)
+    state: DispatchState
+    lease_expires_at: UtcInstant
+    heartbeat_sequence: int = Field(ge=0)
+    heartbeat_at: UtcInstant
+    cancellation_requested: bool = False
+    terminal_evidence_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
 class OperationState(StrEnum):
     QUEUED = "queued"
     LEASED = "leased"
@@ -91,6 +140,27 @@ class OperationsStore(Protocol):
     def get(self, execution_id: UUID) -> QueueEntry: ...
     def journal(self, execution_id: UUID) -> tuple[JournalEntry, ...]: ...
     def recoverable(self) -> tuple[QueueEntry, ...]: ...
+    def persist_dispatch(
+        self,
+        *,
+        execution_id: UUID,
+        worker_execution_id: UUID,
+        plan_hash: str,
+        canonical_plan_bytes: bytes,
+        assigned_worker_identity: str,
+        lease_expires_at: UtcInstant,
+    ) -> WorkerDispatchState: ...
+    def advance_dispatch(
+        self,
+        worker_execution_id: UUID,
+        state: DispatchState,
+        *,
+        heartbeat_sequence: int,
+        heartbeat_at: UtcInstant,
+        terminal_evidence_digest: str | None = None,
+    ) -> WorkerDispatchState: ...
+    def request_dispatch_cancellation(self, worker_execution_id: UUID) -> WorkerDispatchState: ...
+    def get_dispatch(self, worker_execution_id: UUID) -> WorkerDispatchState: ...
     def enqueue_derivation(
         self,
         *,
@@ -122,6 +192,8 @@ class InMemoryOperationsStore:
         self._queue: dict[UUID, QueueEntry] = {}
         self._keys: dict[str, UUID] = {}
         self._journal: list[JournalEntry] = []
+        self._dispatches: dict[UUID, WorkerDispatchState] = {}
+        self._dispatch_execution_ids: dict[UUID, UUID] = {}
         self._derivations: dict[UUID, DerivationJob] = {}
         self._derivation_keys: dict[str, UUID] = {}
         self._performance_reservations: dict[tuple[str, str], PerformanceHostReservation] = {}
@@ -224,6 +296,100 @@ class InMemoryOperationsStore:
                 entry for entry in self._queue.values()
                 if entry.state in {OperationState.LEASED, OperationState.RUNNING, OperationState.FINALIZING}
             )
+
+    def persist_dispatch(
+        self,
+        *,
+        execution_id: UUID,
+        worker_execution_id: UUID,
+        plan_hash: str,
+        canonical_plan_bytes: bytes,
+        assigned_worker_identity: str,
+        lease_expires_at: UtcInstant,
+    ) -> WorkerDispatchState:
+        with self._lock:
+            existing = self._dispatches.get(worker_execution_id)
+            if existing is not None:
+                if (
+                    existing.execution_id != execution_id
+                    or existing.plan_hash != plan_hash
+                    or existing.canonical_plan_bytes != canonical_plan_bytes
+                    or existing.assigned_worker_identity != assigned_worker_identity
+                ):
+                    raise ValueError("WorkerExecutionId already identifies another immutable dispatch")
+                return existing
+            other = self._dispatch_execution_ids.get(execution_id)
+            if other is not None:
+                raise ValueError("execution already has a different WorkerExecutionId")
+            now = self._now()
+            dispatch = WorkerDispatchState(
+                execution_id=execution_id,
+                worker_execution_id=worker_execution_id,
+                plan_hash=plan_hash,
+                canonical_plan_bytes=canonical_plan_bytes,
+                assigned_worker_identity=assigned_worker_identity,
+                state=DispatchState.PERSISTED,
+                lease_expires_at=lease_expires_at,
+                heartbeat_sequence=0,
+                heartbeat_at=now,
+            )
+            self._dispatches[worker_execution_id] = dispatch
+            self._dispatch_execution_ids[execution_id] = worker_execution_id
+            return dispatch
+
+    def get_dispatch(self, worker_execution_id: UUID) -> WorkerDispatchState:
+        try:
+            return self._dispatches[worker_execution_id]
+        except KeyError as error:
+            raise KeyError(f"unknown worker execution {worker_execution_id}") from error
+
+    def advance_dispatch(
+        self,
+        worker_execution_id: UUID,
+        state: DispatchState,
+        *,
+        heartbeat_sequence: int,
+        heartbeat_at: UtcInstant,
+        terminal_evidence_digest: str | None = None,
+    ) -> WorkerDispatchState:
+        with self._lock:
+            current = self.get_dispatch(worker_execution_id)
+            if current.state.terminal:
+                if (
+                    state != current.state
+                    or terminal_evidence_digest != current.terminal_evidence_digest
+                ):
+                    raise ValueError("terminal worker dispatch state is immutable")
+                return current
+            if state.rank < current.state.rank:
+                raise ValueError("worker dispatch state cannot move backwards")
+            if heartbeat_sequence < current.heartbeat_sequence:
+                raise ValueError("worker heartbeat sequence cannot move backwards")
+            if heartbeat_sequence == current.heartbeat_sequence and state == current.state:
+                return current
+            if state.terminal and not terminal_evidence_digest:
+                raise ValueError("terminal worker dispatch state requires evidence digest")
+            updated = current.model_copy(update={
+                "state": state,
+                "heartbeat_sequence": heartbeat_sequence,
+                "heartbeat_at": heartbeat_at,
+                "terminal_evidence_digest": terminal_evidence_digest,
+            })
+            self._dispatches[worker_execution_id] = updated
+            return updated
+
+    def request_dispatch_cancellation(self, worker_execution_id: UUID) -> WorkerDispatchState:
+        with self._lock:
+            current = self.get_dispatch(worker_execution_id)
+            if current.cancellation_requested or current.state.terminal:
+                return current
+            updated = current.model_copy(update={
+                "state": DispatchState.CANCELLING,
+                "cancellation_requested": True,
+                "heartbeat_at": self._now(),
+            })
+            self._dispatches[worker_execution_id] = updated
+            return updated
 
     def enqueue_derivation(
         self,
@@ -388,6 +554,96 @@ class PostgreSQLOperationsStore:
                 "FROM operations.run_queue WHERE state IN ('leased','running','finalizing') ORDER BY created_at"
             )
             return tuple(self._entry(row) for row in cursor.fetchall())
+
+    @staticmethod
+    def _dispatch(row: tuple[Any, ...]) -> WorkerDispatchState:
+        return WorkerDispatchState(
+            worker_execution_id=row[0], execution_id=row[1], plan_hash=row[2],
+            canonical_plan_bytes=bytes(row[3]), assigned_worker_identity=row[4],
+            state=row[5], lease_expires_at=row[6], heartbeat_sequence=row[7],
+            heartbeat_at=row[8], cancellation_requested=row[9],
+            terminal_evidence_digest=row[10],
+        )
+
+    def persist_dispatch(
+        self,
+        *,
+        execution_id: UUID,
+        worker_execution_id: UUID,
+        plan_hash: str,
+        canonical_plan_bytes: bytes,
+        assigned_worker_identity: str,
+        lease_expires_at: UtcInstant,
+    ) -> WorkerDispatchState:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO operations.worker_dispatch("
+                "worker_execution_id,execution_id,plan_hash,canonical_plan_bytes,"
+                "assigned_worker_identity,state,lease_expires_at) "
+                "VALUES (%s,%s,%s,%s,%s,'persisted',%s) "
+                "ON CONFLICT (worker_execution_id) DO NOTHING",
+                (worker_execution_id, execution_id, plan_hash, canonical_plan_bytes,
+                 assigned_worker_identity, lease_expires_at.root),
+            )
+        existing = self.get_dispatch(worker_execution_id)
+        if (
+            existing.execution_id != execution_id
+            or existing.plan_hash != plan_hash
+            or existing.canonical_plan_bytes != canonical_plan_bytes
+            or existing.assigned_worker_identity != assigned_worker_identity
+        ):
+            raise ValueError("WorkerExecutionId already identifies another immutable dispatch")
+        return existing
+
+    def get_dispatch(self, worker_execution_id: UUID) -> WorkerDispatchState:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT worker_execution_id,execution_id,plan_hash,canonical_plan_bytes,"
+                "assigned_worker_identity,state,lease_expires_at,heartbeat_sequence,"
+                "heartbeat_at,cancellation_requested,terminal_evidence_digest "
+                "FROM operations.worker_dispatch WHERE worker_execution_id=%s",
+                (worker_execution_id,),
+            )
+            row = cursor.fetchone()
+        if row is None:
+            raise KeyError(f"unknown worker execution {worker_execution_id}")
+        return self._dispatch(row)
+
+    def advance_dispatch(
+        self,
+        worker_execution_id: UUID,
+        state: DispatchState,
+        *,
+        heartbeat_sequence: int,
+        heartbeat_at: UtcInstant,
+        terminal_evidence_digest: str | None = None,
+    ) -> WorkerDispatchState:
+        current = self.get_dispatch(worker_execution_id)
+        if current.state.terminal:
+            if state != current.state or terminal_evidence_digest != current.terminal_evidence_digest:
+                raise ValueError("terminal worker dispatch state is immutable")
+            return current
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE operations.worker_dispatch SET state=%s,heartbeat_sequence=%s,"
+                "heartbeat_at=%s,terminal_evidence_digest=%s WHERE worker_execution_id=%s",
+                (state.value, heartbeat_sequence, heartbeat_at.root,
+                 terminal_evidence_digest, worker_execution_id),
+            )
+        return self.get_dispatch(worker_execution_id)
+
+    def request_dispatch_cancellation(self, worker_execution_id: UUID) -> WorkerDispatchState:
+        current = self.get_dispatch(worker_execution_id)
+        if current.state.terminal or current.cancellation_requested:
+            return current
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE operations.worker_dispatch SET state='cancelling',"
+                "cancellation_requested=true,heartbeat_at=pg_catalog.clock_timestamp() "
+                "WHERE worker_execution_id=%s",
+                (worker_execution_id,),
+            )
+        return self.get_dispatch(worker_execution_id)
 
     @staticmethod
     def _derivation(row: tuple[Any, ...]) -> DerivationJob:

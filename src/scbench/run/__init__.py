@@ -13,6 +13,7 @@ from scbench.run.models import (
     EnvironmentRecord,
     ExecutionPlan,
     ExecutionStage,
+    InputObjectRef,
     MountPlan,
     MutationReference,
     RefusedRunRecord,
@@ -24,6 +25,7 @@ from scbench.run.models import (
     RunRequester,
     SettingSource,
     SettingSourceKind,
+    WorkerExecutionId,
 )
 
 _ORCHESTRATOR_EXPORTS = {
@@ -57,6 +59,7 @@ __all__ = [
     "EnvironmentRecord",
     "ExecutionPlan",
     "ExecutionStage",
+    "InputObjectRef",
     "LifecycleState",
     "MountPlan",
     "MutationReference",
@@ -74,4 +77,5 @@ __all__ = [
     "RunRequester",
     "SettingSource",
     "SettingSourceKind",
+    "WorkerExecutionId",
 ]

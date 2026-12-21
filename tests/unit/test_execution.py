@@ -73,6 +73,7 @@ def test_engine_stops_whole_execution_after_signal_and_preserves_partial_proof(t
     )
     plan = ExecutionPlan.create(
         request_id=uuid4(),
+        worker_execution_id=uuid4(), assigned_worker_identity="spiffe://scbench/worker/test",
         configuration=ConfigurationVersionReference(version="1", content_hash=h("config")),
         platform="linux/amd64", image_manifest_digest=image,
         stages=(ExecutionStage(
@@ -98,7 +99,9 @@ def test_engine_stops_whole_execution_after_signal_and_preserves_partial_proof(t
 def test_engine_refuses_frontend_proof_writer() -> None:
     image = h("image")
     plan = ExecutionPlan.create(
-        request_id=uuid4(), configuration=ConfigurationVersionReference(version="1", content_hash=h("config")),
+        request_id=uuid4(), worker_execution_id=uuid4(),
+        assigned_worker_identity="spiffe://scbench/worker/test",
+        configuration=ConfigurationVersionReference(version="1", content_hash=h("config")),
         platform="linux/amd64", image_manifest_digest=image,
         stages=(ExecutionStage(stage_id="translate", argv=("fake",), mounts=(MountPlan(source="proof", target="/proof", read_only=False),)),),
         tracer="fake",

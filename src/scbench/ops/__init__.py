@@ -5,6 +5,7 @@ from pathlib import Path
 from scbench.ops.client import (
     DerivationJob,
     DerivationState,
+    DispatchState,
     InMemoryOperationsStore,
     JournalEntry,
     OperationState,
@@ -13,6 +14,7 @@ from scbench.ops.client import (
     PostgreSQLOperationsStore,
     QueueEntry,
     ReservationConflict,
+    WorkerDispatchState,
 )
 
 OPERATIONS_MIGRATION = Path(__file__).with_name("sql") / "001_operations.sql"
@@ -20,6 +22,7 @@ OPERATIONS_MIGRATION = Path(__file__).with_name("sql") / "001_operations.sql"
 __all__ = [
     "DerivationJob",
     "DerivationState",
+    "DispatchState",
     "InMemoryOperationsStore",
     "JournalEntry",
     "OPERATIONS_MIGRATION",
@@ -29,4 +32,5 @@ __all__ = [
     "PostgreSQLOperationsStore",
     "QueueEntry",
     "ReservationConflict",
+    "WorkerDispatchState",
 ]

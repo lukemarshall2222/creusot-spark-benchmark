@@ -38,6 +38,69 @@ CREATE TABLE IF NOT EXISTS operations.worker_leases (
 );
 ALTER TABLE operations.worker_leases OWNER TO scbench_operations;
 
+-- Durable immutable dispatch identity and monotonic worker status. The canonical
+-- plan is stored before submit acknowledgement, so recovery never reconstructs it.
+CREATE TABLE IF NOT EXISTS operations.worker_dispatch (
+    worker_execution_id uuid PRIMARY KEY,
+    execution_id uuid NOT NULL UNIQUE REFERENCES operations.run_queue(execution_id) ON DELETE CASCADE,
+    plan_hash text NOT NULL CHECK (plan_hash ~ '^[0-9a-f]{64}$'),
+    canonical_plan_bytes bytea NOT NULL,
+    assigned_worker_identity text NOT NULL CHECK (assigned_worker_identity <> ''),
+    state text NOT NULL CHECK (state IN (
+        'persisted','accepted','preflight','running','cancelling',
+        'succeeded','failed','cancelled','refused'
+    )),
+    lease_expires_at timestamptz NOT NULL,
+    heartbeat_sequence bigint NOT NULL DEFAULT 0 CHECK (heartbeat_sequence >= 0),
+    heartbeat_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+    cancellation_requested boolean NOT NULL DEFAULT false,
+    terminal_evidence_digest text CHECK (
+        terminal_evidence_digest IS NULL OR terminal_evidence_digest ~ '^[0-9a-f]{64}$'
+    ),
+    CHECK (
+        (state IN ('succeeded','failed','cancelled','refused')) =
+        (terminal_evidence_digest IS NOT NULL)
+    )
+);
+ALTER TABLE operations.worker_dispatch OWNER TO scbench_operations;
+
+CREATE OR REPLACE FUNCTION operations.enforce_worker_dispatch_transition()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, operations, pg_temp
+AS $$
+DECLARE
+    old_rank integer;
+    new_rank integer;
+BEGIN
+    IF OLD.worker_execution_id <> NEW.worker_execution_id
+       OR OLD.execution_id <> NEW.execution_id
+       OR OLD.plan_hash <> NEW.plan_hash
+       OR OLD.canonical_plan_bytes <> NEW.canonical_plan_bytes
+       OR OLD.assigned_worker_identity <> NEW.assigned_worker_identity THEN
+        RAISE EXCEPTION 'immutable worker dispatch identity cannot change';
+    END IF;
+    IF OLD.state IN ('succeeded','failed','cancelled','refused') THEN
+        RAISE EXCEPTION 'terminal worker dispatch state is immutable';
+    END IF;
+    old_rank := CASE OLD.state WHEN 'persisted' THEN 0 WHEN 'accepted' THEN 1
+        WHEN 'preflight' THEN 2 WHEN 'running' THEN 3 WHEN 'cancelling' THEN 4 ELSE 5 END;
+    new_rank := CASE NEW.state WHEN 'persisted' THEN 0 WHEN 'accepted' THEN 1
+        WHEN 'preflight' THEN 2 WHEN 'running' THEN 3 WHEN 'cancelling' THEN 4 ELSE 5 END;
+    IF new_rank < old_rank THEN
+        RAISE EXCEPTION 'worker dispatch state cannot move backwards';
+    END IF;
+    IF NEW.heartbeat_sequence < OLD.heartbeat_sequence THEN
+        RAISE EXCEPTION 'worker heartbeat sequence cannot move backwards';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS worker_dispatch_transition ON operations.worker_dispatch;
+CREATE TRIGGER worker_dispatch_transition
+BEFORE UPDATE ON operations.worker_dispatch
+FOR EACH ROW EXECUTE FUNCTION operations.enforce_worker_dispatch_transition();
+
 CREATE TABLE IF NOT EXISTS operations.host_reservations (
     reservation_id uuid PRIMARY KEY,
     execution_id uuid NOT NULL REFERENCES operations.run_queue(execution_id) ON DELETE CASCADE,

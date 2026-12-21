@@ -294,6 +294,23 @@
       "title": "Approvable[VersionedRuleRef]",
       "type": "object"
     },
+    "Approvable_WorkerTrustPolicy_": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        },
+        "value": {
+          "$ref": "#/$defs/WorkerTrustPolicy"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "title": "Approvable[WorkerTrustPolicy]",
+      "type": "object"
+    },
     "Approvable_bool_": {
       "additionalProperties": false,
       "properties": {
@@ -775,6 +792,9 @@
           "title": "Service Endpoints",
           "type": "array"
         },
+        "worker_trust_policy": {
+          "$ref": "#/$defs/Approvable_WorkerTrustPolicy_"
+        },
         "workers": {
           "default": [],
           "items": {
@@ -787,6 +807,7 @@
       "required": [
         "macos_support_pairs",
         "path_portability",
+        "worker_trust_policy",
         "local_worker_providers",
         "default_data_services"
       ],
@@ -998,6 +1019,14 @@
         "remote"
       ],
       "title": "EndpointLocationKind",
+      "type": "string"
+    },
+    "EvidenceTrustMode": {
+      "enum": [
+        "signature",
+        "content-hash-root"
+      ],
+      "title": "EvidenceTrustMode",
       "type": "string"
     },
     "ExecutionConfiguration": {
@@ -2173,6 +2202,14 @@
       "title": "ReproductionSettings",
       "type": "object"
     },
+    "RequestReplayMode": {
+      "enum": [
+        "sequence",
+        "nonce"
+      ],
+      "title": "RequestReplayMode",
+      "type": "string"
+    },
     "RuleConfiguration": {
       "additionalProperties": false,
       "properties": {
@@ -2954,6 +2991,86 @@
         "linux_architecture"
       ],
       "title": "WorkerDiagnosticDescriptor",
+      "type": "object"
+    },
+    "WorkerTrustPolicy": {
+      "additionalProperties": false,
+      "description": "Question 110 policy. Values are references and identities, never secrets.",
+      "properties": {
+        "allow_authenticated_unix_socket": {
+          "default": false,
+          "title": "Allow Authenticated Unix Socket",
+          "type": "boolean"
+        },
+        "approved_protocol_versions": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Approved Protocol Versions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "authorized_controller_identities": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Authorized Controller Identities",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "authorized_worker_identities": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Authorized Worker Identities",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "certificate_issuer_references": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Certificate Issuer References",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "certificate_rotation_reference": {
+          "$ref": "#/$defs/CredentialRotationReference"
+        },
+        "evidence_trust_mode": {
+          "$ref": "#/$defs/EvidenceTrustMode"
+        },
+        "replay_mode": {
+          "$ref": "#/$defs/RequestReplayMode"
+        },
+        "revocation_policy_reference": {
+          "minLength": 1,
+          "title": "Revocation Policy Reference",
+          "type": "string"
+        },
+        "unix_uid_identities": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Unix Uid Identities",
+          "type": "object"
+        }
+      },
+      "required": [
+        "approved_protocol_versions",
+        "authorized_worker_identities",
+        "authorized_controller_identities",
+        "certificate_issuer_references",
+        "certificate_rotation_reference",
+        "revocation_policy_reference",
+        "evidence_trust_mode",
+        "replay_mode"
+      ],
+      "title": "WorkerTrustPolicy",
       "type": "object"
     }
   },

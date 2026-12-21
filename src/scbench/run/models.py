@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, RootModel, field_serializer, model_validator
 
 from scbench.config.models import ProofCertificateMode, ProverSettings, SolverIdentity
 from scbench.core import (
@@ -202,6 +202,25 @@ class AssignedSettings(StrictModel):
         return recreated.settings_hash == self.settings_hash
 
 
+class WorkerExecutionId(RootModel[UUID]):
+    """Stable dispatch identity used for recovery and replay binding."""
+
+    @field_serializer("root")
+    def serialize_id(self, value: UUID) -> str:
+        return str(value)
+
+    def __str__(self) -> str:
+        return str(self.root)
+
+
+class InputObjectRef(StrictModel):
+    """A content-addressed object the worker must verify before launch."""
+
+    object_id: str = Field(min_length=1)
+    role: str = Field(min_length=1)
+    content_hash: Hash
+
+
 class MountPlan(StrictModel):
     source: str = Field(min_length=1)
     target: str = Field(min_length=1)
@@ -219,10 +238,14 @@ class ExecutionPlan(StrictModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request_id: UUID
+    request: RunRequest | None = None
+    worker_execution_id: WorkerExecutionId
+    assigned_worker_identity: str = Field(min_length=1)
     configuration: ConfigurationVersionReference
     platform: str = Field(min_length=1)
     image_manifest_digest: Hash
     image_index_digest: Hash | None = None
+    input_objects: tuple[InputObjectRef, ...] = ()
     stages: tuple[ExecutionStage, ...] = Field(min_length=1)
     cpuset: frozenset[int] | None = None
     tracer: str = Field(min_length=1)
@@ -230,18 +253,53 @@ class ExecutionPlan(StrictModel):
     environment_allowlist: frozenset[str] = Field(default_factory=frozenset)
     plan_hash: Hash
 
+    @staticmethod
+    def _identity_values(values: dict[str, Any]) -> dict[str, Any]:
+        normalized = dict(values)
+        normalized.pop("plan_hash", None)
+        for set_field in ("cpuset", "environment_allowlist"):
+            if isinstance(normalized.get(set_field), (set, frozenset)):
+                normalized[set_field] = sorted(normalized[set_field])
+        return normalized
+
     @classmethod
     def create(cls, **values: Any) -> ExecutionPlan:
         values = dict(values)
         values.pop("plan_hash", None)
-        hash_values = dict(values)
-        for set_field in ("cpuset", "environment_allowlist"):
-            if isinstance(hash_values.get(set_field), (set, frozenset)):
-                hash_values[set_field] = sorted(hash_values[set_field])
-        digest = Hash.from_hex(
-            content_hash(EXECUTION_PLAN_HASH_DOMAIN, canonical_payload_bytes(hash_values))
+        # Validate first so omitted defaults and input coercions become part of
+        # the same canonical document a receiver reconstructs.
+        provisional = cls(**values, plan_hash=Hash.from_hex("0" * 64))
+        payload = provisional.canonical_bytes()
+        digest = Hash.from_hex(content_hash(EXECUTION_PLAN_HASH_DOMAIN, payload))
+        return provisional.model_copy(update={"plan_hash": digest})
+
+    def canonical_bytes(self) -> bytes:
+        """Return the exact immutable bytes persisted and sent to every worker."""
+
+        values = self.model_dump(mode="python", exclude={"plan_hash"})
+        return canonical_payload_bytes(self._identity_values(values))
+
+    def verify_hash(self) -> bool:
+        return self.plan_hash == Hash.from_hex(
+            content_hash(EXECUTION_PLAN_HASH_DOMAIN, self.canonical_bytes())
         )
-        return cls(**values, plan_hash=digest)
+
+    @classmethod
+    def from_canonical_bytes(cls, payload: bytes, plan_hash: Hash) -> ExecutionPlan:
+        """Parse an exact canonical plan document and fail closed on any change."""
+
+        import json
+
+        try:
+            decoded = json.loads(payload)
+        except (UnicodeDecodeError, ValueError) as error:
+            raise ValueError("Execution Plan is not valid UTF-8 canonical JSON") from error
+        if canonical_payload_bytes(decoded) != payload:
+            raise ValueError("Execution Plan bytes are not canonical JSON")
+        plan = cls.model_validate({**decoded, "plan_hash": plan_hash.model_dump(mode="json")})
+        if not plan.verify_hash():
+            raise ValueError("Execution Plan hash mismatch")
+        return plan
 
 
 class CheckStatus(StrEnum):

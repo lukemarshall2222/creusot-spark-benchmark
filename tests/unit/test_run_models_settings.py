@@ -23,6 +23,8 @@ def href(seed: str) -> Hash:
 def test_execution_plan_hash_covers_platform_manifest_stages_mounts_cpuset_and_tracer() -> None:
     values = {
         "request_id": uuid4(),
+        "worker_execution_id": uuid4(),
+        "assigned_worker_identity": "spiffe://scbench/worker/test",
         "configuration": ConfigurationVersionReference(
             version="study-1", content_hash=configuration_hash()
         ),
