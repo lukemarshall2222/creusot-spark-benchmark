@@ -99,7 +99,15 @@ def main() -> None:
                 tool_status[tool] = {
                     "proof": proof["status"] if proof else "not-run",
                     "build": build["status"] if build else ("unsupported-pinned-image" if tool == "gnatprove" else "not-run"),
-                    "vectors": build["status"] if build else (proof["status"] if proof else "not-run"),
+                    "vectors": (
+                        "smoke-succeeded-not-full-vector-set"
+                        if build and build["status"] == "succeeded"
+                        else (
+                            "assertion-smoke-succeeded-not-full-vector-set"
+                            if proof and proof["status"] == "succeeded"
+                            else (proof["status"] if proof else "not-run")
+                        )
+                    ),
                 }
             by_task[task_id] = {**tool_status, "evidence_refs": [item["result_ref"] for item in task_results]}
     status = {
@@ -127,6 +135,7 @@ def main() -> None:
             "Track 7 concurrency dispositions still require construct-specific pinned-tool rejection probes rather than the general capability matrix alone.",
             "The generated SPARK and Creusot contracts currently establish only bounded safety scaffolds; operation-specific functional clauses and rejecting wrong implementations are not yet proved.",
             "Track 4 reaches the configured line count with mechanically expanded reachable opcode handlers; this has not been accepted as non-padding functional component code.",
+            "Executable/vector plans currently run one deterministic smoke driver per Task, not every frozen shared vector; SPARK vector checks are likewise assertion smokes rather than full vector replay.",
         ],
     }
     status_hash = write_json(EVIDENCE / "targeted-validation.json", status)
