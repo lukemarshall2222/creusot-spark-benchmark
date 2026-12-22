@@ -1,0 +1,45 @@
+content_hash:
+  algorithm: sha256
+  hex: 25784a26beefda881a9e361e07e25dd25e0374377ad1eca1b5f819a1e2e841e4
+profile_id: spark-creusot-reference-solutions
+version: '1'
+base_spec_hashes:
+  requirements:
+    algorithm: sha256
+    hex: 71c9bcb03528e37cbb1c5462ef4249ffd0dfbea0989aeef88487691b574beccf
+  design:
+    algorithm: sha256
+    hex: f7156ca1b4e3b92c0a59bc416f8bcb8b0e6a0831694dd1529ed76332b136452b
+reference_solutions_only: true
+disabled_gates:
+- assignment
+- training
+disabled_dimensions:
+- participant
+- arm
+- effort_proxy
+- verifier_invocation_effort
+- repair_elapsed_time
+- repair_invocation_count
+substituted_gates:
+  frozen-specification: automated-specification-check
+  sign-off: automated-specification-check
+automated_specification_check: true
+track6_metric_projection:
+- broken_goals
+- new_goals
+- removed_goals
+- line_class_additions
+- line_class_deletions
+- specification_hash_changes
+enabled_gate_set:
+- artifact-completeness
+- automated-specification-check
+- collection
+- effective-settings
+- environment-completeness
+- escape-hatch
+- interactive-proof
+- pilot
+- reproduction
+- test-vector

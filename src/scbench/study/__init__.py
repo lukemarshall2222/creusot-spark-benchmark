@@ -1,5 +1,38 @@
-"""Study overlay support that does not alter base harness behavior."""
+"""Study execution overlay that preserves Base harness behavior by default."""
 
+from scbench.study.configuration import (
+    ProvisionalStudyConfiguration,
+    StudyConfigBuilder,
+    StudyPolicy,
+    count_unapproved_values,
+    provisional_policy,
+)
+from scbench.study.decisions import (
+    DecisionLedgerService,
+    DecisionLedgerValidationError,
+    approved_decision_records,
+)
+from scbench.study.freeze import evaluate_decide_gate, freeze_decide_artifacts
+from scbench.study.models import (
+    DecidePhaseGateRecord,
+    DecisionLedger,
+    DecisionRecord,
+    GateProjection,
+    StudyConfigurationLock,
+    StudyProfile,
+    ValidationDiagnostic,
+    ValidationResult,
+)
+from scbench.study.profile import (
+    DISABLED_DIMENSIONS,
+    DISABLED_GATES,
+    REPORT_FIELDS_REMOVED,
+    SUBSTITUTED_GATES,
+    TRACK6_METRICS,
+    StudyProfileAdapter,
+    default_study_profile,
+    hash_base_specifications,
+)
 from scbench.study.reconciliation import (
     AuditClassification,
     BaselineRecord,
@@ -22,22 +55,48 @@ from scbench.study.reconciliation import (
 )
 
 __all__ = [
+    "DISABLED_DIMENSIONS",
+    "DISABLED_GATES",
+    "REPORT_FIELDS_REMOVED",
+    "SUBSTITUTED_GATES",
+    "TRACK6_METRICS",
     "AuditClassification",
     "BaselineRecord",
     "CriterionAudit",
     "CriterionAuditEntry",
+    "DecidePhaseGateRecord",
+    "DecisionLedger",
+    "DecisionLedgerService",
+    "DecisionLedgerValidationError",
+    "DecisionRecord",
+    "GateProjection",
     "PhaseGateRecord",
     "PhaseGateStatus",
     "PrerequisiteBlock",
+    "ProvisionalStudyConfiguration",
     "ReconciliationReport",
     "RepositoryFinding",
+    "StudyConfigBuilder",
+    "StudyConfigurationLock",
+    "StudyPolicy",
+    "StudyProfile",
+    "StudyProfileAdapter",
     "TestSummary",
+    "ValidationDiagnostic",
+    "ValidationResult",
+    "approved_decision_records",
     "audit_base_requirements",
     "build_historical_baseline",
     "build_reconciliation_report",
+    "count_unapproved_values",
+    "default_study_profile",
+    "evaluate_decide_gate",
     "evaluate_phase_gate",
+    "freeze_decide_artifacts",
     "generate_reconciliation_artifacts",
+    "hash_base_specifications",
     "parse_acceptance_criteria",
+    "provisional_policy",
     "validate_property_metadata",
     "validate_spec_formats",
 ]

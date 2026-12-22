@@ -48,6 +48,7 @@ class GateContext:
     unequal_training: Any | None = None
     assignment_condition: Any | None = None
     pilot_membership: Any | None = None
+    automated_specification_check: Any | None = None
 
 
 GateFunction = Callable[[GateContext], Iterable[ExclusionFlag]]
@@ -162,6 +163,18 @@ class GateRegistry:
         for name in sorted(self._gates):
             visit(name)
         return tuple(ordered)
+
+    @property
+    def definitions(self) -> tuple[GateDefinition, ...]:
+        """Return immutable definitions in deterministic dependency order."""
+
+        return self._ordered()
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Return the deterministic Base Gate registry for profile projection."""
+
+        return tuple(gate.name for gate in self.definitions)
 
     def evaluate(self, context: GateContext) -> GateEvaluation:
         flags: list[ExclusionFlag] = []
