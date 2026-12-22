@@ -11,6 +11,7 @@ import os
 import platform
 import socket
 import ssl
+import subprocess
 import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -24,7 +25,8 @@ from scbench.config import (
     RequestReplayMode,
     WorkerTrustPolicy,
 )
-from scbench.core import canonical_payload_bytes
+from scbench.core import Hash, canonical_payload_bytes
+from scbench.worker.approved_launcher import ApprovedOCILauncher, load_approved_launch_policy
 from scbench.worker.models import (
     CancelRequest,
     CancelResponse,
@@ -247,6 +249,64 @@ def create_capability_worker(settings: WorkerServerSettings) -> DurableWorkerSer
     return DurableWorkerService(service, settings.state_file)
 
 
+def create_approved_real_tool_worker(settings: WorkerServerSettings) -> DurableWorkerService:
+    """Create the Task 4 launcher from an immutable plan policy.
+
+    Configuration and input bytes must already exist in the worker's read-only
+    content roots. The service remains unavailable rather than relaxing any
+    identity check when a required path or image is absent.
+    """
+
+    policy_path = Path(os.environ["SCBENCH_WORKER_APPROVED_PLAN_POLICY"])
+    object_root = Path(os.environ["SCBENCH_WORKER_OBJECT_ROOT"])
+    configuration_lock = Path(os.environ["SCBENCH_WORKER_CONFIGURATION_LOCK_FILE"])
+    runtime = os.environ.get("SCBENCH_WORKER_OCI_RUNTIME", "podman")
+    policy = load_approved_launch_policy(policy_path)
+    launcher = ApprovedOCILauncher(
+        policy=policy,
+        object_root=object_root,
+        runtime=runtime,
+        timeout_seconds=int(os.environ.get("SCBENCH_WORKER_LAUNCH_TIMEOUT_SECONDS", "300")),
+    )
+
+    def object_loader(identifier: str) -> bytes | None:
+        if "/" in identifier or ".." in identifier:
+            return None
+        candidate = object_root / "inputs" / identifier
+        return candidate.read_bytes() if candidate.is_file() else None
+
+    def configuration_loader(_plan: Any) -> bytes | None:
+        return configuration_lock.read_bytes() if configuration_lock.is_file() else None
+
+    def image_inspector(plan: Any) -> Hash:
+        approved = policy.plan(plan.plan_hash.hex)
+        if approved is None:
+            return Hash.from_hex("0" * 64)
+        completed = subprocess.run(
+            [runtime, "image", "inspect", approved.image_reference, "--format", "{{.Digest}}"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        observed = completed.stdout.strip()
+        prefix = "sha256:"
+        if completed.returncode != 0 or not observed.startswith(prefix):
+            return Hash.from_hex("0" * 64)
+        return Hash.from_hex(observed.removeprefix(prefix))
+
+    service = LinuxWorkerService(
+        worker_identity=settings.worker_identity,
+        architecture=settings.architecture,
+        policy=settings.trust_policy(),
+        preflight=WorkerPreflight(object_loader=object_loader),
+        configuration_lock_loader=configuration_loader,
+        image_manifest_inspector=image_inspector,
+        launcher=launcher,
+    )
+    return DurableWorkerService(service, settings.state_file)
+
+
 class WorkerTLSServer:
     """Sequential, fail-closed TLS listener serving one framed request per connection."""
 
@@ -258,7 +318,13 @@ class WorkerTLSServer:
     ) -> None:
         self.settings = settings
         self.policy = settings.trust_policy()
-        self.service = service_factory(settings)
+        selected_factory = service_factory
+        if (
+            service_factory is create_capability_worker
+            and os.environ.get("SCBENCH_WORKER_APPROVED_PLAN_POLICY")
+        ):
+            selected_factory = create_approved_real_tool_worker
+        self.service = selected_factory(settings)
 
     def tls_context(self) -> ssl.SSLContext:
         context = ssl.create_default_context(
