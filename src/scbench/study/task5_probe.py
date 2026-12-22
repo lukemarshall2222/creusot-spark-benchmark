@@ -13,11 +13,26 @@ from uuid import NAMESPACE_URL, uuid5
 from scbench.config import CONFIGURATION_HASH_DOMAIN
 from scbench.core import Hash, UtcInstant, canonical_payload_bytes, content_hash
 from scbench.corpus.models import ConfigurationVersionReference
-from scbench.run.models import ExecutionPlan, ExecutionStage, InputObjectRef, MountPlan, WorkerExecutionId
+from scbench.run.models import (
+    ExecutionPlan,
+    ExecutionStage,
+    InputObjectRef,
+    MountPlan,
+    WorkerExecutionId,
+)
 from scbench.study.runtime import StudySettings, open_authenticated_tls_socket
 from scbench.study.task4_probe import CREUSOT_DIGEST, GNATPROVE_DIGEST, IMAGE_REFERENCES
-from scbench.worker.approved_launcher import ApprovedLaunchPolicy, ApprovedPlan, ApprovedStage
-from scbench.worker.models import EvidenceRequest, RequestBinding, SubmitRequest, WorkerStatus
+from scbench.worker.approved_launcher import (
+    ApprovedLaunchPolicy,
+    ApprovedPlan,
+    ApprovedStage,
+)
+from scbench.worker.models import (
+    EvidenceRequest,
+    RequestBinding,
+    SubmitRequest,
+    WorkerStatus,
+)
 from scbench.worker.service import AuthenticatedPeer
 from scbench.worker.transport import SocketWorkerTransport
 
@@ -197,8 +212,8 @@ def prepare_task5_plans(workspace: Path, *, worker_identity: str) -> tuple[Execu
         stages = (*setup, final)
         digest = GNATPROVE_DIGEST if scenario.tool == "gnatprove" else CREUSOT_DIGEST
         plan = ExecutionPlan.create(
-            request_id=uuid5(NAMESPACE_URL, f"scbench-task5-v8-request:{scenario.scenario_id}"),
-            worker_execution_id=WorkerExecutionId(uuid5(NAMESPACE_URL, f"scbench-task5-v8-worker:{scenario.scenario_id}")),
+            request_id=uuid5(NAMESPACE_URL, f"scbench-task5-v23-request:{scenario.scenario_id}"),
+            worker_execution_id=WorkerExecutionId(uuid5(NAMESPACE_URL, f"scbench-task5-v23-worker:{scenario.scenario_id}")),
             assigned_worker_identity=worker_identity,
             configuration=configuration,
             platform="linux/arm64",

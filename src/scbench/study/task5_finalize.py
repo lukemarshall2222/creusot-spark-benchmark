@@ -507,10 +507,20 @@ def finalize_task5(workspace: Path, settings: StudySettings | None = None) -> di
     ))
 
     integrity_items = []
+    integrity_exclusions = {
+        f"{ROOT}/integrity.json",
+        f"{ROOT}/phase-gate.json",
+        f"{ROOT}/database-persistence.json",
+        f"{ROOT}/manifest.json",
+        f"{ROOT}/pipeline/integrity.json",
+    }
     for path in sorted((workspace / ROOT).rglob("*.json")):
+        relative = path.relative_to(workspace).as_posix()
+        if relative in integrity_exclusions:
+            continue
         if "." + sha256_file(path).hex + ".json" in path.name:
             continue
-        integrity_items.append({"path": path.relative_to(workspace).as_posix(), "sha256": sha256_file(path).hex})
+        integrity_items.append({"path": relative, "sha256": sha256_file(path).hex})
     integrity = {
         "schema_version": "study-task5-integrity-v1",
         "valid": all((workspace / item["path"]).is_file() and sha256_file(workspace / item["path"]).hex == item["sha256"] for item in integrity_items),
@@ -560,8 +570,13 @@ def finalize_task5(workspace: Path, settings: StudySettings | None = None) -> di
 
     manifest_items = []
     for path in sorted((workspace / ROOT).rglob("*")):
-        if path.is_file() and "/objects/executions/" not in path.as_posix():
-            manifest_items.append({"path": path.relative_to(workspace).as_posix(), "sha256": sha256_file(path).hex, "size": path.stat().st_size})
+        relative = path.relative_to(workspace).as_posix()
+        if (
+            path.is_file()
+            and "/objects/executions/" not in path.as_posix()
+            and relative != f"{ROOT}/manifest.json"
+        ):
+            manifest_items.append({"path": relative, "sha256": sha256_file(path).hex, "size": path.stat().st_size})
     manifest = {
         "schema_version": "study-task5-manifest-v1",
         "task_id": "T1-BINARY-SEARCH",
