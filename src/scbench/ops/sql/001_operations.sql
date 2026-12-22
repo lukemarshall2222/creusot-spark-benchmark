@@ -1,6 +1,7 @@
 -- Mutable scheduler state. This schema is intentionally outside Results Store.
 
 CREATE SCHEMA IF NOT EXISTS operations AUTHORIZATION scbench_operations;
+ALTER SCHEMA operations OWNER TO scbench_operations;
 REVOKE ALL ON SCHEMA operations FROM PUBLIC, scbench_app;
 GRANT USAGE ON SCHEMA operations TO scbench_operations;
 

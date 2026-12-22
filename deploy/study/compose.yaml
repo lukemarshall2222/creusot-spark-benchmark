@@ -17,7 +17,7 @@ services:
       retries: 30
       start_period: 5s
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres18-data:/var/lib/postgresql
 
   archive:
     image: ${SCBENCH_ARCHIVE_IMAGE:-postgres:18.1-bookworm}
@@ -31,6 +31,44 @@ services:
       retries: 15
     volumes:
       - ${SCBENCH_ARCHIVE_ROOT:?set SCBENCH_ARCHIVE_ROOT to an absolute durable host path}:/archive
+
+  worker:
+    platform: ${SCBENCH_WORKER_PLATFORM:-linux/arm64}
+    image: ${SCBENCH_WORKER_IMAGE:-localhost/scbench-worker:task3}
+    build:
+      context: ../..
+      dockerfile: deploy/study/worker.Containerfile
+      args:
+        PYTHON_IMAGE: ${SCBENCH_WORKER_PYTHON_IMAGE:-python:3.13.11-slim-bookworm}
+    restart: unless-stopped
+    environment:
+      SCBENCH_WORKER_BIND_HOST: 0.0.0.0
+      SCBENCH_WORKER_BIND_PORT: 7443
+      SCBENCH_WORKER_SERVER_CA_FILE: /run/scbench-worker/ca.pem
+      SCBENCH_WORKER_SERVER_CERT_FILE: /run/scbench-worker/server.pem
+      SCBENCH_WORKER_SERVER_KEY_FILE: /run/secrets/worker_server_key
+      SCBENCH_WORKER_CERTIFICATE_ISSUER: ${SCBENCH_WORKER_CERTIFICATE_ISSUER:?set the exact certificate issuer reference}
+      SCBENCH_WORKER_IDENTITY: ${SCBENCH_WORKER_IDENTITY:?set the worker URI SAN identity}
+      SCBENCH_CONTROLLER_IDENTITY: ${SCBENCH_CONTROLLER_IDENTITY:?set the authorized Controller URI SAN identity}
+      SCBENCH_WORKER_STATE_FILE: /var/lib/scbench-worker/state.json
+    ports:
+      - "127.0.0.1:${SCBENCH_WORKER_PORT:-57443}:7443"
+    volumes:
+      - ${SCBENCH_WORKER_CA_FILE:?set the operator-owned CA certificate path}:/run/scbench-worker/ca.pem:ro
+      - ${SCBENCH_WORKER_SERVER_CERT_FILE:?set the operator-owned worker certificate path}:/run/scbench-worker/server.pem:ro
+      - worker-state:/var/lib/scbench-worker
+    secrets:
+      - source: worker_server_key
+        target: worker_server_key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+    healthcheck:
+      test: ["CMD", "scbench", "worker", "healthcheck", "--host", "127.0.0.1", "--port", "7443"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
 
   s3:
     profiles: ["s3"]
@@ -57,11 +95,14 @@ services:
 secrets:
   postgres_password:
     file: ${SCBENCH_POSTGRES_PASSWORD_FILE:?set SCBENCH_POSTGRES_PASSWORD_FILE to a non-repository secret file}
+  worker_server_key:
+    file: ${SCBENCH_WORKER_SERVER_KEY_FILE:?set the operator-owned worker private-key file}
   s3_access_key:
     file: ${SCBENCH_S3_ACCESS_KEY_FILE:-./secrets/s3_access_key}
   s3_secret_key:
     file: ${SCBENCH_S3_SECRET_KEY_FILE:-./secrets/s3_secret_key}
 
 volumes:
-  postgres-data:
+  postgres18-data:
+  worker-state:
   s3-data:

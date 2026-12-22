@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 from pathlib import Path
 from typing import Any, ClassVar, Literal
@@ -258,8 +257,18 @@ def run_wireup_checkpoint(
         restore_archive = os.environ.get("SCBENCH_RESTORE_ARCHIVE_ROOT")
         if initialized and restore_dsn and restore_archive:
             try:
+                smoke_id = f"wireup-persistence-{uuid4()}"
+                smoke = active.backup_restore.create_persistence_smoke(smoke_id)
                 backup_path = active.settings.state_root / "backups" / f"wireup-{uuid4()}"
                 manifest = active.backup_restore.backup(backup_path)
+                if (
+                    not manifest.records
+                    or not manifest.correction_chains
+                    or not manifest.artifact_manifests
+                    or smoke.created_record_count < 3
+                    or smoke.created_artifact_count < 1
+                ):
+                    raise RuntimeError("Wire Up backup did not contain the required non-empty smoke evidence")
                 restored = active.backup_restore.restore(
                     backup_path,
                     target_dsn=restore_dsn,
@@ -269,8 +278,11 @@ def run_wireup_checkpoint(
                     raise RuntimeError("restore comparison was not valid")
                 checks["backup-restore-hash-comparison"] = _passed(
                     "backup-restore-hash-comparison",
-                    f"backup {manifest.content_hash.hex} restored with matching records, sequences, Corrections, manifests, and objects",
+                    f"non-empty backup {manifest.content_hash.hex} restored {restored.restored_record_count} records with matching IDs, hashes, sequences, Correction chains, manifests, objects, PostgreSQL ownership/ACLs, and integrity",
                     str(backup_path / "manifest.json"),
+                    f"record:{smoke.domain_record_id}",
+                    f"record:{smoke.correction_record_id}",
+                    f"manifest:{smoke.artifact_manifest_run_id}",
                 )
             except Exception as error:
                 checks["backup-restore-hash-comparison"] = _blocked(

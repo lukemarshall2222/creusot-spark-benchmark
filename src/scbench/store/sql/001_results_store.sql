@@ -16,6 +16,7 @@ END
 $roles$;
 
 CREATE SCHEMA IF NOT EXISTS results_store AUTHORIZATION scbench_store_owner;
+ALTER SCHEMA results_store OWNER TO scbench_store_owner;
 REVOKE ALL ON SCHEMA results_store FROM PUBLIC;
 GRANT USAGE ON SCHEMA results_store TO scbench_app;
 
@@ -216,7 +217,7 @@ BEGIN
         EXECUTE 'SELECT pg_catalog.uuidv7()' INTO o_record_id;
     ELSE
         IF p_application_record_id IS NULL OR
-           pg_catalog.substring(pg_catalog.replace(p_application_record_id::text, '-', '') FROM 13 FOR 1) <> '7' THEN
+           pg_catalog.substring(pg_catalog.replace(p_application_record_id::text, '-', ''), 13, 1) <> '7' THEN
             RAISE EXCEPTION 'PostgreSQL before 18 requires an application-provided UUIDv7'
                 USING ERRCODE = '22023';
         END IF;
@@ -229,7 +230,7 @@ BEGIN
     o_payload_hash := p_payload_hash;
     o_query_payload := p_query_payload;
     v_epoch_milliseconds := pg_catalog.floor(
-        pg_catalog.extract(epoch FROM o_write_timestamp_utc) * 1000
+        extract(epoch FROM o_write_timestamp_utc) * 1000
     )::bigint;
     v_envelope_bytes :=
         pg_catalog.convert_to('record-envelope-v1', 'UTF8') || pg_catalog.decode('00', 'hex')

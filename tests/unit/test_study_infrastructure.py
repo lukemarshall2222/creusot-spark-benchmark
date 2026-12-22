@@ -21,12 +21,16 @@ def test_compose_defines_postgresql18_filesystem_and_optional_s3_with_health_and
     compose = load_yaml(compose_path)
     services = compose["services"]
 
-    assert set(services) == {"postgres", "archive", "s3"}
+    assert set(services) == {"postgres", "archive", "worker", "s3"}
     assert "18.1" in services["postgres"]["image"]
     assert services["s3"]["profiles"] == ["s3"]
     assert all("healthcheck" in services[name] for name in services)
-    assert {"postgres-data", "s3-data"} <= set(compose["volumes"])
+    assert {"postgres18-data", "worker-state", "s3-data"} <= set(compose["volumes"])
+    assert "postgres18-data:/var/lib/postgresql" in services["postgres"]["volumes"]
     assert "SCBENCH_ARCHIVE_ROOT" in services["archive"]["volumes"][0]
+    assert services["worker"]["platform"] == "${SCBENCH_WORKER_PLATFORM:-linux/arm64}"
+    assert services["worker"]["healthcheck"]["test"][:3] == ["CMD", "scbench", "worker"]
+    assert "/run/secrets/worker_server_key" == services["worker"]["environment"]["SCBENCH_WORKER_SERVER_KEY_FILE"]
     assert services["postgres"]["environment"]["POSTGRES_PASSWORD_FILE"].startswith("/run/secrets/")
     text = compose_path.read_text(encoding="utf-8")
     assert "POSTGRES_PASSWORD:" not in text
@@ -41,6 +45,9 @@ def test_compose_example_documents_factory_and_only_secret_file_references() -> 
     assert "SCBENCH_APPLICATION_FACTORY=scbench.study.app:create_services" in text
     assert "SCBENCH_POSTGRES_PASSWORD_FILE=" in text
     assert "SCBENCH_S3_SECRET_KEY_FILE=" in text
+    assert "SCBENCH_WORKER_SERVER_CERT_FILE=" in text
+    assert "SCBENCH_WORKER_SERVER_KEY_FILE=" in text
+    assert "SCBENCH_WORKER_PLATFORM=linux/arm64" in text
     assert "POSTGRES_PASSWORD=" not in text
 
 
@@ -51,6 +58,7 @@ def test_migrations_are_contiguous_ordered_and_component_scoped() -> None:
     assert [(item.component, item.version) for item in discovered] == [
         ("results_store", 1),
         ("operations", 1),
+        ("operations", 2),
     ]
     assert all(item.path.is_file() for item in discovered)
 

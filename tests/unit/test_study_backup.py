@@ -8,6 +8,8 @@ import pytest
 from pydantic import ValidationError
 
 from scbench.core import Hash, canonical_payload_bytes
+from scbench.store import InMemoryResultsStore, RecordType
+from scbench.store.corrections import effective_record
 from scbench.study.backup import BackupObject, BackupRestoreService, StudyBackupManifest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,6 +82,31 @@ def test_backup_manifest_content_hash_rejects_field_substitution(tmp_path: Path)
 
     with pytest.raises(ValidationError, match="content_hash"):
         StudyBackupManifest.model_validate(payload)
+
+
+def test_persistence_smoke_creates_domain_correction_artifact_and_manifest(tmp_path: Path) -> None:
+    store = InMemoryResultsStore()
+    archive_root = tmp_path / "archive"
+    service = BackupRestoreService(
+        admin_dsn=None,
+        results=store,
+        archive_root=archive_root,
+        source_root=ROOT / "src/scbench",
+    )
+
+    evidence = service.create_persistence_smoke("unit-smoke")
+
+    domain = store.get(evidence.domain_record_id)
+    correction = store.get(evidence.correction_record_id)
+    folded = effective_record(store, domain.record_id)
+    assert domain.record_type == RecordType.TASK_VERSION
+    assert correction.record_type == RecordType.CORRECTION
+    assert folded.correction_ids == (correction.record_id,)
+    assert folded.effective_payload["label"] == "after-correction"
+    assert (archive_root / "manifests/unit-smoke.canonical.json").is_file()
+    assert (archive_root / "objects/sha256").is_dir()
+    assert evidence.created_record_count == 3
+    assert evidence.created_artifact_count == 1
 
 
 def test_restore_fails_closed_on_archive_mismatch_before_touching_target(tmp_path: Path) -> None:

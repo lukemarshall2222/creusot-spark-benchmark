@@ -620,7 +620,7 @@ class PostgreSQLOperationsStore:
     def transition(self, execution_id: UUID, state: OperationState, event_kind: str, payload: dict[str, Any] | None = None) -> QueueEntry:
         with self.connection.cursor() as cursor:
             cursor.execute(
-                "UPDATE operations.run_queue SET state=%s, updated_at=pg_catalog.clock_timestamp() "
+                "UPDATE operations.run_queue SET state=%s, updated_at=date_trunc('milliseconds',pg_catalog.clock_timestamp()) "
                 "WHERE execution_id=%s AND state<>'terminal'",
                 (state.value, execution_id),
             )
@@ -633,7 +633,7 @@ class PostgreSQLOperationsStore:
     def finalize(self, execution_id: UUID, terminal_record_id: UUID) -> QueueEntry:
         with self.connection.cursor() as cursor:
             cursor.execute(
-                "UPDATE operations.run_queue SET state='terminal',terminal_record_id=%s,updated_at=pg_catalog.clock_timestamp() "
+                "UPDATE operations.run_queue SET state='terminal',terminal_record_id=%s,updated_at=date_trunc('milliseconds',pg_catalog.clock_timestamp()) "
                 "WHERE execution_id=%s AND (terminal_record_id IS NULL OR terminal_record_id=%s)",
                 (terminal_record_id, execution_id, terminal_record_id),
             )
@@ -772,7 +772,7 @@ class PostgreSQLOperationsStore:
         with self.connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE operations.worker_dispatch SET state='cancelling',"
-                "cancellation_requested=true,heartbeat_at=pg_catalog.clock_timestamp() "
+                "cancellation_requested=true,heartbeat_at=date_trunc('milliseconds',pg_catalog.clock_timestamp()) "
                 "WHERE worker_execution_id=%s",
                 (worker_execution_id,),
             )
@@ -799,7 +799,7 @@ class PostgreSQLOperationsStore:
         with self.connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE operations.worker_dispatch SET reconciliation_state='required',"
-                "reconciliation_reason=%s,reconciliation_started_at=pg_catalog.clock_timestamp(),"
+                "reconciliation_reason=%s,reconciliation_started_at=date_trunc('milliseconds',pg_catalog.clock_timestamp()),"
                 "reconciliation_resolved_at=NULL WHERE worker_execution_id=%s",
                 (reason, worker_execution_id),
             )
@@ -821,7 +821,7 @@ class PostgreSQLOperationsStore:
         with self.connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE operations.worker_dispatch SET reconciliation_state=%s,"
-                "reconciliation_resolved_at=pg_catalog.clock_timestamp() "
+                "reconciliation_resolved_at=date_trunc('milliseconds',pg_catalog.clock_timestamp()) "
                 "WHERE worker_execution_id=%s AND reconciliation_state IN ('required','querying')",
                 (outcome.value, worker_execution_id),
             )

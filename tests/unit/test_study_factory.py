@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -69,6 +70,9 @@ def test_factory_import_resolves_complete_lazy_graph_without_side_effects_or_tes
 def test_documented_environment_factory_value_loads_concrete_services(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    for name in tuple(os.environ):
+        if name.startswith("SCBENCH_WORKER_") or name == "SCBENCH_CONTROLLER_IDENTITY":
+            monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("SCBENCH_APPLICATION_FACTORY", "scbench.study.app:create_services")
     monkeypatch.setenv("SCBENCH_POSTGRES_DSN", "postgresql://127.0.0.1:1/scbench")
     monkeypatch.setenv("SCBENCH_ARCHIVE_ROOT", str(tmp_path / "archive"))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,7 @@ import psycopg
 from pydantic import Field
 
 from scbench.adapters import AdapterRegistry
+from scbench.archive import ArtifactManifest, ArtifactManifestRef
 from scbench.cli.services import (
     CommandResult,
     ReproductionCommandResult,
@@ -27,11 +29,10 @@ from scbench.config import (
 from scbench.config.lock import ResultsStoreConfigurationRegistry
 from scbench.controller.diagnostics import (
     ControllerDiagnosticService,
-    DependencyObservation,
     EndpointObservation,
     WorkerObservation,
 )
-from scbench.core import StrictModel, UtcInstant
+from scbench.core import Hash, StrictModel, UtcInstant
 from scbench.corpus import ResultsStoreTaskRegistry
 from scbench.execution import ExecutionEngine, PodmanRuntime
 from scbench.export import SnapshotExporter
@@ -89,7 +90,9 @@ class ConfiguredWorkerClient:
 
     def __init__(self, settings: StudySettings) -> None:
         self.settings = settings
-        self._sequence = 0
+        # Wall-clock milliseconds remain increasing across short-lived CLI
+        # processes while the worker durably rejects replayed sequences.
+        self._sequence = int(time.time() * 1_000)
 
     def inspect_capability(self) -> CapabilityResponse:
         if not self.settings.worker_configured:
@@ -219,7 +222,26 @@ class IntegrityService:
         self.archive = archive
 
     def check(self) -> Any:
-        return check_integrity(self.results, archive=self.archive)
+        manifest_refs: list[ArtifactManifestRef] = []
+        manifests_root = self.archive.root / "manifests"
+        if manifests_root.is_dir():
+            for path in sorted(manifests_root.glob("*.canonical.json")):
+                content = path.read_bytes()
+                manifest = ArtifactManifest.model_validate_json(content)
+                import hashlib
+
+                manifest_refs.append(
+                    ArtifactManifestRef(
+                        run_id=manifest.run_id,
+                        byte_size=len(content),
+                        content_hash=Hash.from_hex(hashlib.sha256(content).hexdigest()),
+                    )
+                )
+        return check_integrity(
+            self.results,
+            archive=self.archive,
+            artifact_manifest_refs=tuple(manifest_refs),
+        )
 
 
 class StudyServices:

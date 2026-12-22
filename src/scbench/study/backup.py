@@ -14,9 +14,23 @@ import psycopg
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from pydantic import Field
 
-from scbench.archive import FilesystemArchive
+from scbench.archive import (
+    ArtifactManifest,
+    ArtifactManifestEntry,
+    ArtifactManifestRef,
+    ArtifactState,
+    FilesystemArchive,
+    build_manifest,
+    commit_manifest,
+)
 from scbench.core import Hash, StrictModel, canonical_payload_bytes
-from scbench.store import PostgreSQLResultsStore, check_integrity
+from scbench.store import PostgreSQLResultsStore, RecordType, check_integrity
+from scbench.store.corrections import (
+    CorrectionChange,
+    CorrectionRecordPayload,
+    CorrectionService,
+    original_value_hash,
+)
 from scbench.study.models import ContentAddressedModel
 from scbench.study.runtime import MigrationRunner, PrerequisiteUnavailable
 
@@ -35,6 +49,23 @@ class BackupRecord(StrictModel):
     content_hash: Hash
 
 
+class BackupCorrectionChain(StrictModel):
+    target_record_id: str
+    correction_record_ids: tuple[str, ...]
+
+
+class PersistenceSmokeEvidence(StrictModel):
+    smoke_id: str
+    domain_record_id: str
+    correction_record_id: str
+    archive_index_record_id: str
+    artifact_hash: Hash
+    artifact_manifest_hash: Hash
+    artifact_manifest_run_id: str
+    created_record_count: int = Field(ge=3)
+    created_artifact_count: int = Field(ge=1)
+
+
 class StudyBackupManifest(ContentAddressedModel):
     hash_domain: ClassVar[str] = "study-services-backup-manifest-v1"
     schema_version: str = "study-services-backup-manifest-v1"
@@ -42,8 +73,10 @@ class StudyBackupManifest(ContentAddressedModel):
     database_dump: BackupObject
     archive_bundle: BackupObject
     archive_objects: tuple[BackupObject, ...]
+    artifact_manifests: tuple[BackupObject, ...] = ()
     records: tuple[BackupRecord, ...]
     correction_record_ids: tuple[str, ...]
+    correction_chains: tuple[BackupCorrectionChain, ...] = ()
     highest_write_sequence: int = Field(ge=0)
 
 
@@ -52,6 +85,9 @@ class RestoreResult(StrictModel):
     sequences_match: bool
     corrections_match: bool
     archive_objects_match: bool
+    artifact_manifests_match: bool
+    migration_ledger_replayed: bool
+    schema_ownership_valid: bool
     integrity_valid: bool
     restored_record_count: int = Field(ge=0)
 
@@ -63,6 +99,9 @@ class RestoreResult(StrictModel):
                 self.sequences_match,
                 self.corrections_match,
                 self.archive_objects_match,
+                self.artifact_manifests_match,
+                self.migration_ledger_replayed,
+                self.schema_ownership_valid,
                 self.integrity_valid,
             )
         )
@@ -87,6 +126,23 @@ def _archive_files(root: Path) -> tuple[BackupObject, ...]:
         _file(path, path.relative_to(root).as_posix())
         for path in sorted(root.rglob("*"))
         if path.is_file()
+    )
+
+
+def _correction_chains(records: tuple[Any, ...]) -> tuple[BackupCorrectionChain, ...]:
+    by_target: dict[str, list[str]] = {}
+    for item in records:
+        if item.record_type != RecordType.CORRECTION:
+            continue
+        payload = item.decoded_payload()
+        target = str(payload["target_record_id"])
+        by_target.setdefault(target, []).append(str(item.record_id))
+    return tuple(
+        BackupCorrectionChain(
+            target_record_id=target,
+            correction_record_ids=tuple(correction_ids),
+        )
+        for target, correction_ids in sorted(by_target.items())
     )
 
 
@@ -157,6 +213,83 @@ class BackupRestoreService:
             raise PrerequisiteUnavailable("SCBENCH_POSTGRES_ADMIN_DSN is required for backup/restore")
         return self.admin_dsn
 
+    def create_persistence_smoke(self, smoke_id: str) -> PersistenceSmokeEvidence:
+        """Append non-empty records, a Correction chain, and an artifact manifest."""
+
+        if not smoke_id or "/" in smoke_id or "\\" in smoke_id:
+            raise ValueError("smoke_id must be a non-empty path-safe identifier")
+        domain = self.results.append(
+            RecordType.TASK_VERSION,
+            "wireup-persistence-domain-v1",
+            {
+                "smoke_id": smoke_id,
+                "kind": "wireup-persistence-domain",
+                "label": "before-correction",
+            },
+            idempotency_key=f"wireup-persistence-domain:{smoke_id}",
+        )
+        correction = CorrectionService(self.results).submit(
+            CorrectionRecordPayload(
+                target_record_id=domain.record_id,
+                changes=(
+                    CorrectionChange(
+                        field="/label",
+                        original_value_hash=original_value_hash("before-correction"),
+                        replacement="after-correction",
+                    ),
+                ),
+                reason="exercise immutable Correction chain during backup and restore",
+                corrector="wireup-check",
+                authorization="Task 3 persistence smoke",
+            ),
+            idempotency_key=f"wireup-persistence-correction:{smoke_id}",
+        )
+        archive = FilesystemArchive(self.archive_root, audit_store=self.results)
+        content = f"scbench Task 3 persistence artifact {smoke_id}\n".encode()
+        artifact = archive.put_bytes(content)
+        manifest = build_manifest(
+            smoke_id,
+            (
+                ArtifactManifestEntry(
+                    logical_kind="WireUp_Evidence",
+                    run_relative_path="wireup/evidence.txt",
+                    media_type="text/plain",
+                    byte_size=artifact.byte_size,
+                    content_hash=artifact.content_hash,
+                    producer_process="scbench",
+                    producer_stage="wireup-persistence-smoke",
+                    expected=True,
+                    state=ArtifactState.OBSERVED,
+                ),
+            ),
+        )
+        manifest_ref = commit_manifest(archive, manifest)
+        archive_index = self.results.append(
+            RecordType.AUDIT,
+            "wireup-archive-index-v1",
+            {
+                "smoke_id": smoke_id,
+                "artifact_hash": artifact.content_hash.hex,
+                "artifact_size": artifact.byte_size,
+                "manifest_run_id": manifest_ref.run_id,
+                "manifest_hash": manifest_ref.content_hash.hex,
+                "manifest_size": manifest_ref.byte_size,
+                "real_tool_evidence": False,
+            },
+            idempotency_key=f"wireup-persistence-archive:{smoke_id}",
+        )
+        return PersistenceSmokeEvidence(
+            smoke_id=smoke_id,
+            domain_record_id=str(domain.record_id),
+            correction_record_id=str(correction.record_id),
+            archive_index_record_id=str(archive_index.record_id),
+            artifact_hash=artifact.content_hash,
+            artifact_manifest_hash=manifest_ref.content_hash,
+            artifact_manifest_run_id=manifest_ref.run_id,
+            created_record_count=3,
+            created_artifact_count=1,
+        )
+
     def backup(self, destination: Path) -> StudyBackupManifest:
         destination = destination.resolve()
         if destination.exists():
@@ -198,10 +331,14 @@ class BackupRestoreService:
                 database_dump=_file(dump, "database.dump"),
                 archive_bundle=_file(bundle, "archive.tar.gz"),
                 archive_objects=archive_objects,
+                artifact_manifests=tuple(
+                    item for item in archive_objects if item.path.startswith("manifests/")
+                ),
                 records=records,
                 correction_record_ids=tuple(
                     item.record_id for item in records if item.record_type == "correction-record"
                 ),
+                correction_chains=_correction_chains(snapshot),
                 highest_write_sequence=max((item.write_sequence for item in records), default=0),
             )
             (temporary / "manifest.json").write_bytes(
@@ -281,7 +418,43 @@ class BackupRestoreService:
                 str(backup / manifest.database_dump.path),
             ),
         )
+        # The dump contains the source migration ledger.  Remove only that ledger
+        # before replaying idempotent migrations so ownership and ACL statements
+        # are applied to the restore target instead of being skipped as already run.
+        with psycopg.connect(target_dsn, autocommit=True) as connection:
+            connection.execute("DROP SCHEMA IF EXISTS scbench_migrations CASCADE")
         MigrationRunner(target_dsn, self.source_root).apply()
+        migration_runner = MigrationRunner(target_dsn, self.source_root)
+        with psycopg.connect(target_dsn, autocommit=True) as connection:
+            expected_migrations = len(migration_runner.discover())
+            installed_migrations = connection.execute(
+                "SELECT count(*) FROM scbench_migrations.schema_versions"
+            ).fetchone()[0]
+            migration_ledger_replayed = installed_migrations == expected_migrations
+            ownership = dict(
+                connection.execute(
+                    "SELECT nspname, pg_get_userbyid(nspowner) FROM pg_namespace "
+                    "WHERE nspname IN ('results_store','operations') ORDER BY nspname"
+                ).fetchall()
+            )
+            acl_checks = (
+                connection.execute(
+                    "SELECT has_schema_privilege('scbench_app','results_store','USAGE')"
+                ).fetchone()[0],
+                connection.execute(
+                    "SELECT has_schema_privilege('scbench_operations','operations','USAGE')"
+                ).fetchone()[0],
+                not connection.execute(
+                    "SELECT has_schema_privilege('public','results_store','USAGE')"
+                ).fetchone()[0],
+                not connection.execute(
+                    "SELECT has_schema_privilege('public','operations','USAGE')"
+                ).fetchone()[0],
+            )
+            schema_ownership_valid = ownership == {
+                "operations": "scbench_operations",
+                "results_store": "scbench_store_owner",
+            } and all(acl_checks)
         with tarfile.open(backup / manifest.archive_bundle.path, "r:gz") as bundle:
             for member in bundle.getmembers():
                 if not member.isfile():
@@ -314,13 +487,34 @@ class BackupRestoreService:
             sequences_match = tuple(item.write_sequence for item in restored_records) == tuple(
                 range(1, manifest.highest_write_sequence + 1)
             )
-            corrections_match = tuple(
+            restored_correction_ids = tuple(
                 item.record_id for item in restored_records if item.record_type == "correction-record"
-            ) == manifest.correction_record_ids
-            archive_match = _archive_files(target_archive_root) == manifest.archive_objects
+            )
+            corrections_match = (
+                restored_correction_ids == manifest.correction_record_ids
+                and _correction_chains(restored) == manifest.correction_chains
+            )
+            restored_archive_objects = _archive_files(target_archive_root)
+            archive_match = restored_archive_objects == manifest.archive_objects
+            restored_manifests = tuple(
+                item for item in restored_archive_objects if item.path.startswith("manifests/")
+            )
+            manifests_match = restored_manifests == manifest.artifact_manifests
+            manifest_refs: list[ArtifactManifestRef] = []
+            for item in restored_manifests:
+                content = (target_archive_root / item.path).read_bytes()
+                parsed = ArtifactManifest.model_validate_json(content)
+                manifest_refs.append(
+                    ArtifactManifestRef(
+                        run_id=parsed.run_id,
+                        byte_size=item.byte_size,
+                        content_hash=item.sha256,
+                    )
+                )
             integrity = check_integrity(
                 restored_store,
                 archive=FilesystemArchive(target_archive_root),
+                artifact_manifest_refs=tuple(manifest_refs),
             ).report.valid
 
         result = RestoreResult(
@@ -328,6 +522,9 @@ class BackupRestoreService:
             sequences_match=sequences_match,
             corrections_match=corrections_match,
             archive_objects_match=archive_match,
+            artifact_manifests_match=manifests_match,
+            migration_ledger_replayed=migration_ledger_replayed,
+            schema_ownership_valid=schema_ownership_valid,
             integrity_valid=integrity,
             restored_record_count=len(restored_records),
         )

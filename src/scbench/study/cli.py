@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
+import psycopg
 import typer
+from psycopg.conninfo import conninfo_to_dict
 
 from scbench.cli.services import ServiceConfigurationError, load_services_from_environment
 from scbench.core import UtcInstant
 from scbench.study.app import StudyServices
-from scbench.study.runtime import StudySettings
 from scbench.study.wireup import run_wireup_checkpoint
 
 
@@ -99,6 +102,67 @@ def register_study_commands(app: typer.Typer) -> None:
                 target_dsn=target_dsn,
                 target_archive_root=Path(archive_root),
             ).model_dump(mode="json")
+        _invoke(execute)
+
+    @study.command("backup-restore-smoke")
+    def backup_restore_smoke(
+        context: typer.Context,
+        clean_restore: bool = typer.Option(False, "--clean-restore"),
+    ) -> None:
+        """Create non-empty evidence and verify backup/restore end to end."""
+
+        def execute() -> object:
+            services = _services(context)
+            target_dsn = os.environ.get("SCBENCH_RESTORE_POSTGRES_DSN")
+            archive_text = os.environ.get("SCBENCH_RESTORE_ARCHIVE_ROOT")
+            if not target_dsn or not archive_text:
+                raise ServiceConfigurationError(
+                    "set SCBENCH_RESTORE_POSTGRES_DSN and SCBENCH_RESTORE_ARCHIVE_ROOT"
+                )
+            if services.settings.postgres_admin_dsn is None:
+                raise ServiceConfigurationError(
+                    "SCBENCH_POSTGRES_ADMIN_DSN is required for backup/restore smoke"
+                )
+            source_identity = conninfo_to_dict(services.settings.postgres_admin_dsn)
+            target_identity = conninfo_to_dict(target_dsn)
+            identity_fields = ("host", "port", "dbname")
+            if all(source_identity.get(name) == target_identity.get(name) for name in identity_fields):
+                raise ServiceConfigurationError("restore PostgreSQL endpoint must differ from source")
+            restore_archive = Path(archive_text).resolve()
+            if restore_archive == services.settings.archive_root.resolve():
+                raise ServiceConfigurationError("restore archive endpoint must differ from source")
+            if clean_restore:
+                with psycopg.connect(target_dsn, autocommit=True) as connection:
+                    connection.execute("DROP SCHEMA IF EXISTS operations CASCADE")
+                    connection.execute("DROP SCHEMA IF EXISTS results_store CASCADE")
+                    connection.execute("DROP SCHEMA IF EXISTS scbench_migrations CASCADE")
+                if restore_archive.exists():
+                    shutil.rmtree(restore_archive)
+            restore_archive.mkdir(parents=True, exist_ok=True)
+            services.initialize()
+            smoke_id = f"task3-persistence-{uuid4()}"
+            smoke = services.backup_restore.create_persistence_smoke(smoke_id)
+            backup_path = services.settings.state_root / "backups" / f"task3-{uuid4()}"
+            manifest = services.backup_restore.backup(backup_path)
+            restored = services.backup_restore.restore(
+                backup_path,
+                target_dsn=target_dsn,
+                target_archive_root=restore_archive,
+            )
+            return {
+                "backup_manifest_hash": manifest.content_hash.hex,
+                "backup_path": str(backup_path),
+                "source_record_count": len(manifest.records),
+                "source_correction_chain_count": len(manifest.correction_chains),
+                "source_artifact_manifest_count": len(manifest.artifact_manifests),
+                "created_record_count": smoke.created_record_count,
+                "created_artifact_count": smoke.created_artifact_count,
+                "artifact_hash": smoke.artifact_hash.hex,
+                "artifact_manifest_hash": smoke.artifact_manifest_hash.hex,
+                **restored.model_dump(mode="json"),
+                "valid": restored.valid,
+            }
+
         _invoke(execute)
 
     @study.command("worker-diagnose")

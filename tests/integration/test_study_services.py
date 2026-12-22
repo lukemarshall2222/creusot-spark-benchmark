@@ -62,7 +62,7 @@ def test_concrete_factory_migrates_persists_reloads_exports_backs_up_and_checks_
     initialized = services.initialize()
     repeated = services.initialize()
     assert initialized["schema_versions"] == repeated["schema_versions"] == {
-        "operations": 1,
+        "operations": 2,
         "results_store": 1,
     }
 
@@ -98,6 +98,48 @@ def test_concrete_factory_migrates_persists_reloads_exports_backs_up_and_checks_
     assert backup.records
     assert reloaded.backup_restore.verify_backup(tmp_path / "backup") == backup
     reloaded.close()
+
+
+def test_postgresql18_nonempty_restore_replays_acl_ownership_and_migration_ledger(
+    concrete_services,
+    tmp_path: Path,
+) -> None:
+    restore_dsn = os.environ.get("SCBENCH_RESTORE_POSTGRES_DSN")
+    if not restore_dsn:
+        pytest.skip("SCBENCH_RESTORE_POSTGRES_DSN is not set for the disposable restore database")
+    if restore_dsn == concrete_services.settings.postgres_admin_dsn:
+        pytest.fail("restore PostgreSQL DSN must differ from the source DSN")
+    with psycopg.connect(restore_dsn, autocommit=True) as connection:
+        if connection.info.server_version < 180000:
+            pytest.skip("restore database is not PostgreSQL 18 or later")
+        connection.execute("DROP SCHEMA IF EXISTS operations CASCADE")
+        connection.execute("DROP SCHEMA IF EXISTS results_store CASCADE")
+        connection.execute("DROP SCHEMA IF EXISTS scbench_migrations CASCADE")
+
+    services = concrete_services
+    services.initialize()
+    smoke = services.backup_restore.create_persistence_smoke("postgres18-restore-regression")
+    backup = services.backup_restore.backup(tmp_path / "nonempty-backup")
+    restored_archive = tmp_path / "restored-archive"
+    try:
+        result = services.backup_restore.restore(
+            tmp_path / "nonempty-backup",
+            target_dsn=restore_dsn,
+            target_archive_root=restored_archive,
+        )
+        assert result.valid
+        assert result.restored_record_count >= smoke.created_record_count
+        assert result.corrections_match
+        assert result.artifact_manifests_match
+        assert result.migration_ledger_replayed
+        assert result.schema_ownership_valid
+        assert backup.correction_chains
+        assert backup.artifact_manifests
+    finally:
+        with psycopg.connect(restore_dsn, autocommit=True) as connection:
+            connection.execute("DROP SCHEMA IF EXISTS operations CASCADE")
+            connection.execute("DROP SCHEMA IF EXISTS results_store CASCADE")
+            connection.execute("DROP SCHEMA IF EXISTS scbench_migrations CASCADE")
 
 
 def test_study_cli_init_and_status_use_concrete_factory(concrete_services) -> None:

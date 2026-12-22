@@ -65,9 +65,17 @@ def test_study_cli_exposes_lifecycle_backup_capability_and_checkpoint_commands()
     assert result.exit_code == 0
     for command in (
         "start", "stop", "init", "status", "backup", "restore",
-        "worker-diagnose", "capability", "wireup-check",
+        "backup-restore-smoke", "worker-diagnose", "capability", "wireup-check",
     ):
         assert command in result.stdout
+
+
+def test_worker_cli_exposes_explicit_side_effect_free_service_command() -> None:
+    result = CliRunner().invoke(cli.app, ["worker", "--help"])
+
+    assert result.exit_code == 0
+    assert "serve" in result.stdout
+    assert "healthcheck" in result.stdout
 
 
 def test_study_cli_missing_environment_fails_as_configuration_not_success(
