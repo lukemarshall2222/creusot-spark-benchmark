@@ -1,0 +1,2 @@
+Reformat cache (v4@why3.1.8.2+git)
+Proved (verif/t1_euclidean_gcd_creusot_rlib/reference.coma) ✔

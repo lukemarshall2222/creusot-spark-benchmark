@@ -42,11 +42,32 @@ from scbench.worker.service import AuthenticatedPeer
 from scbench.worker.transport import SocketWorkerTransport
 
 TASK_IDS = tuple(task_id for task_id in BASE_TASKS if task_id != "T1-BINARY-SEARCH" and not task_id.startswith("T7-"))
+WHY3_CONFIG = "/work/why3.conf"
+WHY3_DETECT = ("why3", "-C", WHY3_CONFIG, "config", "detect")
+WHY3FIND_RESET = (
+    "/usr/bin/env", f"WHY3CONFIG={WHY3_CONFIG}",
+    "why3find", "config", "--reset",
+    "--prover", "cvc5,z3",
+    "--no-autoload", "--no-autodetect", "--no-downloaded",
+    "-j", "1",
+)
+WHY3FIND_FINALIZE = (
+    "python3", "-c",
+    (
+        "import json; p='/work/why3find.json'; d=json.load(open(p)); "
+        "d.update(packages=['creusot'], tactics=['compute_specified','split_vc'], "
+        "depth=6, warnoff=['unused_variable','axiom_abstract']); "
+        "open(p,'w').write(json.dumps(d,sort_keys=True,separators=(',',':'))+'\\n')"
+    ),
+)
 CREUSOT_SETUP = (
     ("/bin/cp", "-a", "/opt/scbench/src/creusot/creusot-std/src", "/work/vendor/creusot-std/src"),
     ("/bin/cp", "-a", "/opt/scbench/src/creusot/creusot-std-proc/src", "/work/vendor/creusot-std-proc/src"),
     ("/bin/cp", "-a", "/opt/scbench/src/creusot/pearlite-syn/src", "/work/vendor/pearlite-syn/src"),
-    ("/bin/cp", "/opt/scbench/src/creusot/why3find.json", "/work/why3find.json"),
+    ("/bin/rm", "-f", "/work/why3find.json", WHY3_CONFIG),
+    WHY3_DETECT,
+    WHY3FIND_RESET,
+    WHY3FIND_FINALIZE,
 )
 VENDOR_FILES = (
     "vendor/creusot-std/Cargo.toml", "vendor/creusot-std-proc/Cargo.toml",
@@ -103,13 +124,14 @@ def _scenarios() -> tuple[Scenario, ...]:
         ))
         values.append(Scenario(
             f"{task_id}-creusot-proof", task_id, "creusot", "automatic-proof",
-            ("cargo", "creusot"), creusot, CREUSOT_SETUP, (("CARGO_NET_OFFLINE", "true"),),
+            ("cargo", "creusot"), creusot, CREUSOT_SETUP,
+            (("CARGO_NET_OFFLINE", "true"), ("WHY3CONFIG", WHY3_CONFIG)),
         ))
         values.append(Scenario(
             f"{task_id}-creusot-build-vectors", task_id, "creusot", "real-build-and-vector-driver",
             (f"/work/target/release/{task_id.lower()}-driver",), creusot,
             (*CREUSOT_SETUP, ("cargo", "build", "--offline", "--release", "--no-default-features", "--features", "executable")),
-            (("CARGO_NET_OFFLINE", "true"),),
+            (("CARGO_NET_OFFLINE", "true"), ("WHY3CONFIG", WHY3_CONFIG)),
         ))
     return tuple(values)
 
@@ -157,8 +179,8 @@ def prepare_task6_plans(
         stages = (*setup, final)
         digest = GNATPROVE_DIGEST if scenario.tool == "gnatprove" else CREUSOT_DIGEST
         plan = ExecutionPlan.create(
-            request_id=uuid5(NAMESPACE_URL, f"scbench-task6-positive-v2-request:{scenario.scenario_id}"),
-            worker_execution_id=WorkerExecutionId(uuid5(NAMESPACE_URL, f"scbench-task6-positive-v2-worker:{scenario.scenario_id}")),
+            request_id=uuid5(NAMESPACE_URL, f"scbench-task6-positive-v6-request:{scenario.scenario_id}"),
+            worker_execution_id=WorkerExecutionId(uuid5(NAMESPACE_URL, f"scbench-task6-positive-v6-worker:{scenario.scenario_id}")),
             assigned_worker_identity=worker_identity,
             configuration=configuration,
             platform="linux/arm64",

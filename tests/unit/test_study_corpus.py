@@ -15,12 +15,19 @@ from scbench.study.corpus import (
     validate_track5_plan,
     validate_track6_plan,
 )
-from scbench.study.task6_probe import CREUSOT_DIGEST, GNATPROVE_DIGEST, SCENARIOS
+from scbench.study.task6_probe import (
+    CREUSOT_DIGEST,
+    GNATPROVE_DIGEST,
+    SCENARIOS,
+    WHY3FIND_FINALIZE,
+    WHY3FIND_RESET,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "study/corpus"
 TRACK5 = ROOT / "study/track5/stability-plan.json"
 TRACK6 = ROOT / "study/track6/maintenance-plan.json"
+WHY3FIND_PROBE = ROOT / "study/corpus-evidence/why3find-cvc4-free-probe.json"
 
 
 def test_task6_corpus_has_exact_base_ids_and_complete_manifests() -> None:
@@ -80,6 +87,42 @@ def test_task6_probe_definitions_cover_each_expressible_side_without_image_build
     assert {scenario.tool for scenario in SCENARIOS} == {"gnatprove", "creusot"}
     assert all("build" not in " ".join(scenario.argv) or scenario.tool == "creusot" for scenario in SCENARIOS)
     assert len(GNATPROVE_DIGEST) == len(CREUSOT_DIGEST) == 64
+
+
+def test_creusot_plans_reset_why3find_to_pinned_provers_only() -> None:
+    assert WHY3FIND_RESET == (
+        "/usr/bin/env", "WHY3CONFIG=/work/why3.conf",
+        "why3find", "config", "--reset",
+        "--prover", "cvc5,z3",
+        "--no-autoload", "--no-autodetect", "--no-downloaded",
+        "-j", "1",
+    )
+    for scenario in (item for item in SCENARIOS if item.tool == "creusot"):
+        flattened = " ".join(argument for stage in scenario.setup_argvs for argument in stage)
+        assert "cvc4" not in flattened.lower()
+        assert WHY3FIND_RESET in scenario.setup_argvs
+        assert WHY3FIND_FINALIZE in scenario.setup_argvs
+        assert scenario.setup_argvs.index(WHY3FIND_FINALIZE) > scenario.setup_argvs.index(
+            WHY3FIND_RESET
+        )
+        assert scenario.setup_argvs.index(WHY3FIND_RESET) > scenario.setup_argvs.index(
+            ("/bin/rm", "-f", "/work/why3find.json", "/work/why3.conf")
+        )
+
+
+def test_real_why3find_probe_is_cvc4_free_and_sequential() -> None:
+    probe = json.loads(WHY3FIND_PROBE.read_bytes())
+    config_path = ROOT / next(
+        item["path"] for item in probe["raw_artifacts"]
+        if item["path"].endswith("why3find.json")
+    )
+    config = json.loads(config_path.read_bytes())
+
+    assert probe["complete"] is True
+    assert probe["result"]["status"] == "succeeded"
+    assert config["provers"] == ["cvc5", "z3"]
+    assert "cvc4" not in json.dumps(config).lower()
+    assert probe["configuration"]["jobs"] == 1
 
 
 def test_manifest_hash_tampering_is_rejected(tmp_path: Path) -> None:

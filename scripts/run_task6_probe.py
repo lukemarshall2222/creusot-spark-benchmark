@@ -9,6 +9,7 @@ builds or rebuilds an OCI image.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -42,9 +43,11 @@ def main() -> None:
             worker_identity=settings.worker_identity,
             worker_root=WORKER_ROOT,
         )
-        plans = tuple(
-            plan for plan in plans if "-gnatprove-" in plan.stages[-1].stage_id
-        )
+        selector = os.environ.get("SCBENCH_TASK6_SCENARIO")
+        if selector:
+            plans = tuple(plan for plan in plans if plan.stages[-1].stage_id == selector)
+            if not plans:
+                raise RuntimeError(f"unknown Task 6 scenario: {selector}")
         restart_worker()
         summary = dispatch_task6_plans(ROOT, plans, settings)
         print(json.dumps({"counts": summary["counts"], "result_count": len(summary["results"])}, sort_keys=True))
