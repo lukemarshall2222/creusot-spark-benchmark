@@ -27,7 +27,7 @@ def driver_graphs(draw):
     return names[0], files, imports, cyclic
 
 
-# Feature: spark-creusot-controlled-benchmark, Property 10: Solver driver bundle hashes cover their complete import closure.
+# Feature: spark-creusot-controlled-benchmark, Property 10: Solver driver bundle hashes cover their complete import closure
 # **Validates: Requirements 7.7, 18.5, 18.8**
 @settings(max_examples=100)
 @given(driver_graphs())

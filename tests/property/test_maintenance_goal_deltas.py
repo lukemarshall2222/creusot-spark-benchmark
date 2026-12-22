@@ -70,6 +70,7 @@ def goal_sets(draw):
     return tuple(pre), tuple(post), tuple(matched_outcomes), tuple(new_outcomes), removed_count
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 38: Change Request goal deltas form exact partitions
 @given(data=goal_sets())
 def test_property_38_change_request_goal_deltas_form_exact_partitions(data) -> None:
     """Property 38: Change Request goal deltas form exact partitions.

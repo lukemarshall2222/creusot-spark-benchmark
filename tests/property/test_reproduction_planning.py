@@ -10,7 +10,7 @@ from scbench.run.models import RequesterKind, RunRequester
 from tests.unit.test_reproduction import _successful_planner
 
 
-# Property 46: Reproduction plans depend only on the effective original record.
+# Feature: spark-creusot-controlled-benchmark, Property 46: Reproduction plans depend only on the effective original record
 # **Validates: Requirements 48.1, 48.2, 48.6, 48.10, 48.11**
 @given(
     current_drift=st.dictionaries(

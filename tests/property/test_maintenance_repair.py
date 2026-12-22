@@ -75,6 +75,7 @@ def repair_histories(draw):
     return budget, tuple(runs)
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 39: Repair selection chooses the first qualifying Run or the deadline state
 @given(data=repair_histories())
 def test_property_39_first_qualifying_repair_or_deadline_state(data) -> None:
     """Property 39: Repair selection chooses the first qualifying Run or deadline state.

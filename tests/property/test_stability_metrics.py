@@ -41,6 +41,7 @@ def mutation_populations(draw):
     return tuple(values)
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 37: Stability metrics are bounded and handle missing denominators
 @given(runs=mutation_populations(), times=st.lists(st.integers(min_value=0, max_value=10000), max_size=12))
 def test_property_37_stability_metrics_are_bounded_and_handle_missing_denominators(
     runs, times

@@ -10,6 +10,7 @@ from scbench.performance import PerformanceVariant
 from tests.unit.test_performance import metric_record
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 41: Performance ratios and noisy flags are mathematically consistent
 @given(
     variant_samples=st.lists(st.integers(min_value=1, max_value=1_000_000), min_size=2, max_size=15),
     baseline_samples=st.lists(st.integers(min_value=1, max_value=1_000_000), min_size=2, max_size=15),

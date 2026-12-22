@@ -15,6 +15,7 @@ from scbench.mutation import (
 )
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 36: Mutation regeneration is deterministic and nontrivial
 @given(seed=st.integers(min_value=0, max_value=2**32 - 1))
 def test_property_36_mutation_regeneration_is_deterministic_and_nontrivial(seed: int) -> None:
     """Property 36: Mutation regeneration is deterministic and nontrivial.

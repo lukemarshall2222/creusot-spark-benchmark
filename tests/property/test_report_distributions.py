@@ -127,6 +127,48 @@ def report_cases(
     return condition, target_track, tuple(runs)
 
 
+def test_property_45_empty_arm_has_zero_counts_unavailable_statistics_and_empty_plot() -> None:
+    run = ReportRun(
+        run_id=UUID(int=1),
+        task_id="task",
+        task_version="v1",
+        track=Track.SHARED_ALGORITHMS,
+        tool=Tool.GNATPROVE,
+        experimental_condition=ExperimentalCondition.CONTROLLED,
+        property_level=PropertyLevel.AORTE,
+        arm=Arm.EXPERT,
+        interactive_label=InteractiveLabel.FULLY_AUTOMATIC,
+        numeric_metrics={"metric": Unavailable.with_value(Decimal("1"))},
+        numeric_units={"metric": "units"},
+        numeric_observation_units={"metric": "Run"},
+        categorical_metrics={"outcome": "fully verified"},
+        environment=EnvironmentIdentity(
+            image_digest="image",
+            tool_version="tool",
+            why3_version="why3",
+        ),
+        configuration_version="config",
+    )
+
+    report = build_track_report(
+        ConditionSlice(ExperimentalCondition.CONTROLLED, (run,)),
+        track=Track.SHARED_ALGORITHMS,
+        quantile_method="linear",
+    )
+    novice = next(
+        row for row in report.headline_tables[0].rows if row.arm == Arm.NOVICE
+    )
+
+    assert all(panel.run_count == 0 for panel in novice.panels)
+    assert all(panel.numeric["metric"].count == 0 for panel in novice.panels)
+    assert all(panel.numeric["metric"].median.state == "unavailable" for panel in novice.panels)
+    assert len(novice.plots) == 1
+    assert novice.plots[0].metric == "metric"
+    assert novice.plots[0].axis_minimum.state == "unavailable"
+    assert novice.plots[0].axis_maximum.state == "unavailable"
+    assert novice.plots[0].observations == {tool: () for tool in Tool}
+
+
 # Feature: spark-creusot-controlled-benchmark, Property 45: Report distributions use exact partitions and availability sets
 # **Validates: Requirements 46.1, 46.2, 46.3, 46.4, 46.6, 46.7, 46.9, 46.10, 46.11**
 @settings(max_examples=100)

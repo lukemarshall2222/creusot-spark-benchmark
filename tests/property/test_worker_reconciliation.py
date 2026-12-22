@@ -31,7 +31,7 @@ def _response(execution_plan, status, sequence, digest=None, *, plan_hash=None):
     )
 
 
-# Property 53: Worker reconciliation is idempotent and conflict-safe.
+# Feature: spark-creusot-controlled-benchmark, Property 53: Worker reconciliation is idempotent and conflict-safe
 # **Validates: Requirements 53.3, 53.4, 53.5, 53.6**
 @given(
     statuses=st.lists(

@@ -11,6 +11,7 @@ from scbench.mutation import (
 )
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 48: Query-mutation comparability follows control replay
 @given(
     base_proved=st.lists(st.booleans(), min_size=1, max_size=16),
     control_proved=st.lists(st.booleans(), min_size=1, max_size=16),

@@ -1,0 +1,43 @@
+"""Study overlay support that does not alter base harness behavior."""
+
+from scbench.study.reconciliation import (
+    AuditClassification,
+    BaselineRecord,
+    CriterionAudit,
+    CriterionAuditEntry,
+    PhaseGateRecord,
+    PhaseGateStatus,
+    PrerequisiteBlock,
+    ReconciliationReport,
+    RepositoryFinding,
+    TestSummary,
+    audit_base_requirements,
+    build_historical_baseline,
+    build_reconciliation_report,
+    evaluate_phase_gate,
+    generate_reconciliation_artifacts,
+    parse_acceptance_criteria,
+    validate_property_metadata,
+    validate_spec_formats,
+)
+
+__all__ = [
+    "AuditClassification",
+    "BaselineRecord",
+    "CriterionAudit",
+    "CriterionAuditEntry",
+    "PhaseGateRecord",
+    "PhaseGateStatus",
+    "PrerequisiteBlock",
+    "ReconciliationReport",
+    "RepositoryFinding",
+    "TestSummary",
+    "audit_base_requirements",
+    "build_historical_baseline",
+    "build_reconciliation_report",
+    "evaluate_phase_gate",
+    "generate_reconciliation_artifacts",
+    "parse_acceptance_criteria",
+    "validate_property_metadata",
+    "validate_spec_formats",
+]

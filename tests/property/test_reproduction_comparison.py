@@ -11,7 +11,7 @@ outcomes = st.sampled_from(["proved", "unproved", "error", "timeout"])
 goal_maps = st.dictionaries(st.text(min_size=1, max_size=10), outcomes, max_size=12)
 
 
-# Property 47: Reproduction comparison is an exact record diff.
+# Feature: spark-creusot-controlled-benchmark, Property 47: Reproduction comparison is an exact record diff
 # **Validates: Requirements 48.3, 48.4, 48.7**
 @given(
     recorded_goals=goal_maps,

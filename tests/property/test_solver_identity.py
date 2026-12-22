@@ -47,7 +47,7 @@ def _entry(
     )
 
 
-# Feature: spark-creusot-controlled-benchmark, Property 9: Controlled solver identity acceptance is exact.
+# Feature: spark-creusot-controlled-benchmark, Property 9: Controlled solver identity acceptance is exact
 # **Validates: Requirements 7.3, 7.5, 7.6, 7.8**
 @settings(max_examples=100)
 @given(

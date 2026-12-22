@@ -30,7 +30,7 @@ _SAFE_TEXT = st.text(
 )
 
 
-# Feature: macos-controller, Property 49: Portable paths are collision-safe and round-trip exactly.
+# Feature: spark-creusot-controlled-benchmark, Property 49: Portable paths are collision-safe and round-trip exactly
 # **Validates: Requirements 49.5, 49.6, 49.7**
 @given(
     names=st.lists(_SAFE_TEXT, min_size=0, max_size=20),

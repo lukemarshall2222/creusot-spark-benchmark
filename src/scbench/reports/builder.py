@@ -292,6 +292,11 @@ def _headline_table(
                 ))
                 for configuration, count in Counter(run.configuration_version for run in group.runs).items():
                     versions[(tool, environment.key(), configuration)] += count
+        if not plot_values:
+            for name in numeric_names:
+                plot_values[(name, None, None)] = {
+                    candidate_tool: [] for candidate_tool in Tool
+                }
         plots: list[SharedAxisPlot] = []
         for (name, comparability, architecture), partition_values in sorted(
             plot_values.items(),

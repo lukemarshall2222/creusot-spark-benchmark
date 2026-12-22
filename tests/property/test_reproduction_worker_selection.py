@@ -17,7 +17,7 @@ _worker_sets = st.lists(
 )
 
 
-# Property 54: macOS reproduction selects only compatible authorized workers.
+# Feature: spark-creusot-controlled-benchmark, Property 54: macOS reproduction selects only compatible authorized workers
 # **Validates: Requirements 54.1, 54.2, 54.3, 54.4, 54.5, 54.6**
 @given(worker_specs=_worker_sets)
 def test_property_54_macos_reproduction_selects_only_compatible_authorized_workers(

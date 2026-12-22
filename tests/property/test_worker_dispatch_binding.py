@@ -22,7 +22,7 @@ from tests.worker_helpers import (
 )
 
 
-# Property 50: Worker dispatch and evidence are cryptographically bound.
+# Feature: spark-creusot-controlled-benchmark, Property 50: Worker dispatch and evidence are cryptographically bound
 # **Validates: Requirements 50.3, 50.4, 50.5, 50.6, 50.7, 50.8, 50.9, 50.10**
 @given(
     identity_mismatch=st.booleans(),

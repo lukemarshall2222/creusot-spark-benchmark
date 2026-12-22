@@ -19,6 +19,7 @@ from tests.gate_helpers import gate_task
 from tests.unit.test_performance import metric_record
 
 
+# Feature: spark-creusot-controlled-benchmark, Property 40: Performance repetitions and statistics use exactly the valid measured sample
 @given(
     warmups=st.lists(st.integers(min_value=0, max_value=10_000), max_size=4),
     measured=st.lists(st.integers(min_value=0, max_value=10_000), min_size=1, max_size=12),
