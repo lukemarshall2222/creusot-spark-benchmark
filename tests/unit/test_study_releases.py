@@ -230,5 +230,6 @@ def test_capability_matrix_folding_and_gate_remain_blocked_without_both_programs
     gate = evaluate_real_tools_gate(lock, matrix, (fixture,), evaluated_at=NOW)
 
     assert gate.status == "blocked"
+    assert next(item for item in gate.criteria if item.criterion == "complete-real-capability-matrix").status == "passed"
     assert any("authenticated-minimal-programs" in item for item in gate.unmet)
-    assert any("publicly-reproducible-images" in item for item in gate.unmet)
+    assert any("publicly-reconstructable-images" in item for item in gate.unmet)

@@ -357,7 +357,17 @@ def parse_gnatprove_out(
                 aggregate_only=True,
                 source_artifact=artifact,
             ))
-        elif ":" in line and re.search(r"\b(proved|unproved|timeout|justified|fail)\b", line, re.I):
+        elif re.match(
+            r"^\s*[A-Za-z][A-Za-z0-9_.]*\s+at\s+[^:]+:[0-9]+\s+flow analyzed\s+\([^)]*\)\s+and proved\s+\([0-9]+ checks?\)\s*$",
+            line,
+            re.IGNORECASE,
+        ):
+            # GNATprove 16.2.0 summary rows are aggregate unit status, not
+            # malformed per-goal diagnostics. SARIF carries the goal records.
+            continue
+        elif ":" in line and re.search(
+            r"\b(proved|unproved|timeout|justified|fail)\b", line, re.IGNORECASE
+        ):
             issues.append(ParserIssue(artifact, "malformed-diagnostic", f"line {line_number}: {line}"))
     return ParsedGnatproveArtifacts(
         goals=tuple(goals), flow_checks=tuple(checks), transformations=(),

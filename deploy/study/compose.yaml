@@ -35,13 +35,12 @@ services:
   worker:
     platform: ${SCBENCH_WORKER_PLATFORM:-linux/arm64}
     image: ${SCBENCH_WORKER_IMAGE:-localhost/scbench-worker:task3}
-    build:
-      context: ../..
-      dockerfile: deploy/study/worker.Containerfile
-      args:
-        PYTHON_IMAGE: ${SCBENCH_WORKER_PYTHON_IMAGE:-python:3.13.11-slim-bookworm}
+    user: "0:0"
+    security_opt:
+      - label=disable
     restart: unless-stopped
     environment:
+      PYTHONPATH: /opt/scbench-task4/src
       SCBENCH_WORKER_BIND_HOST: 0.0.0.0
       SCBENCH_WORKER_BIND_PORT: 7443
       SCBENCH_WORKER_SERVER_CA_FILE: /run/scbench-worker/ca.pem
@@ -51,17 +50,25 @@ services:
       SCBENCH_WORKER_IDENTITY: ${SCBENCH_WORKER_IDENTITY:?set the worker URI SAN identity}
       SCBENCH_CONTROLLER_IDENTITY: ${SCBENCH_CONTROLLER_IDENTITY:?set the authorized Controller URI SAN identity}
       SCBENCH_WORKER_STATE_FILE: /var/lib/scbench-worker/state.json
+      SCBENCH_WORKER_APPROVED_PLAN_POLICY: ${SCBENCH_TASK4_WORKER_ROOT:?set the absolute Task 4 worker evidence root}/approved-plan-policy.json
+      SCBENCH_WORKER_OBJECT_ROOT: ${SCBENCH_TASK4_WORKER_ROOT}/objects
+      SCBENCH_WORKER_CONFIGURATION_LOCK_FILE: ${SCBENCH_TASK4_WORKER_ROOT}/configuration-lock.bin
+      SCBENCH_WORKER_OCI_RUNTIME: podman-api:///run/podman/podman.sock
+      SCBENCH_WORKER_LAUNCH_TIMEOUT_SECONDS: 300
     ports:
       - "127.0.0.1:${SCBENCH_WORKER_PORT:-57443}:7443"
     volumes:
+      - ../../src:/opt/scbench-task4/src:ro
       - ${SCBENCH_WORKER_CA_FILE:?set the operator-owned CA certificate path}:/run/scbench-worker/ca.pem:ro
       - ${SCBENCH_WORKER_SERVER_CERT_FILE:?set the operator-owned worker certificate path}:/run/scbench-worker/server.pem:ro
+      - ${SCBENCH_TASK4_WORKER_ROOT}:${SCBENCH_TASK4_WORKER_ROOT}
+      - ${SCBENCH_PODMAN_SOCKET:-/run/user/502/podman/podman.sock}:/run/podman/podman.sock
       - worker-state:/var/lib/scbench-worker
     secrets:
       - source: worker_server_key
         target: worker_server_key
-        uid: "10001"
-        gid: "10001"
+        uid: "0"
+        gid: "0"
         mode: 0400
     healthcheck:
       test: ["CMD", "scbench", "worker", "healthcheck", "--host", "127.0.0.1", "--port", "7443"]

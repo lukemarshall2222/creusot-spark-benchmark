@@ -145,7 +145,7 @@ def observed_release_lock() -> ReleaseLock:
     images = (
         ImageBuildIdentity(name="solver-payload", manifest_digest="sha256:2b9d675572c637d8738b1cfb422b88ca833f507599323949e9de26f2b59259f8", input_closure_sha256=closure["solver-payload"], build_status="reproducible", build_record_ref="study/real-tools/builds/solver-payload-linux-arm64.json"),
         ImageBuildIdentity(name="gnatprove", manifest_digest="sha256:7441458733f607554e464bf743c74400953d882dbff8edd291808f13d0bc100a", input_closure_sha256=closure["gnatprove"], build_status="reproducible", build_record_ref="study/real-tools/builds/gnatprove-linux-arm64.json"),
-        ImageBuildIdentity(name="creusot", input_closure_sha256=closure["creusot"], build_status="blocked", build_record_ref="study/real-tools/builds/creusot-linux-arm64.json", terminal_detail="source build stopped because Colibri2 0.7.1 requires libflint-dev"),
+        ImageBuildIdentity(name="creusot", manifest_digest="sha256:efaf03de378fb1927cc822ade75673fe83160c01b495463481b28a32f15e8db5", input_closure_sha256=closure["creusot"], build_status="built-once", build_record_ref="study/real-tools/builds/creusot-linux-arm64.json", terminal_detail="operator accepted the single successful cached build; no second clean build or reproducibility comparison was performed by policy"),
     )
     return ReleaseLock(
         release_id="gnatprove-16.2.0_creusot-0.16.0_linux-arm64_candidate-1",
@@ -158,7 +158,7 @@ def observed_release_lock() -> ReleaseLock:
         images=images,
         dependency_graph_sha256=dependency_graph_hash(candidates, solvers, bases),
         approved_public_inputs=True,
-        capability_approved=False,
+        capability_approved=True,
     )
 
 

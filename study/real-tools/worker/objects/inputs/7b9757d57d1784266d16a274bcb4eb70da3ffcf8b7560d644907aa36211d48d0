@@ -1,0 +1,7 @@
+project Probe is
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   package Prove is
+      for Proof_Switches ("Ada") use ("--level=0", "--prover=cvc5", "--timeout=10");
+   end Prove;
+end Probe;

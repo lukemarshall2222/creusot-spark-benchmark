@@ -26,7 +26,11 @@ from scbench.config import (
     WorkerTrustPolicy,
 )
 from scbench.core import Hash, canonical_payload_bytes
-from scbench.worker.approved_launcher import ApprovedOCILauncher, load_approved_launch_policy
+from scbench.worker.approved_launcher import (
+    ApprovedOCILauncher,
+    inspect_oci_image_digest,
+    load_approved_launch_policy,
+)
 from scbench.worker.models import (
     CancelRequest,
     CancelResponse,
@@ -282,18 +286,10 @@ def create_approved_real_tool_worker(settings: WorkerServerSettings) -> DurableW
         approved = policy.plan(plan.plan_hash.hex)
         if approved is None:
             return Hash.from_hex("0" * 64)
-        completed = subprocess.run(
-            [runtime, "image", "inspect", approved.image_reference, "--format", "{{.Digest}}"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        observed = completed.stdout.strip()
-        prefix = "sha256:"
-        if completed.returncode != 0 or not observed.startswith(prefix):
+        try:
+            return inspect_oci_image_digest(runtime, approved.image_reference)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             return Hash.from_hex("0" * 64)
-        return Hash.from_hex(observed.removeprefix(prefix))
 
     service = LinuxWorkerService(
         worker_identity=settings.worker_identity,

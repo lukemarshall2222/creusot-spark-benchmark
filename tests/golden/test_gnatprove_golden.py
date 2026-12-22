@@ -14,6 +14,7 @@ from scbench.adapters.gnatprove import (
 from scbench.core import AttemptResult, GoalCategory, GoalOutcome
 
 FIXTURES = Path(__file__).parent / "gnatprove" / "parser-contract"
+REAL_FIXTURES = Path(__file__).parents[2] / "study" / "real-tools" / "fixtures" / "actual"
 
 
 def test_fixture_provenance_explicitly_disclaims_capability_proof() -> None:
@@ -27,6 +28,16 @@ def test_fixture_provenance_explicitly_disclaims_capability_proof() -> None:
     assert set(matrix["verification"]) == {"fully-proved", "partially-proved", "timeout", "abnormal-exit"}
     assert set(matrix["strategy_shapes"]) == {"sequential-provers", "parallel-provers", "split-goals"}
     assert set(matrix["test_vectors"]) == {"pass", "mismatch", "expected-error", "timeout", "compile-failure"}
+
+
+def test_real_162_summary_rows_are_not_malformed_goal_diagnostics() -> None:
+    parsed = parse_gnatprove_out(
+        (REAL_FIXTURES / "gnatprove.out").read_bytes(),
+        artifact="gnatprove.out",
+    )
+
+    assert parsed.goals == ()
+    assert parsed.issues == ()
 
 
 def test_representative_gnatprove_out_maps_every_required_status_category_and_justified() -> None:

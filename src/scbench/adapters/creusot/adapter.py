@@ -178,14 +178,9 @@ class CreusotAdapter:
     def plan_verification(self, run_request: object, assigned_settings: object) -> ProcessPlan:
         condition = _value(run_request, "experimental_condition")
         if condition in {ExperimentalCondition.OUT_OF_THE_BOX, ExperimentalCondition.OUT_OF_THE_BOX.value}:
-            proof_mode = str(_value(assigned_settings, "proof_mode", "update"))
-            flag = {"update": "-u", "fresh": "-f", "replay": "-r"}.get(proof_mode)
-            if flag is None:
-                raise CreusotAdapterError(f"unknown proof.json mode {proof_mode!r}")
-            argv = ("cargo", "creusot", "--", flag)
             return ProcessPlan(
                 plan_id="creusot-out-of-box",
-                stages=(ProcessStagePlan(stage_id="creusot", argv=argv, environment={"CARGO_NET_OFFLINE": "true"}, read_only_inputs=("source", "vendor", "lockfile", "solution-proof-state"), writable_outputs=("proof-output", "why3find-cache")),),
+                stages=(ProcessStagePlan(stage_id="creusot", argv=("cargo", "creusot"), environment={"CARGO_NET_OFFLINE": "true"}, read_only_inputs=("source", "vendor", "lockfile", "solution-proof-state"), writable_outputs=("proof-output", "why3find-cache")),),
                 expected_artifact_kinds=("Coma", "proof.json", "calibration", "tool-log"),
             )
         controlled = self.plan_controlled_strategy(None, assigned_settings)

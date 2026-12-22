@@ -186,6 +186,68 @@ def parse_coma(payload: str | bytes, *, artifact: str = "output.coma", mappings:
     declaration = re.compile(r"(?m)^\s*(?:axiom\s+)?goal\s+(?P<id>[A-Za-z_][A-Za-z0-9_'.:-]*)\b")
     declared = [match.group("id") for match in declaration.finditer(text)]
     goals: list[ParsedGoal] = []
+
+    # Creusot v0.16.0 emits root obligations inside Coma function bodies rather
+    # than top-level ``goal`` declarations. Source spans are declared once and
+    # referenced by each ``[@expl:...]`` obligation. Accept only this observed
+    # shape and normalize the worker's fixed /work prefix.
+    if not declared and not metadata:
+        span_pattern = re.compile(
+            r'^\s*let%span\s+(?P<id>[A-Za-z_][A-Za-z0-9_\']*)\s*=\s*"(?P<path>[^"]+)"\s+'
+            r'(?P<line>[0-9]+)\s+(?P<column>[0-9]+)\s+[0-9]+\s+[0-9]+',
+            re.MULTILINE,
+        )
+        spans: dict[str, SourceLocation] = {}
+        for item in span_pattern.finditer(text):
+            raw_path = item.group("path").replace("\\", "/")
+            relative_path = raw_path.removeprefix("/work/")
+            try:
+                spans[item.group("id")] = SourceLocation(
+                    repo_path=_safe_path(relative_path),
+                    line=int(item.group("line")),
+                    column=int(item.group("column")) + 1,
+                )
+            except ValueError as error:
+                issues.append(ParserIssue(artifact, "unsafe-source-path", str(error)))
+        function_pattern = re.compile(r'^\s*let\s+(?P<name>[A-Za-z_][A-Za-z0-9_\']*)\b', re.M)
+        obligation_pattern = re.compile(
+            r'\[@expl:(?P<label>[^\]]+)\]\s+\[%#(?P<span>[A-Za-z_][A-Za-z0-9_\']*)\]'
+        )
+        functions = list(function_pattern.finditer(text))
+        counts: dict[tuple[str, str], int] = {}
+        for item in obligation_pattern.finditer(text):
+            preceding = [function for function in functions if function.start() < item.start()]
+            function_name = preceding[-1].group("name") if preceding else "coma"
+            label = item.group("label").strip()
+            key = (function_name, label)
+            counts[key] = counts.get(key, 0) + 1
+            goal_id = f"{function_name}.{re.sub(r'[^A-Za-z0-9]+', '-', label).strip('-').lower()}.{counts[key]}"
+            location = spans.get(item.group("span"))
+            if location is None:
+                issues.append(ParserIssue(
+                    artifact,
+                    "coma-goal-location-unavailable",
+                    "v0.16.0 obligation references an unknown span",
+                    goal_id,
+                ))
+                continue
+            goals.append(ParsedGoal(
+                goal_id=goal_id,
+                location=location,
+                label=label,
+                raw_status=None,
+                outcome=None,
+                category=_category(label, mappings),
+                cache_origin="undetermined",
+                attempts=(),
+                source_artifacts=(artifact,),
+            ))
+        if goals:
+            return ParsedCreusotArtifacts(
+                tuple(goals), (), (), tuple(issues), None, None, None,
+                mappings.outcome_mapping_version, mappings.category_mapping_version,
+            )
+
     for goal_id in declared:
         located = metadata.get(goal_id)
         if located is None:

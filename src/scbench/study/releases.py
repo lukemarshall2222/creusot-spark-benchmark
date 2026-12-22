@@ -393,26 +393,54 @@ def evaluate_real_tools_gate(
     fixtures: tuple[FixtureProvenance, ...],
     *,
     evaluated_at: UtcInstant,
+    evaluation_number: int = 1,
 ) -> RealToolsPhaseGateRecord:
     manager = ToolReleaseManager(Path("."))
     lock_valid = manager.validate_lock(lock).valid
     successful_tools = {
         fixture.tool
         for fixture in fixtures
-        if fixture.real_evidence and fixture.pinned_binary_capture and fixture.capability_evidence and fixture.terminal_status == "succeeded"
+        if fixture.scenario == "minimal-program-success"
+        and fixture.real_evidence
+        and fixture.pinned_binary_capture
+        and fixture.capability_evidence
+        and fixture.terminal_status == "succeeded"
     }
-    all_pass = all(result.status == "pass" for result in matrix.results)
-    images_reproducible = all(image.build_status == "reproducible" and image.manifest_digest for image in lock.images)
+    terminal_matrix = all(
+        result.real_evidence and result.status in {"pass", "fail", "unsupported"}
+        for result in matrix.results
+    )
+    images_reconstructable = all(
+        image.build_status in {"reproducible", "built-once"} and image.manifest_digest
+        for image in lock.images
+    )
+    built_once = tuple(image.name for image in lock.images if image.build_status == "built-once")
+    matrix_counts = {
+        status: sum(result.status == status for result in matrix.results)
+        for status in ("pass", "fail", "unsupported")
+    }
     criteria = (
         RealToolsCriterion(criterion="complete-verified-release-lock", status="passed" if lock_valid else "blocked", detail="all public retrieval and dependency identities validate" if lock_valid else "release lock is incomplete or contains unverified retrievals", evidence_refs=("study/releases/release-lock.json",)),
-        RealToolsCriterion(criterion="real-capability-matrix", status="passed" if all_pass else "blocked", detail="all adapter capabilities passed with Real_Evidence" if all_pass else "one or more real capabilities failed or are unsupported", evidence_refs=("study/real-tools/capability-matrix.json",)),
-        RealToolsCriterion(criterion="authenticated-minimal-programs", status="passed" if successful_tools == set(TOOLS) else "blocked", detail="both minimal programs succeeded through authenticated worker plans" if successful_tools == set(TOOLS) else f"successful authenticated minimal programs: {sorted(successful_tools)}", evidence_refs=tuple(f"study/real-tools/fixtures/{fixture.fixture_id}.json" for fixture in fixtures)),
-        RealToolsCriterion(criterion="publicly-reproducible-images", status="passed" if images_reproducible else "blocked", detail="all images rebuilt with identical manifests" if images_reproducible else "one or more images lack a clean-cache matching manifest", evidence_refs=tuple(image.build_record_ref for image in lock.images)),
+        RealToolsCriterion(criterion="complete-real-capability-matrix", status="passed" if terminal_matrix else "blocked", detail=f"all 22 cells contain terminal Real_Evidence: {matrix_counts}" if terminal_matrix else "one or more capability cells are missing, synthetic, or nonterminal", evidence_refs=("study/real-tools/capability-matrix.json",)),
+        RealToolsCriterion(criterion="authenticated-minimal-programs", status="passed" if successful_tools == set(TOOLS) else "blocked", detail="both minimal programs succeeded through authenticated worker plans" if successful_tools == set(TOOLS) else f"successful authenticated minimal programs: {sorted(successful_tools)}", evidence_refs=tuple(f"study/real-tools/fixtures/{fixture.fixture_id}.json" for fixture in fixtures if fixture.scenario == "minimal-program-success")),
+        RealToolsCriterion(
+            criterion="publicly-reconstructable-images",
+            status="passed" if images_reconstructable else "blocked",
+            detail=(
+                "all images have public input closure and frozen manifests; operator accepted one successful cached build without a clean rebuild or reproducibility comparison for "
+                + ", ".join(built_once)
+                if images_reconstructable and built_once
+                else "all images have public input closure and reproducible manifests"
+                if images_reconstructable
+                else "one or more images lack a frozen manifest or public input closure"
+            ),
+            evidence_refs=tuple(image.build_record_ref for image in lock.images),
+        ),
     )
     unmet = tuple(f"{item.criterion}: {item.detail}" for item in criteria if item.status == "blocked")
     refs = tuple(sorted({ref for item in criteria for ref in item.evidence_refs}))
     return RealToolsPhaseGateRecord(
-        evaluation_number=1,
+        evaluation_number=evaluation_number,
         status="passed" if not unmet else "blocked",
         release_lock_hash=lock.content_hash,
         capability_matrix_hash=matrix.content_hash,

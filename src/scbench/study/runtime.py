@@ -478,6 +478,7 @@ def open_authenticated_tls_socket(settings: StudySettings) -> socket.socket:
             raise ssl.SSLCertVerificationError(
                 "worker certificate URI identity differs from SCBENCH_WORKER_IDENTITY"
             )
+        secured.settimeout(600)
         return secured
     except Exception:
         raw.close()

@@ -1,0 +1,3 @@
+project Invalid is
+   for Source_Dirs use ("invalid-src");
+end Invalid;

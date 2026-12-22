@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import pytest
-from hypothesis import assume, given, strategies as st
+from hypothesis import assume, given
+from hypothesis import strategies as st
 from pydantic import ValidationError
 
 from scbench.study.releases import CAPABILITIES, CapabilityResult, FixtureProvenance
@@ -12,12 +13,12 @@ from scbench.study.releases import CAPABILITIES, CapabilityResult, FixtureProven
     pinned_binary_capture=st.booleans(),
     capability_evidence=st.booleans(),
 )
-def test_property_4_synthetic_or_unsuccessful_evidence_cannot_claim_real_capability(
+def test_property_3_synthetic_or_unsuccessful_evidence_cannot_claim_real_capability(
     terminal_status: str,
     pinned_binary_capture: bool,
     capability_evidence: bool,
 ) -> None:
-    """Property 4: Synthetic evidence rejection.
+    """Property 3: Real fixture provenance.
 
     **Validates: Requirements 4.6, 4.9**
     """
@@ -50,7 +51,7 @@ def test_property_4_synthetic_or_unsuccessful_evidence_cannot_claim_real_capabil
     capability=st.sampled_from(CAPABILITIES),
     status=st.sampled_from(["pass", "fail", "unsupported"]),
 )
-def test_property_4_capability_matrix_entry_rejects_synthetic_evidence(
+def test_property_3_capability_matrix_entry_rejects_synthetic_evidence(
     tool: str, capability: str, status: str
 ) -> None:
     """**Validates: Requirements 4.8, 4.9**"""

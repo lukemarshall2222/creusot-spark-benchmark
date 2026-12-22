@@ -1,0 +1,24 @@
+(* #"/work/src/lib.rs" 6 0 6 33 *)
+
+let%span slib = "/work/src/lib.rs" 7 12 7 13
+let%span slib'0 = "/work/src/lib.rs" 7 4 7 13
+let%span slib'1 = "/work/src/lib.rs" 4 11 4 23
+let%span slib'2 = "/work/src/lib.rs" 5 10 5 31
+
+use creusot.int.UInt8
+use creusot.prelude.Any
+use int.Int
+
+meta "compute_max_steps" 1000000
+
+meta "select_lsinst" "all"
+
+let increment [#"/work/src/lib.rs" 6 0 6 33] (value: UInt8.t) (return (x: UInt8.t)) =
+{[@stop_split] [@expl:increment requires] [%#slib'1] UInt8.t'int value < 255}
+  (! bb0
+  [ bb0 = s0
+    [ s0 = UInt8.add [%#slib'0] {value} {[%#slib] (1: UInt8.t)} (fun (_x: UInt8.t) -> [ &_ret <- _x ] s1)
+    | s1 = return {_ret} ] ] [ & _ret: UInt8.t = Any.any_l () | & value: UInt8.t = value ])
+  [ return (result: UInt8.t) -> {[@stop_split] [@expl:increment ensures] [%#slib'2] UInt8.t'int result
+    = UInt8.t'int value + 1}
+    (! return {result}) ]

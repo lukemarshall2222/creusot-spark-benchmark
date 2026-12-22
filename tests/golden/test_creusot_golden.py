@@ -14,11 +14,23 @@ from scbench.adapters.creusot import (
     parse_why3_session,
 )
 from scbench.adapters.creusot.common import provenance
-from scbench.adapters.evidence import ResolvedSolver, RuntimeClosure, RuntimeClosureEntry
-from scbench.core import AttemptResult, GoalCategory, GoalOutcome, Hash, TaskOutcome, Unavailable
+from scbench.adapters.evidence import (
+    ResolvedSolver,
+    RuntimeClosure,
+    RuntimeClosureEntry,
+)
+from scbench.core import (
+    AttemptResult,
+    GoalCategory,
+    GoalOutcome,
+    Hash,
+    TaskOutcome,
+    Unavailable,
+)
 from scbench.solvers.resolve import runtime_closure_hash
 
 FIXTURES = Path(__file__).parent / "creusot" / "parser-contract"
+REAL_FIXTURES = Path(__file__).parents[2] / "study" / "real-tools" / "fixtures" / "actual"
 
 
 def digest(label: str) -> Hash:
@@ -63,6 +75,21 @@ def test_fixture_provenance_disclaims_capability_evidence_and_lists_required_sce
     assert set(matrix["proof_modes"]) == {"update", "fresh", "replay"}
     assert set(matrix["strategy_shapes"]) == {"multiple-rounds", "tactic", "split-subgoals"}
     assert set(matrix["test_vectors"]) == {"pass", "mismatch", "expected-error", "timeout", "compile-failure"}
+
+
+def test_real_v016_coma_obligations_use_observed_span_format() -> None:
+    parsed = parse_coma(
+        (REAL_FIXTURES / "increment.coma").read_bytes(),
+        artifact="increment.coma",
+    )
+
+    assert parsed.issues == ()
+    assert [goal.goal_id for goal in parsed.goals] == [
+        "increment.increment-requires.1",
+        "increment.increment-ensures.1",
+    ]
+    assert {goal.location.repo_path for goal in parsed.goals} == {"src/lib.rs"}
+    assert {goal.location.line for goal in parsed.goals} == {4, 5}
 
 
 def test_coma_and_proof_json_parse_roots_all_statuses_categories_rounds_tactics_and_calibration() -> None:

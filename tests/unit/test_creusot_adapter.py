@@ -155,7 +155,7 @@ def test_both_controlled_modes_keep_fixed_limit_and_harness_mode_ignores_calibra
         )
 
 
-def test_proof_json_modes_cache_plan_and_out_of_box_mode_are_explicit() -> None:
+def test_proof_json_modes_cache_plan_and_observed_out_of_box_command() -> None:
     assert constrained_why3find_argv(ControlledCreusotSettings("cvc5", Decimal(1), proof_mode="update"))[4] == "-u"
     assert constrained_why3find_argv(ControlledCreusotSettings("cvc5", Decimal(1), proof_mode="fresh"))[4] == "-f"
     assert constrained_why3find_argv(ControlledCreusotSettings("cvc5", Decimal(1), proof_mode="replay"))[4] == "-r"
@@ -169,7 +169,7 @@ def test_proof_json_modes_cache_plan_and_out_of_box_mode_are_explicit() -> None:
         {"experimental_condition": "out-of-the-box"},
         {"proof_mode": "fresh"},
     )
-    assert out_of_box.stages[0].argv == ("cargo", "creusot", "--", "-f")
+    assert out_of_box.stages[0].argv == ("cargo", "creusot")
 
 
 def test_calibration_rounds_up_scaled_limits() -> None:
