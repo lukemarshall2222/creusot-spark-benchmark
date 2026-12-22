@@ -92,5 +92,7 @@ def repo_check_command(
 
 
 from scbench.cli.commands import register_commands
+from scbench.study.cli import register_study_commands
 
 register_commands(app)
+register_study_commands(app)

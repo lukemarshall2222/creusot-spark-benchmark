@@ -1,0 +1,98 @@
+name: scbench-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-property:
+    name: Unit and property tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install '.[test]'
+      - run: python -m pytest tests/unit tests/property
+
+  postgres18:
+    name: PostgreSQL 18 integration (gated prerequisite)
+    if: ${{ vars.SCBENCH_RUN_POSTGRES18_TESTS == 'true' }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.1-bookworm
+        env:
+          POSTGRES_DB: scbench
+          POSTGRES_USER: scbench_admin
+          POSTGRES_PASSWORD: ${{ secrets.SCBENCH_CI_POSTGRES_PASSWORD }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U scbench_admin -d scbench"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      SCBENCH_POSTGRES18_DSN: postgresql://scbench_admin:${{ secrets.SCBENCH_CI_POSTGRES_PASSWORD }}@127.0.0.1:5432/scbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install '.[test]'
+      - run: python -m pytest -m postgres tests/integration/test_postgres_results_store.py tests/integration/test_study_services.py
+
+  worker:
+    name: Authenticated Linux worker integration (gated prerequisite)
+    if: ${{ vars.SCBENCH_RUN_WORKER_TESTS == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install '.[test]'
+      - run: python -m pytest -m remote_worker tests/integration/test_remote_worker_transport.py tests/integration/test_worker_restart_reproduction.py
+
+  container:
+    name: Container adapter integration (gated prerequisite)
+    if: ${{ vars.SCBENCH_RUN_CONTAINER_TESTS == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install '.[test]'
+      - run: python -m pytest -m containers tests/integration/test_pinned_images.py tests/integration/test_gnatprove_adapter_container.py tests/integration/test_creusot_adapter_container.py
+
+  real-tool:
+    name: Real pinned tools (gated prerequisite, no synthetic evidence)
+    if: ${{ vars.SCBENCH_RUN_REAL_TOOL_TESTS == 'true' }}
+    runs-on: [self-hosted, linux, scbench-real-tool]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install '.[test]'
+      - name: Require explicit real-tool test selection
+        run: test -n "$SCBENCH_REAL_TOOL_TEST_PATHS"
+      - name: Run only operator-selected real-tool tests
+        run: python -m pytest $SCBENCH_REAL_TOOL_TEST_PATHS
+
+  prerequisite-semantics:
+    name: Record gated prerequisite semantics
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          printf '%s\n' \
+            'Gated jobs are skipped when their exact repository variable is not true.' \
+            'A skipped job is not Wire Up or Real Tools phase evidence.' \
+            'Only successful real PostgreSQL/worker/container/tool jobs may be referenced by a PhaseGateRecord.' >> "$GITHUB_STEP_SUMMARY"

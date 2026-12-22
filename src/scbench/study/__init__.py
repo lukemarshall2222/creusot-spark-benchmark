@@ -13,6 +13,17 @@ from scbench.study.decisions import (
     approved_decision_records,
 )
 from scbench.study.freeze import evaluate_decide_gate, freeze_decide_artifacts
+from scbench.study.app import StudyServices, create_services
+from scbench.study.backup import BackupRestoreService, RestoreResult, StudyBackupManifest
+from scbench.study.runtime import MigrationRunner, PrerequisiteUnavailable, StudySettings
+from scbench.study.wireup import (
+    WIREUP_CRITERIA,
+    WireUpCriterion,
+    WireUpPhaseGateRecord,
+    evaluate_wireup_gate,
+    freeze_wireup_artifacts,
+    run_wireup_checkpoint,
+)
 from scbench.study.models import (
     DecidePhaseGateRecord,
     DecisionLedger,
@@ -84,19 +95,33 @@ __all__ = [
     "TestSummary",
     "ValidationDiagnostic",
     "ValidationResult",
+    "BackupRestoreService",
+    "MigrationRunner",
+    "PrerequisiteUnavailable",
+    "RestoreResult",
+    "StudyBackupManifest",
+    "StudyServices",
+    "StudySettings",
+    "WIREUP_CRITERIA",
+    "WireUpCriterion",
+    "WireUpPhaseGateRecord",
     "approved_decision_records",
     "audit_base_requirements",
     "build_historical_baseline",
     "build_reconciliation_report",
     "count_unapproved_values",
+    "create_services",
     "default_study_profile",
     "evaluate_decide_gate",
+    "evaluate_wireup_gate",
     "evaluate_phase_gate",
     "freeze_decide_artifacts",
+    "freeze_wireup_artifacts",
     "generate_reconciliation_artifacts",
     "hash_base_specifications",
     "parse_acceptance_criteria",
     "provisional_policy",
+    "run_wireup_checkpoint",
     "validate_property_metadata",
     "validate_spec_formats",
 ]

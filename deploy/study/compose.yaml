@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: ${SCBENCH_POSTGRES_IMAGE:-postgres:18.1-bookworm}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SCBENCH_POSTGRES_DB:-scbench}
+      POSTGRES_USER: ${SCBENCH_POSTGRES_USER:-scbench_admin}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    ports:
+      - "127.0.0.1:${SCBENCH_POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  archive:
+    image: ${SCBENCH_ARCHIVE_IMAGE:-postgres:18.1-bookworm}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-eu", "-c"]
+    command: ["mkdir -p /archive/objects/sha256 /archive/manifests /archive/.tmp; trap 'exit 0' TERM INT; while :; do sleep 3600 & wait $$!; done"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -d /archive/objects -a -d /archive/manifests -a -w /archive"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - ${SCBENCH_ARCHIVE_ROOT:?set SCBENCH_ARCHIVE_ROOT to an absolute durable host path}:/archive
+
+  s3:
+    profiles: ["s3"]
+    image: ${SCBENCH_S3_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/s3_access_key
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/s3_secret_key
+    secrets:
+      - s3_access_key
+      - s3_secret_key
+    ports:
+      - "127.0.0.1:${SCBENCH_S3_PORT:-59000}:9000"
+      - "127.0.0.1:${SCBENCH_S3_CONSOLE_PORT:-59001}:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - s3-data:/data
+
+secrets:
+  postgres_password:
+    file: ${SCBENCH_POSTGRES_PASSWORD_FILE:?set SCBENCH_POSTGRES_PASSWORD_FILE to a non-repository secret file}
+  s3_access_key:
+    file: ${SCBENCH_S3_ACCESS_KEY_FILE:-./secrets/s3_access_key}
+  s3_secret_key:
+    file: ${SCBENCH_S3_SECRET_KEY_FILE:-./secrets/s3_secret_key}
+
+volumes:
+  postgres-data:
+  s3-data:
