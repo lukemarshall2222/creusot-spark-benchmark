@@ -44,6 +44,24 @@ from scbench.study.profile import (
     default_study_profile,
     hash_base_specifications,
 )
+from scbench.study.vertical_slice import (
+    AlignmentNegotiation,
+    AutomatedSpecificationCheckRecord,
+    AutomatedSpecificationChecker,
+    ClauseMap,
+    ClauseMapEntry,
+    ControlledAlignmentDeviation,
+    ExactAlignmentAttempt,
+    NegativeMutant,
+    PipelineStageRecord,
+    SpecificationAssociation,
+    VerificationCell,
+    VerticalSliceGateRecord,
+    evaluate_vertical_slice_gate,
+    negotiate_alignment,
+    partition_alignment,
+    validate_corpus_manifest,
+)
 from scbench.study.reconciliation import (
     AuditClassification,
     BaselineRecord,
@@ -66,6 +84,18 @@ from scbench.study.reconciliation import (
 )
 
 __all__ = [
+    "AlignmentNegotiation",
+    "AutomatedSpecificationCheckRecord",
+    "AutomatedSpecificationChecker",
+    "ClauseMap",
+    "ClauseMapEntry",
+    "ControlledAlignmentDeviation",
+    "ExactAlignmentAttempt",
+    "NegativeMutant",
+    "PipelineStageRecord",
+    "SpecificationAssociation",
+    "VerificationCell",
+    "VerticalSliceGateRecord",
     "DISABLED_DIMENSIONS",
     "DISABLED_GATES",
     "REPORT_FIELDS_REMOVED",
@@ -122,6 +152,10 @@ __all__ = [
     "parse_acceptance_criteria",
     "provisional_policy",
     "run_wireup_checkpoint",
+    "evaluate_vertical_slice_gate",
+    "negotiate_alignment",
+    "partition_alignment",
+    "validate_corpus_manifest",
     "validate_property_metadata",
     "validate_spec_formats",
 ]

@@ -1,0 +1,9 @@
+[package]
+name = "t1-binary-search-baseline"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "t1-binary-search-baseline"
+path = "src/main.rs"

@@ -1,0 +1,1 @@
+{"iterations":20000,"schema_version":"study-workload-v1","series":{"count":1024,"formula":"2*i-1000"},"targets":[-1000,-1,0,511,1046,2048],"task_id":"T1-BINARY-SEARCH"}

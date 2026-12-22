@@ -1,0 +1,24 @@
+schema_version: study-clause-map-v1
+task_id: T1-BINARY-SEARCH
+task_version: 1.0.0
+entries:
+  - neutral_clause_id: BS-1
+    kind: precondition
+    spark_clause_ids: [SPARK-BS-PRE-SORTED]
+    creusot_clause_ids: [CREUSOT-BS-PRE-SORTED]
+  - neutral_clause_id: BS-2
+    kind: functional
+    spark_clause_ids: [SPARK-BS-POST-BOUNDS]
+    creusot_clause_ids: [CREUSOT-BS-POST-BOUNDS]
+  - neutral_clause_id: BS-3
+    kind: functional
+    spark_clause_ids: [SPARK-BS-POST-FOUND]
+    creusot_clause_ids: [CREUSOT-BS-POST-FOUND]
+  - neutral_clause_id: BS-4
+    kind: functional
+    spark_clause_ids: [SPARK-BS-POST-ABSENT]
+    creusot_clause_ids: [CREUSOT-BS-POST-ABSENT]
+  - neutral_clause_id: BS-5
+    kind: termination
+    spark_clause_ids: [SPARK-BS-VARIANT]
+    creusot_clause_ids: [CREUSOT-BS-VARIANT]

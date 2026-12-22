@@ -9,3 +9,6 @@ build/
 study/real-tools/worker-results/
 study/real-tools/worker/objects/executions/
 study/real-tools/worker/objects/sha256/
+study/vertical-slice/worker-results/
+study/vertical-slice/worker/objects/executions/
+study/vertical-slice/worker/objects/sha256/

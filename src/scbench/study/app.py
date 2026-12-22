@@ -48,6 +48,7 @@ from scbench.study.backup import BackupRestoreService
 from scbench.study.configuration import StudyConfigBuilder
 from scbench.study.decisions import DecisionLedgerService
 from scbench.study.profile import StudyProfileAdapter
+from scbench.study.vertical_slice import AutomatedSpecificationChecker
 from scbench.study.runtime import (
     ComposeManager,
     LazyFilesystemArchive,
@@ -282,6 +283,7 @@ class StudyServices:
         )
         self.decision_ledger_service = DecisionLedgerService()
         self.study_config_builder = StudyConfigBuilder()
+        self.automated_specification_checker = AutomatedSpecificationChecker()
         self.study_profile_adapter_type = StudyProfileAdapter
         self.migrations = MigrationRunner(settings.postgres_admin_dsn, source_root)
         self.compose = ComposeManager(settings)

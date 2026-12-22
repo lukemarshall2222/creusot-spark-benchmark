@@ -1,0 +1,5 @@
+cell_id,tool,condition,alignment_class,disposition,gates_passed
+T1-BINARY-SEARCH:gnatprove:controlled,gnatprove,controlled,deviated,tool_error,False
+T1-BINARY-SEARCH:gnatprove:out-of-the-box,gnatprove,out-of-the-box,not-applicable,tool_error,False
+T1-BINARY-SEARCH:creusot:controlled,creusot,controlled,deviated,excluded,False
+T1-BINARY-SEARCH:creusot:out-of-the-box,creusot,out-of-the-box,not-applicable,excluded,False

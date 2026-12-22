@@ -1,0 +1,10 @@
+schema_version: study-corpus-task-v1
+task_id: T1-BINARY-SEARCH
+version: 1.0.0
+track: 1
+property_levels:
+  - functional-correctness
+reference_solutions_only: true
+interactive_proof: forbidden
+study_authored_escape_hatches: forbidden
+result_convention: zero-based index or -1
