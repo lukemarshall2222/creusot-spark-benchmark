@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[1,0]},{"parameter":0,"values":[2,1,7]},{"parameter":0,"values":[3,2,8,9]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T4-MESSAGE-DECODER"}

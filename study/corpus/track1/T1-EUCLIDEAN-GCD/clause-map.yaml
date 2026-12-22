@@ -1,0 +1,47 @@
+{
+  "schema_version": "study-clause-map-v1",
+  "task_id": "T1-EUCLIDEAN-GCD",
+  "task_version": "1.0.0",
+  "entries": [
+    {
+      "neutral_clause_id": "EG-1",
+      "kind": "precondition",
+      "spark_clause_ids": [
+        "SPARK-EG-1"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-EG-1"
+      ]
+    },
+    {
+      "neutral_clause_id": "EG-2",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-EG-2"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-EG-2"
+      ]
+    },
+    {
+      "neutral_clause_id": "EG-3",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-EG-3"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-EG-3"
+      ]
+    },
+    {
+      "neutral_clause_id": "EG-4",
+      "kind": "termination",
+      "spark_clause_ids": [
+        "SPARK-EG-4"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-EG-4"
+      ]
+    }
+  ]
+}

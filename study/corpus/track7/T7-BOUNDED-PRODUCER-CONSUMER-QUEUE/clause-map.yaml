@@ -1,0 +1,47 @@
+{
+  "schema_version": "study-clause-map-v1",
+  "task_id": "T7-BOUNDED-PRODUCER-CONSUMER-QUEUE",
+  "task_version": "1.0.0",
+  "entries": [
+    {
+      "neutral_clause_id": "BPCQ-1",
+      "kind": "precondition",
+      "spark_clause_ids": [
+        "SPARK-BPCQ-1"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BPCQ-1"
+      ]
+    },
+    {
+      "neutral_clause_id": "BPCQ-2",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-BPCQ-2"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BPCQ-2"
+      ]
+    },
+    {
+      "neutral_clause_id": "BPCQ-3",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-BPCQ-3"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BPCQ-3"
+      ]
+    },
+    {
+      "neutral_clause_id": "BPCQ-4",
+      "kind": "termination",
+      "spark_clause_ids": [
+        "SPARK-BPCQ-4"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BPCQ-4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+p_mutate_while_iterating.adb:4:29: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_mutate_while_iterating.adb:4:59: medium: overflow check might fail, cannot prove lower bound for Values (I) + Parameter
+p_mutate_while_iterating.adb:5:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_mutate_while_iterating.adb:5:64: medium: overflow check might fail, cannot prove lower bound for Result + Long_Long_Integer (Values (I))

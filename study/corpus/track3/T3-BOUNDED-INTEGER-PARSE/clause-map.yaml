@@ -1,0 +1,47 @@
+{
+  "schema_version": "study-clause-map-v1",
+  "task_id": "T3-BOUNDED-INTEGER-PARSE",
+  "task_version": "1.0.0",
+  "entries": [
+    {
+      "neutral_clause_id": "BIP-1",
+      "kind": "precondition",
+      "spark_clause_ids": [
+        "SPARK-BIP-1"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BIP-1"
+      ]
+    },
+    {
+      "neutral_clause_id": "BIP-2",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-BIP-2"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BIP-2"
+      ]
+    },
+    {
+      "neutral_clause_id": "BIP-3",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-BIP-3"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BIP-3"
+      ]
+    },
+    {
+      "neutral_clause_id": "BIP-4",
+      "kind": "termination",
+      "spark_clause_ids": [
+        "SPARK-BIP-4"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-BIP-4"
+      ]
+    }
+  ]
+}

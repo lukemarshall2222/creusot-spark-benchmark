@@ -1,0 +1,4 @@
+p_sha256_round.adb:4:114: medium: range check might fail
+p_sha256_round.adb:4:156: medium: range check might fail
+p_sha256_round.adb:4:219: medium: range check might fail
+p_sha256_round.ads:5:19: medium: postcondition might fail

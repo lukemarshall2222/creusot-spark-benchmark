@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[]},{"parameter":6,"values":[3,1,2]},{"parameter":3,"values":[2,2,-1]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T1-INSERTION-SORT"}

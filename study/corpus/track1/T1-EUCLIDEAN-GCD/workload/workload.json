@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[48,18]},{"parameter":0,"values":[0,7]},{"parameter":0,"values":[13,13]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T1-EUCLIDEAN-GCD"}

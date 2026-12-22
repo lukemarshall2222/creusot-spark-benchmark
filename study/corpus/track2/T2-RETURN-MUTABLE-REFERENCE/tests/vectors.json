@@ -1,0 +1,1 @@
+{"schema_version":"study-shared-vectors-v1","task_id":"T2-RETURN-MUTABLE-REFERENCE","vectors":[{"parameter":5,"values":[1],"vector_id":"V-1"},{"parameter":7,"values":[1,2,3],"vector_id":"V-2"},{"parameter":-2,"values":[0,0],"vector_id":"V-3"}]}

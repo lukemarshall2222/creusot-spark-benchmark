@@ -1,0 +1,18 @@
+[package]
+name = "t3-field-carry-normalize-creusot"
+version = "1.0.0"
+edition = "2024"
+publish = false
+[features]
+default = ["verification"]
+verification = ["dep:creusot-std"]
+executable = []
+[dependencies]
+creusot-std = { path = "vendor/creusot-std", features = ["nightly"], optional = true }
+[lib]
+name = "t3_field_carry_normalize_creusot"
+path = "src/lib.rs"
+[[bin]]
+name = "t3-field-carry-normalize-driver"
+path = "src/main.rs"
+required-features = ["executable"]

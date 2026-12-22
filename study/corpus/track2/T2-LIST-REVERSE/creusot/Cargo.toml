@@ -1,0 +1,18 @@
+[package]
+name = "t2-list-reverse-creusot"
+version = "1.0.0"
+edition = "2024"
+publish = false
+[features]
+default = ["verification"]
+verification = ["dep:creusot-std"]
+executable = []
+[dependencies]
+creusot-std = { path = "vendor/creusot-std", features = ["nightly"], optional = true }
+[lib]
+name = "t2_list_reverse_creusot"
+path = "src/lib.rs"
+[[bin]]
+name = "t2-list-reverse-driver"
+path = "src/main.rs"
+required-features = ["executable"]

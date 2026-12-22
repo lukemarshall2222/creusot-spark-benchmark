@@ -1,0 +1,1 @@
+Proved (verif/t1_euclidean_gcd_creusot_rlib/reference.coma) ✔

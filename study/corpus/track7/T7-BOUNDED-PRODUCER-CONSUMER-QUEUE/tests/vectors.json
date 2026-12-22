@@ -1,0 +1,1 @@
+{"schema_version":"study-shared-vectors-v1","task_id":"T7-BOUNDED-PRODUCER-CONSUMER-QUEUE","vectors":[{"parameter":2,"values":[1,1,2,1,2,2],"vector_id":"V-1"},{"parameter":1,"values":[1,2],"vector_id":"V-2"}]}

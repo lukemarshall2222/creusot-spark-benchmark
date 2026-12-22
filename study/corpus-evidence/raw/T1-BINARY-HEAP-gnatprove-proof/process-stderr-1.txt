@@ -1,0 +1,2 @@
+p_binary_heap.adb:7:61: medium: overflow check might fail, cannot prove upper bound for I - Values'First
+p_binary_heap.adb:7:118: medium: array index check might fail

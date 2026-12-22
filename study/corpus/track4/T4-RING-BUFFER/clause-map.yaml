@@ -1,0 +1,47 @@
+{
+  "schema_version": "study-clause-map-v1",
+  "task_id": "T4-RING-BUFFER",
+  "task_version": "1.0.0",
+  "entries": [
+    {
+      "neutral_clause_id": "RB-1",
+      "kind": "precondition",
+      "spark_clause_ids": [
+        "SPARK-RB-1"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-RB-1"
+      ]
+    },
+    {
+      "neutral_clause_id": "RB-2",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-RB-2"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-RB-2"
+      ]
+    },
+    {
+      "neutral_clause_id": "RB-3",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-RB-3"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-RB-3"
+      ]
+    },
+    {
+      "neutral_clause_id": "RB-4",
+      "kind": "termination",
+      "spark_clause_ids": [
+        "SPARK-RB-4"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-RB-4"
+      ]
+    }
+  ]
+}

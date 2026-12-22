@@ -1,0 +1,11 @@
+[package]
+name = "uuid"
+version = "1.28.0"
+edition = "2024"
+publish = false
+
+[features]
+v4 = []
+
+[lib]
+path = "src/lib.rs"

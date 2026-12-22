@@ -1,0 +1,5 @@
+p_doubly_linked_list.adb:4:55: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_doubly_linked_list.adb:4:115: medium: overflow check might fail, cannot prove lower bound for (if I = Values'First then -1 else I - 1) + (if I = Values'Last then -1 else I + 1)
+p_doubly_linked_list.adb:5:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_doubly_linked_list.adb:5:64: medium: overflow check might fail, cannot prove lower bound for Result + Long_Long_Integer (Values (I))
+p_doubly_linked_list.ads:3:52: warning: unused variable "Parameter"

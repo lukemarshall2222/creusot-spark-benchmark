@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":16,"values":[255,1]},{"parameter":16,"values":[0]},{"parameter":16,"values":[31,31]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T3-FIELD-CARRY-NORMALIZE"}

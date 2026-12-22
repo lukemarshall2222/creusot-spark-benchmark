@@ -1,0 +1,897 @@
+p_ring_buffer.adb:2:13: info: local subprogram "Command_0" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:2:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:6:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1157
+p_ring_buffer.adb:6:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1157
+p_ring_buffer.adb:11:13: info: local subprogram "Command_1" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:11:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:15:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1158
+p_ring_buffer.adb:15:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1158
+p_ring_buffer.adb:20:13: info: local subprogram "Command_2" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:20:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:24:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1159
+p_ring_buffer.adb:24:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1159
+p_ring_buffer.adb:29:13: info: local subprogram "Command_3" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:29:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:33:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1160
+p_ring_buffer.adb:33:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1160
+p_ring_buffer.adb:38:13: info: local subprogram "Command_4" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:38:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:42:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1161
+p_ring_buffer.adb:42:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1161
+p_ring_buffer.adb:47:13: info: local subprogram "Command_5" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:47:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:51:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1162
+p_ring_buffer.adb:51:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1162
+p_ring_buffer.adb:56:13: info: local subprogram "Command_6" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:56:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:60:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1163
+p_ring_buffer.adb:60:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1163
+p_ring_buffer.adb:65:13: info: local subprogram "Command_7" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:65:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:69:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1164
+p_ring_buffer.adb:69:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1164
+p_ring_buffer.adb:74:13: info: local subprogram "Command_8" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:74:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:78:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1165
+p_ring_buffer.adb:78:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1165
+p_ring_buffer.adb:83:13: info: local subprogram "Command_9" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:83:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:87:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1166
+p_ring_buffer.adb:87:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1166
+p_ring_buffer.adb:92:13: info: local subprogram "Command_10" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:92:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:96:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1167
+p_ring_buffer.adb:96:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1167
+p_ring_buffer.adb:101:13: info: local subprogram "Command_11" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:101:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:105:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1168
+p_ring_buffer.adb:105:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1168
+p_ring_buffer.adb:110:13: info: local subprogram "Command_12" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:110:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:114:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1169
+p_ring_buffer.adb:114:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1169
+p_ring_buffer.adb:119:13: info: local subprogram "Command_13" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:119:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:123:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1170
+p_ring_buffer.adb:123:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1170
+p_ring_buffer.adb:128:13: info: local subprogram "Command_14" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:128:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:132:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1171
+p_ring_buffer.adb:132:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1171
+p_ring_buffer.adb:137:13: info: local subprogram "Command_15" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:137:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:141:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1172
+p_ring_buffer.adb:141:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1172
+p_ring_buffer.adb:146:13: info: local subprogram "Command_16" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:146:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:150:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1173
+p_ring_buffer.adb:150:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1173
+p_ring_buffer.adb:155:13: info: local subprogram "Command_17" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:155:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:159:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1174
+p_ring_buffer.adb:159:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1174
+p_ring_buffer.adb:164:13: info: local subprogram "Command_18" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:164:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:168:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1175
+p_ring_buffer.adb:168:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1175
+p_ring_buffer.adb:173:13: info: local subprogram "Command_19" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:173:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:177:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1176
+p_ring_buffer.adb:177:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1176
+p_ring_buffer.adb:182:13: info: local subprogram "Command_20" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:182:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:186:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1177
+p_ring_buffer.adb:186:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1177
+p_ring_buffer.adb:191:13: info: local subprogram "Command_21" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:191:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:195:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1178
+p_ring_buffer.adb:195:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1178
+p_ring_buffer.adb:200:13: info: local subprogram "Command_22" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:200:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:204:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1179
+p_ring_buffer.adb:204:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1179
+p_ring_buffer.adb:209:13: info: local subprogram "Command_23" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:209:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:213:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1180
+p_ring_buffer.adb:213:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1180
+p_ring_buffer.adb:218:13: info: local subprogram "Command_24" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:218:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:222:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1181
+p_ring_buffer.adb:222:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1181
+p_ring_buffer.adb:227:13: info: local subprogram "Command_25" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:227:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:231:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1182
+p_ring_buffer.adb:231:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1182
+p_ring_buffer.adb:236:13: info: local subprogram "Command_26" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:236:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:240:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1183
+p_ring_buffer.adb:240:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1183
+p_ring_buffer.adb:245:13: info: local subprogram "Command_27" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:245:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:249:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1184
+p_ring_buffer.adb:249:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1184
+p_ring_buffer.adb:254:13: info: local subprogram "Command_28" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:254:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:258:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1185
+p_ring_buffer.adb:258:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1185
+p_ring_buffer.adb:263:13: info: local subprogram "Command_29" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:263:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:267:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1186
+p_ring_buffer.adb:267:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1186
+p_ring_buffer.adb:272:13: info: local subprogram "Command_30" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:272:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:276:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1187
+p_ring_buffer.adb:276:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1187
+p_ring_buffer.adb:281:13: info: local subprogram "Command_31" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:281:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:285:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1188
+p_ring_buffer.adb:285:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1188
+p_ring_buffer.adb:290:13: info: local subprogram "Command_32" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:290:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:294:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1189
+p_ring_buffer.adb:294:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1189
+p_ring_buffer.adb:299:13: info: local subprogram "Command_33" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:299:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:303:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1190
+p_ring_buffer.adb:303:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1190
+p_ring_buffer.adb:308:13: info: local subprogram "Command_34" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:308:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:312:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1191
+p_ring_buffer.adb:312:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1191
+p_ring_buffer.adb:317:13: info: local subprogram "Command_35" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:317:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:321:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1192
+p_ring_buffer.adb:321:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1192
+p_ring_buffer.adb:326:13: info: local subprogram "Command_36" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:326:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:330:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1193
+p_ring_buffer.adb:330:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1193
+p_ring_buffer.adb:335:13: info: local subprogram "Command_37" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:335:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:339:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1194
+p_ring_buffer.adb:339:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1194
+p_ring_buffer.adb:344:13: info: local subprogram "Command_38" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:344:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:348:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1195
+p_ring_buffer.adb:348:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1195
+p_ring_buffer.adb:353:13: info: local subprogram "Command_39" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:353:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:357:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1196
+p_ring_buffer.adb:357:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1196
+p_ring_buffer.adb:362:13: info: local subprogram "Command_40" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:362:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:366:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1197
+p_ring_buffer.adb:366:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1197
+p_ring_buffer.adb:371:13: info: local subprogram "Command_41" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:371:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:375:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1198
+p_ring_buffer.adb:375:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1198
+p_ring_buffer.adb:380:13: info: local subprogram "Command_42" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:380:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:384:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1199
+p_ring_buffer.adb:384:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1199
+p_ring_buffer.adb:389:13: info: local subprogram "Command_43" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:389:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:393:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1200
+p_ring_buffer.adb:393:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1200
+p_ring_buffer.adb:398:13: info: local subprogram "Command_44" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:398:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:402:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1201
+p_ring_buffer.adb:402:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1201
+p_ring_buffer.adb:407:13: info: local subprogram "Command_45" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:407:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:411:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1202
+p_ring_buffer.adb:411:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1202
+p_ring_buffer.adb:416:13: info: local subprogram "Command_46" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:416:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:420:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1203
+p_ring_buffer.adb:420:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1203
+p_ring_buffer.adb:425:13: info: local subprogram "Command_47" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:425:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:429:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1204
+p_ring_buffer.adb:429:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1204
+p_ring_buffer.adb:434:13: info: local subprogram "Command_48" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:434:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:438:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1205
+p_ring_buffer.adb:438:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1205
+p_ring_buffer.adb:443:13: info: local subprogram "Command_49" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:443:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:447:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1206
+p_ring_buffer.adb:447:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1206
+p_ring_buffer.adb:452:13: info: local subprogram "Command_50" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:452:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:456:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1207
+p_ring_buffer.adb:456:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1207
+p_ring_buffer.adb:461:13: info: local subprogram "Command_51" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:461:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:465:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1208
+p_ring_buffer.adb:465:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1208
+p_ring_buffer.adb:470:13: info: local subprogram "Command_52" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:470:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:474:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1209
+p_ring_buffer.adb:474:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1209
+p_ring_buffer.adb:479:13: info: local subprogram "Command_53" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:479:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:483:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1210
+p_ring_buffer.adb:483:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1210
+p_ring_buffer.adb:488:13: info: local subprogram "Command_54" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:488:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:492:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1211
+p_ring_buffer.adb:492:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1211
+p_ring_buffer.adb:497:13: info: local subprogram "Command_55" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:497:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:501:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1212
+p_ring_buffer.adb:501:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1212
+p_ring_buffer.adb:506:13: info: local subprogram "Command_56" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:506:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:510:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1213
+p_ring_buffer.adb:510:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1213
+p_ring_buffer.adb:515:13: info: local subprogram "Command_57" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:515:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:519:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1214
+p_ring_buffer.adb:519:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1214
+p_ring_buffer.adb:524:13: info: local subprogram "Command_58" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:524:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:528:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1215
+p_ring_buffer.adb:528:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1215
+p_ring_buffer.adb:533:13: info: local subprogram "Command_59" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:533:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:537:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1216
+p_ring_buffer.adb:537:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1216
+p_ring_buffer.adb:542:13: info: local subprogram "Command_60" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:542:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:546:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1217
+p_ring_buffer.adb:546:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1217
+p_ring_buffer.adb:551:13: info: local subprogram "Command_61" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:551:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:555:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1218
+p_ring_buffer.adb:555:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1218
+p_ring_buffer.adb:560:13: info: local subprogram "Command_62" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:560:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:564:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1219
+p_ring_buffer.adb:564:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1219
+p_ring_buffer.adb:569:13: info: local subprogram "Command_63" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:569:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:573:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1220
+p_ring_buffer.adb:573:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1220
+p_ring_buffer.adb:578:13: info: local subprogram "Command_64" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:578:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:582:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1221
+p_ring_buffer.adb:582:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1221
+p_ring_buffer.adb:587:13: info: local subprogram "Command_65" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:587:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:591:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1222
+p_ring_buffer.adb:591:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1222
+p_ring_buffer.adb:596:13: info: local subprogram "Command_66" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:596:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:600:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1223
+p_ring_buffer.adb:600:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1223
+p_ring_buffer.adb:605:13: info: local subprogram "Command_67" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:605:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:609:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1224
+p_ring_buffer.adb:609:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1224
+p_ring_buffer.adb:614:13: info: local subprogram "Command_68" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:614:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:618:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1225
+p_ring_buffer.adb:618:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1225
+p_ring_buffer.adb:623:13: info: local subprogram "Command_69" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:623:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:627:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1226
+p_ring_buffer.adb:627:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1226
+p_ring_buffer.adb:632:13: info: local subprogram "Command_70" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:632:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:636:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1227
+p_ring_buffer.adb:636:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1227
+p_ring_buffer.adb:641:13: info: local subprogram "Command_71" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:641:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:645:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1228
+p_ring_buffer.adb:645:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1228
+p_ring_buffer.adb:650:13: info: local subprogram "Command_72" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:650:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:654:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1229
+p_ring_buffer.adb:654:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1229
+p_ring_buffer.adb:659:13: info: local subprogram "Command_73" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:659:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:663:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1230
+p_ring_buffer.adb:663:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1230
+p_ring_buffer.adb:668:13: info: local subprogram "Command_74" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:668:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:672:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1231
+p_ring_buffer.adb:672:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1231
+p_ring_buffer.adb:677:13: info: local subprogram "Command_75" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:677:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:681:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1232
+p_ring_buffer.adb:681:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1232
+p_ring_buffer.adb:686:13: info: local subprogram "Command_76" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:686:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:690:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1233
+p_ring_buffer.adb:690:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1233
+p_ring_buffer.adb:695:13: info: local subprogram "Command_77" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:695:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:699:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1234
+p_ring_buffer.adb:699:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1234
+p_ring_buffer.adb:704:13: info: local subprogram "Command_78" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:704:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:708:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1235
+p_ring_buffer.adb:708:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1235
+p_ring_buffer.adb:713:13: info: local subprogram "Command_79" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:713:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:717:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1236
+p_ring_buffer.adb:717:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1236
+p_ring_buffer.adb:722:13: info: local subprogram "Command_80" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:722:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:726:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1237
+p_ring_buffer.adb:726:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1237
+p_ring_buffer.adb:731:13: info: local subprogram "Command_81" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:731:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:735:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1238
+p_ring_buffer.adb:735:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1238
+p_ring_buffer.adb:740:13: info: local subprogram "Command_82" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:740:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:744:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1239
+p_ring_buffer.adb:744:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1239
+p_ring_buffer.adb:749:13: info: local subprogram "Command_83" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:749:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:753:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1240
+p_ring_buffer.adb:753:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1240
+p_ring_buffer.adb:758:13: info: local subprogram "Command_84" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:758:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:762:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1241
+p_ring_buffer.adb:762:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1241
+p_ring_buffer.adb:767:13: info: local subprogram "Command_85" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:767:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:771:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1242
+p_ring_buffer.adb:771:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1242
+p_ring_buffer.adb:776:13: info: local subprogram "Command_86" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:776:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:780:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1243
+p_ring_buffer.adb:780:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1243
+p_ring_buffer.adb:785:13: info: local subprogram "Command_87" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:785:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:789:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1244
+p_ring_buffer.adb:789:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1244
+p_ring_buffer.adb:794:13: info: local subprogram "Command_88" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:794:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:798:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1245
+p_ring_buffer.adb:798:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1245
+p_ring_buffer.adb:803:13: info: local subprogram "Command_89" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:803:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:807:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1246
+p_ring_buffer.adb:807:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1246
+p_ring_buffer.adb:812:13: info: local subprogram "Command_90" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:812:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:816:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1247
+p_ring_buffer.adb:816:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1247
+p_ring_buffer.adb:821:13: info: local subprogram "Command_91" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:821:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:825:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1248
+p_ring_buffer.adb:825:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1248
+p_ring_buffer.adb:830:13: info: local subprogram "Command_92" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:830:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:834:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1249
+p_ring_buffer.adb:834:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1249
+p_ring_buffer.adb:839:13: info: local subprogram "Command_93" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:839:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:843:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1250
+p_ring_buffer.adb:843:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1250
+p_ring_buffer.adb:848:13: info: local subprogram "Command_94" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:848:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:852:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1251
+p_ring_buffer.adb:852:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1251
+p_ring_buffer.adb:857:13: info: local subprogram "Command_95" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:857:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:861:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1252
+p_ring_buffer.adb:861:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1252
+p_ring_buffer.adb:866:13: info: local subprogram "Command_96" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:866:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:870:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1253
+p_ring_buffer.adb:870:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1253
+p_ring_buffer.adb:875:13: info: local subprogram "Command_97" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:875:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:879:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1254
+p_ring_buffer.adb:879:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1254
+p_ring_buffer.adb:884:13: info: local subprogram "Command_98" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:884:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:888:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1255
+p_ring_buffer.adb:888:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1255
+p_ring_buffer.adb:893:13: info: local subprogram "Command_99" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:893:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:897:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1256
+p_ring_buffer.adb:897:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1256
+p_ring_buffer.adb:902:13: info: local subprogram "Command_100" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:902:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:906:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1257
+p_ring_buffer.adb:906:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1257
+p_ring_buffer.adb:911:13: info: local subprogram "Command_101" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:911:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:915:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1258
+p_ring_buffer.adb:915:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1258
+p_ring_buffer.adb:920:13: info: local subprogram "Command_102" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:920:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:924:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1259
+p_ring_buffer.adb:924:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1259
+p_ring_buffer.adb:929:13: info: local subprogram "Command_103" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:929:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:933:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1260
+p_ring_buffer.adb:933:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1260
+p_ring_buffer.adb:938:13: info: local subprogram "Command_104" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:938:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:942:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1261
+p_ring_buffer.adb:942:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1261
+p_ring_buffer.adb:947:13: info: local subprogram "Command_105" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:947:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:951:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1262
+p_ring_buffer.adb:951:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1262
+p_ring_buffer.adb:956:13: info: local subprogram "Command_106" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:956:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:960:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1263
+p_ring_buffer.adb:960:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1263
+p_ring_buffer.adb:965:13: info: local subprogram "Command_107" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:965:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:969:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1264
+p_ring_buffer.adb:969:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1264
+p_ring_buffer.adb:974:13: info: local subprogram "Command_108" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:974:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:978:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1265
+p_ring_buffer.adb:978:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1265
+p_ring_buffer.adb:983:13: info: local subprogram "Command_109" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:983:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:987:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1266
+p_ring_buffer.adb:987:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1266
+p_ring_buffer.adb:992:13: info: local subprogram "Command_110" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:992:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:996:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1267
+p_ring_buffer.adb:996:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1267
+p_ring_buffer.adb:1001:13: info: local subprogram "Command_111" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1001:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1005:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1268
+p_ring_buffer.adb:1005:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1268
+p_ring_buffer.adb:1010:13: info: local subprogram "Command_112" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1010:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1014:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1269
+p_ring_buffer.adb:1014:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1269
+p_ring_buffer.adb:1019:13: info: local subprogram "Command_113" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1019:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1023:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1270
+p_ring_buffer.adb:1023:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1270
+p_ring_buffer.adb:1028:13: info: local subprogram "Command_114" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1028:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1032:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1271
+p_ring_buffer.adb:1032:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1271
+p_ring_buffer.adb:1037:13: info: local subprogram "Command_115" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1037:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1041:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1272
+p_ring_buffer.adb:1041:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1272
+p_ring_buffer.adb:1046:13: info: local subprogram "Command_116" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1046:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1050:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1273
+p_ring_buffer.adb:1050:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1273
+p_ring_buffer.adb:1055:13: info: local subprogram "Command_117" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1055:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1059:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1274
+p_ring_buffer.adb:1059:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1274
+p_ring_buffer.adb:1064:13: info: local subprogram "Command_118" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1064:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1068:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1275
+p_ring_buffer.adb:1068:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1275
+p_ring_buffer.adb:1073:13: info: local subprogram "Command_119" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1073:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1077:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1276
+p_ring_buffer.adb:1077:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1276
+p_ring_buffer.adb:1082:13: info: local subprogram "Command_120" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1082:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1086:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1277
+p_ring_buffer.adb:1086:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1277
+p_ring_buffer.adb:1091:13: info: local subprogram "Command_121" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1091:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1095:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1278
+p_ring_buffer.adb:1095:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1278
+p_ring_buffer.adb:1100:13: info: local subprogram "Command_122" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1100:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1104:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1279
+p_ring_buffer.adb:1104:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1279
+p_ring_buffer.adb:1109:13: info: local subprogram "Command_123" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1109:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1113:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1280
+p_ring_buffer.adb:1113:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1280
+p_ring_buffer.adb:1118:13: info: local subprogram "Command_124" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1118:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1122:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1281
+p_ring_buffer.adb:1122:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1281
+p_ring_buffer.adb:1127:13: info: local subprogram "Command_125" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1127:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1131:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1282
+p_ring_buffer.adb:1131:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1282
+p_ring_buffer.adb:1136:13: info: local subprogram "Command_126" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1136:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1140:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1283
+p_ring_buffer.adb:1140:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1283
+p_ring_buffer.adb:1145:13: info: local subprogram "Command_127" only analyzed in the context of calls [info-unrolling-inlining]
+p_ring_buffer.adb:1145:13: info: add a contract to analyze it separately from calling contexts
+p_ring_buffer.adb:1149:22: medium: overflow check might fail, cannot prove lower bound for Acc * 3, in call inlined at p_ring_buffer.adb:1284
+p_ring_buffer.adb:1149:26: medium: overflow check might fail, cannot prove lower bound for (Acc * 3 + Long_Long_Integer (Values (J))), in call inlined at p_ring_buffer.adb:1284
+p_ring_buffer.adb:1157:30: info: analyzing call to "Command_0" in context
+p_ring_buffer.adb:1157:30: info: in inlined body at line 5
+p_ring_buffer.adb:1157:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1158:30: info: analyzing call to "Command_1" in context
+p_ring_buffer.adb:1158:30: info: in inlined body at line 14
+p_ring_buffer.adb:1158:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1159:30: info: analyzing call to "Command_2" in context
+p_ring_buffer.adb:1159:30: info: in inlined body at line 23
+p_ring_buffer.adb:1159:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1160:30: info: analyzing call to "Command_3" in context
+p_ring_buffer.adb:1160:30: info: in inlined body at line 32
+p_ring_buffer.adb:1160:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1161:30: info: analyzing call to "Command_4" in context
+p_ring_buffer.adb:1161:30: info: in inlined body at line 41
+p_ring_buffer.adb:1161:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1162:30: info: analyzing call to "Command_5" in context
+p_ring_buffer.adb:1162:30: info: in inlined body at line 50
+p_ring_buffer.adb:1162:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1163:30: info: analyzing call to "Command_6" in context
+p_ring_buffer.adb:1163:30: info: in inlined body at line 59
+p_ring_buffer.adb:1163:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1164:30: info: analyzing call to "Command_7" in context
+p_ring_buffer.adb:1164:30: info: in inlined body at line 68
+p_ring_buffer.adb:1164:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1165:30: info: analyzing call to "Command_8" in context
+p_ring_buffer.adb:1165:30: info: in inlined body at line 77
+p_ring_buffer.adb:1165:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1166:30: info: analyzing call to "Command_9" in context
+p_ring_buffer.adb:1166:30: info: in inlined body at line 86
+p_ring_buffer.adb:1166:30: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1167:31: info: analyzing call to "Command_10" in context
+p_ring_buffer.adb:1167:31: info: in inlined body at line 95
+p_ring_buffer.adb:1167:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1168:31: info: analyzing call to "Command_11" in context
+p_ring_buffer.adb:1168:31: info: in inlined body at line 104
+p_ring_buffer.adb:1168:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1169:31: info: analyzing call to "Command_12" in context
+p_ring_buffer.adb:1169:31: info: in inlined body at line 113
+p_ring_buffer.adb:1169:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1170:31: info: analyzing call to "Command_13" in context
+p_ring_buffer.adb:1170:31: info: in inlined body at line 122
+p_ring_buffer.adb:1170:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1171:31: info: analyzing call to "Command_14" in context
+p_ring_buffer.adb:1171:31: info: in inlined body at line 131
+p_ring_buffer.adb:1171:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1172:31: info: analyzing call to "Command_15" in context
+p_ring_buffer.adb:1172:31: info: in inlined body at line 140
+p_ring_buffer.adb:1172:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1173:31: info: analyzing call to "Command_16" in context
+p_ring_buffer.adb:1173:31: info: in inlined body at line 149
+p_ring_buffer.adb:1173:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1174:31: info: analyzing call to "Command_17" in context
+p_ring_buffer.adb:1174:31: info: in inlined body at line 158
+p_ring_buffer.adb:1174:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1175:31: info: analyzing call to "Command_18" in context
+p_ring_buffer.adb:1175:31: info: in inlined body at line 167
+p_ring_buffer.adb:1175:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1176:31: info: analyzing call to "Command_19" in context
+p_ring_buffer.adb:1176:31: info: in inlined body at line 176
+p_ring_buffer.adb:1176:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1177:31: info: analyzing call to "Command_20" in context
+p_ring_buffer.adb:1177:31: info: in inlined body at line 185
+p_ring_buffer.adb:1177:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1178:31: info: analyzing call to "Command_21" in context
+p_ring_buffer.adb:1178:31: info: in inlined body at line 194
+p_ring_buffer.adb:1178:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1179:31: info: analyzing call to "Command_22" in context
+p_ring_buffer.adb:1179:31: info: in inlined body at line 203
+p_ring_buffer.adb:1179:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1180:31: info: analyzing call to "Command_23" in context
+p_ring_buffer.adb:1180:31: info: in inlined body at line 212
+p_ring_buffer.adb:1180:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1181:31: info: analyzing call to "Command_24" in context
+p_ring_buffer.adb:1181:31: info: in inlined body at line 221
+p_ring_buffer.adb:1181:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1182:31: info: analyzing call to "Command_25" in context
+p_ring_buffer.adb:1182:31: info: in inlined body at line 230
+p_ring_buffer.adb:1182:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1183:31: info: analyzing call to "Command_26" in context
+p_ring_buffer.adb:1183:31: info: in inlined body at line 239
+p_ring_buffer.adb:1183:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1184:31: info: analyzing call to "Command_27" in context
+p_ring_buffer.adb:1184:31: info: in inlined body at line 248
+p_ring_buffer.adb:1184:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1185:31: info: analyzing call to "Command_28" in context
+p_ring_buffer.adb:1185:31: info: in inlined body at line 257
+p_ring_buffer.adb:1185:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1186:31: info: analyzing call to "Command_29" in context
+p_ring_buffer.adb:1186:31: info: in inlined body at line 266
+p_ring_buffer.adb:1186:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1187:31: info: analyzing call to "Command_30" in context
+p_ring_buffer.adb:1187:31: info: in inlined body at line 275
+p_ring_buffer.adb:1187:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1188:31: info: analyzing call to "Command_31" in context
+p_ring_buffer.adb:1188:31: info: in inlined body at line 284
+p_ring_buffer.adb:1188:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1189:31: info: analyzing call to "Command_32" in context
+p_ring_buffer.adb:1189:31: info: in inlined body at line 293
+p_ring_buffer.adb:1189:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1190:31: info: analyzing call to "Command_33" in context
+p_ring_buffer.adb:1190:31: info: in inlined body at line 302
+p_ring_buffer.adb:1190:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1191:31: info: analyzing call to "Command_34" in context
+p_ring_buffer.adb:1191:31: info: in inlined body at line 311
+p_ring_buffer.adb:1191:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1192:31: info: analyzing call to "Command_35" in context
+p_ring_buffer.adb:1192:31: info: in inlined body at line 320
+p_ring_buffer.adb:1192:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1193:31: info: analyzing call to "Command_36" in context
+p_ring_buffer.adb:1193:31: info: in inlined body at line 329
+p_ring_buffer.adb:1193:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1194:31: info: analyzing call to "Command_37" in context
+p_ring_buffer.adb:1194:31: info: in inlined body at line 338
+p_ring_buffer.adb:1194:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1195:31: info: analyzing call to "Command_38" in context
+p_ring_buffer.adb:1195:31: info: in inlined body at line 347
+p_ring_buffer.adb:1195:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1196:31: info: analyzing call to "Command_39" in context
+p_ring_buffer.adb:1196:31: info: in inlined body at line 356
+p_ring_buffer.adb:1196:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1197:31: info: analyzing call to "Command_40" in context
+p_ring_buffer.adb:1197:31: info: in inlined body at line 365
+p_ring_buffer.adb:1197:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1198:31: info: analyzing call to "Command_41" in context
+p_ring_buffer.adb:1198:31: info: in inlined body at line 374
+p_ring_buffer.adb:1198:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1199:31: info: analyzing call to "Command_42" in context
+p_ring_buffer.adb:1199:31: info: in inlined body at line 383
+p_ring_buffer.adb:1199:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1200:31: info: analyzing call to "Command_43" in context
+p_ring_buffer.adb:1200:31: info: in inlined body at line 392
+p_ring_buffer.adb:1200:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1201:31: info: analyzing call to "Command_44" in context
+p_ring_buffer.adb:1201:31: info: in inlined body at line 401
+p_ring_buffer.adb:1201:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1202:31: info: analyzing call to "Command_45" in context
+p_ring_buffer.adb:1202:31: info: in inlined body at line 410
+p_ring_buffer.adb:1202:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1203:31: info: analyzing call to "Command_46" in context
+p_ring_buffer.adb:1203:31: info: in inlined body at line 419
+p_ring_buffer.adb:1203:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1204:31: info: analyzing call to "Command_47" in context
+p_ring_buffer.adb:1204:31: info: in inlined body at line 428
+p_ring_buffer.adb:1204:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1205:31: info: analyzing call to "Command_48" in context
+p_ring_buffer.adb:1205:31: info: in inlined body at line 437
+p_ring_buffer.adb:1205:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1206:31: info: analyzing call to "Command_49" in context
+p_ring_buffer.adb:1206:31: info: in inlined body at line 446
+p_ring_buffer.adb:1206:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1207:31: info: analyzing call to "Command_50" in context
+p_ring_buffer.adb:1207:31: info: in inlined body at line 455
+p_ring_buffer.adb:1207:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1208:31: info: analyzing call to "Command_51" in context
+p_ring_buffer.adb:1208:31: info: in inlined body at line 464
+p_ring_buffer.adb:1208:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1209:31: info: analyzing call to "Command_52" in context
+p_ring_buffer.adb:1209:31: info: in inlined body at line 473
+p_ring_buffer.adb:1209:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1210:31: info: analyzing call to "Command_53" in context
+p_ring_buffer.adb:1210:31: info: in inlined body at line 482
+p_ring_buffer.adb:1210:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1211:31: info: analyzing call to "Command_54" in context
+p_ring_buffer.adb:1211:31: info: in inlined body at line 491
+p_ring_buffer.adb:1211:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1212:31: info: analyzing call to "Command_55" in context
+p_ring_buffer.adb:1212:31: info: in inlined body at line 500
+p_ring_buffer.adb:1212:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1213:31: info: analyzing call to "Command_56" in context
+p_ring_buffer.adb:1213:31: info: in inlined body at line 509
+p_ring_buffer.adb:1213:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1214:31: info: analyzing call to "Command_57" in context
+p_ring_buffer.adb:1214:31: info: in inlined body at line 518
+p_ring_buffer.adb:1214:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1215:31: info: analyzing call to "Command_58" in context
+p_ring_buffer.adb:1215:31: info: in inlined body at line 527
+p_ring_buffer.adb:1215:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1216:31: info: analyzing call to "Command_59" in context
+p_ring_buffer.adb:1216:31: info: in inlined body at line 536
+p_ring_buffer.adb:1216:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1217:31: info: analyzing call to "Command_60" in context
+p_ring_buffer.adb:1217:31: info: in inlined body at line 545
+p_ring_buffer.adb:1217:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1218:31: info: analyzing call to "Command_61" in context
+p_ring_buffer.adb:1218:31: info: in inlined body at line 554
+p_ring_buffer.adb:1218:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1219:31: info: analyzing call to "Command_62" in context
+p_ring_buffer.adb:1219:31: info: in inlined body at line 563
+p_ring_buffer.adb:1219:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1220:31: info: analyzing call to "Command_63" in context
+p_ring_buffer.adb:1220:31: info: in inlined body at line 572
+p_ring_buffer.adb:1220:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1221:31: info: analyzing call to "Command_64" in context
+p_ring_buffer.adb:1221:31: info: in inlined body at line 581
+p_ring_buffer.adb:1221:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1222:31: info: analyzing call to "Command_65" in context
+p_ring_buffer.adb:1222:31: info: in inlined body at line 590
+p_ring_buffer.adb:1222:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1223:31: info: analyzing call to "Command_66" in context
+p_ring_buffer.adb:1223:31: info: in inlined body at line 599
+p_ring_buffer.adb:1223:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1224:31: info: analyzing call to "Command_67" in context
+p_ring_buffer.adb:1224:31: info: in inlined body at line 608
+p_ring_buffer.adb:1224:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1225:31: info: analyzing call to "Command_68" in context
+p_ring_buffer.adb:1225:31: info: in inlined body at line 617
+p_ring_buffer.adb:1225:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1226:31: info: analyzing call to "Command_69" in context
+p_ring_buffer.adb:1226:31: info: in inlined body at line 626
+p_ring_buffer.adb:1226:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1227:31: info: analyzing call to "Command_70" in context
+p_ring_buffer.adb:1227:31: info: in inlined body at line 635
+p_ring_buffer.adb:1227:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1228:31: info: analyzing call to "Command_71" in context
+p_ring_buffer.adb:1228:31: info: in inlined body at line 644
+p_ring_buffer.adb:1228:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1229:31: info: analyzing call to "Command_72" in context
+p_ring_buffer.adb:1229:31: info: in inlined body at line 653
+p_ring_buffer.adb:1229:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1230:31: info: analyzing call to "Command_73" in context
+p_ring_buffer.adb:1230:31: info: in inlined body at line 662
+p_ring_buffer.adb:1230:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1231:31: info: analyzing call to "Command_74" in context
+p_ring_buffer.adb:1231:31: info: in inlined body at line 671
+p_ring_buffer.adb:1231:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1232:31: info: analyzing call to "Command_75" in context
+p_ring_buffer.adb:1232:31: info: in inlined body at line 680
+p_ring_buffer.adb:1232:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1233:31: info: analyzing call to "Command_76" in context
+p_ring_buffer.adb:1233:31: info: in inlined body at line 689
+p_ring_buffer.adb:1233:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1234:31: info: analyzing call to "Command_77" in context
+p_ring_buffer.adb:1234:31: info: in inlined body at line 698
+p_ring_buffer.adb:1234:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1235:31: info: analyzing call to "Command_78" in context
+p_ring_buffer.adb:1235:31: info: in inlined body at line 707
+p_ring_buffer.adb:1235:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1236:31: info: analyzing call to "Command_79" in context
+p_ring_buffer.adb:1236:31: info: in inlined body at line 716
+p_ring_buffer.adb:1236:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1237:31: info: analyzing call to "Command_80" in context
+p_ring_buffer.adb:1237:31: info: in inlined body at line 725
+p_ring_buffer.adb:1237:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1238:31: info: analyzing call to "Command_81" in context
+p_ring_buffer.adb:1238:31: info: in inlined body at line 734
+p_ring_buffer.adb:1238:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1239:31: info: analyzing call to "Command_82" in context
+p_ring_buffer.adb:1239:31: info: in inlined body at line 743
+p_ring_buffer.adb:1239:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1240:31: info: analyzing call to "Command_83" in context
+p_ring_buffer.adb:1240:31: info: in inlined body at line 752
+p_ring_buffer.adb:1240:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1241:31: info: analyzing call to "Command_84" in context
+p_ring_buffer.adb:1241:31: info: in inlined body at line 761
+p_ring_buffer.adb:1241:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1242:31: info: analyzing call to "Command_85" in context
+p_ring_buffer.adb:1242:31: info: in inlined body at line 770
+p_ring_buffer.adb:1242:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1243:31: info: analyzing call to "Command_86" in context
+p_ring_buffer.adb:1243:31: info: in inlined body at line 779
+p_ring_buffer.adb:1243:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1244:31: info: analyzing call to "Command_87" in context
+p_ring_buffer.adb:1244:31: info: in inlined body at line 788
+p_ring_buffer.adb:1244:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1245:31: info: analyzing call to "Command_88" in context
+p_ring_buffer.adb:1245:31: info: in inlined body at line 797
+p_ring_buffer.adb:1245:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1246:31: info: analyzing call to "Command_89" in context
+p_ring_buffer.adb:1246:31: info: in inlined body at line 806
+p_ring_buffer.adb:1246:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1247:31: info: analyzing call to "Command_90" in context
+p_ring_buffer.adb:1247:31: info: in inlined body at line 815
+p_ring_buffer.adb:1247:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1248:31: info: analyzing call to "Command_91" in context
+p_ring_buffer.adb:1248:31: info: in inlined body at line 824
+p_ring_buffer.adb:1248:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1249:31: info: analyzing call to "Command_92" in context
+p_ring_buffer.adb:1249:31: info: in inlined body at line 833
+p_ring_buffer.adb:1249:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1250:31: info: analyzing call to "Command_93" in context
+p_ring_buffer.adb:1250:31: info: in inlined body at line 842
+p_ring_buffer.adb:1250:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1251:31: info: analyzing call to "Command_94" in context
+p_ring_buffer.adb:1251:31: info: in inlined body at line 851
+p_ring_buffer.adb:1251:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1252:31: info: analyzing call to "Command_95" in context
+p_ring_buffer.adb:1252:31: info: in inlined body at line 860
+p_ring_buffer.adb:1252:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1253:31: info: analyzing call to "Command_96" in context
+p_ring_buffer.adb:1253:31: info: in inlined body at line 869
+p_ring_buffer.adb:1253:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1254:31: info: analyzing call to "Command_97" in context
+p_ring_buffer.adb:1254:31: info: in inlined body at line 878
+p_ring_buffer.adb:1254:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1255:31: info: analyzing call to "Command_98" in context
+p_ring_buffer.adb:1255:31: info: in inlined body at line 887
+p_ring_buffer.adb:1255:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1256:31: info: analyzing call to "Command_99" in context
+p_ring_buffer.adb:1256:31: info: in inlined body at line 896
+p_ring_buffer.adb:1256:31: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1257:32: info: analyzing call to "Command_100" in context
+p_ring_buffer.adb:1257:32: info: in inlined body at line 905
+p_ring_buffer.adb:1257:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1258:32: info: analyzing call to "Command_101" in context
+p_ring_buffer.adb:1258:32: info: in inlined body at line 914
+p_ring_buffer.adb:1258:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1259:32: info: analyzing call to "Command_102" in context
+p_ring_buffer.adb:1259:32: info: in inlined body at line 923
+p_ring_buffer.adb:1259:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1260:32: info: analyzing call to "Command_103" in context
+p_ring_buffer.adb:1260:32: info: in inlined body at line 932
+p_ring_buffer.adb:1260:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1261:32: info: analyzing call to "Command_104" in context
+p_ring_buffer.adb:1261:32: info: in inlined body at line 941
+p_ring_buffer.adb:1261:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1262:32: info: analyzing call to "Command_105" in context
+p_ring_buffer.adb:1262:32: info: in inlined body at line 950
+p_ring_buffer.adb:1262:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1263:32: info: analyzing call to "Command_106" in context
+p_ring_buffer.adb:1263:32: info: in inlined body at line 959
+p_ring_buffer.adb:1263:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1264:32: info: analyzing call to "Command_107" in context
+p_ring_buffer.adb:1264:32: info: in inlined body at line 968
+p_ring_buffer.adb:1264:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1265:32: info: analyzing call to "Command_108" in context
+p_ring_buffer.adb:1265:32: info: in inlined body at line 977
+p_ring_buffer.adb:1265:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1266:32: info: analyzing call to "Command_109" in context
+p_ring_buffer.adb:1266:32: info: in inlined body at line 986
+p_ring_buffer.adb:1266:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1267:32: info: analyzing call to "Command_110" in context
+p_ring_buffer.adb:1267:32: info: in inlined body at line 995
+p_ring_buffer.adb:1267:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1268:32: info: analyzing call to "Command_111" in context
+p_ring_buffer.adb:1268:32: info: in inlined body at line 1004
+p_ring_buffer.adb:1268:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1269:32: info: analyzing call to "Command_112" in context
+p_ring_buffer.adb:1269:32: info: in inlined body at line 1013
+p_ring_buffer.adb:1269:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1270:32: info: analyzing call to "Command_113" in context
+p_ring_buffer.adb:1270:32: info: in inlined body at line 1022
+p_ring_buffer.adb:1270:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1271:32: info: analyzing call to "Command_114" in context
+p_ring_buffer.adb:1271:32: info: in inlined body at line 1031
+p_ring_buffer.adb:1271:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1272:32: info: analyzing call to "Command_115" in context
+p_ring_buffer.adb:1272:32: info: in inlined body at line 1040
+p_ring_buffer.adb:1272:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1273:32: info: analyzing call to "Command_116" in context
+p_ring_buffer.adb:1273:32: info: in inlined body at line 1049
+p_ring_buffer.adb:1273:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1274:32: info: analyzing call to "Command_117" in context
+p_ring_buffer.adb:1274:32: info: in inlined body at line 1058
+p_ring_buffer.adb:1274:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1275:32: info: analyzing call to "Command_118" in context
+p_ring_buffer.adb:1275:32: info: in inlined body at line 1067
+p_ring_buffer.adb:1275:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1276:32: info: analyzing call to "Command_119" in context
+p_ring_buffer.adb:1276:32: info: in inlined body at line 1076
+p_ring_buffer.adb:1276:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1277:32: info: analyzing call to "Command_120" in context
+p_ring_buffer.adb:1277:32: info: in inlined body at line 1085
+p_ring_buffer.adb:1277:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1278:32: info: analyzing call to "Command_121" in context
+p_ring_buffer.adb:1278:32: info: in inlined body at line 1094
+p_ring_buffer.adb:1278:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1279:32: info: analyzing call to "Command_122" in context
+p_ring_buffer.adb:1279:32: info: in inlined body at line 1103
+p_ring_buffer.adb:1279:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1280:32: info: analyzing call to "Command_123" in context
+p_ring_buffer.adb:1280:32: info: in inlined body at line 1112
+p_ring_buffer.adb:1280:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1281:32: info: analyzing call to "Command_124" in context
+p_ring_buffer.adb:1281:32: info: in inlined body at line 1121
+p_ring_buffer.adb:1281:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1282:32: info: analyzing call to "Command_125" in context
+p_ring_buffer.adb:1282:32: info: in inlined body at line 1130
+p_ring_buffer.adb:1282:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1283:32: info: analyzing call to "Command_126" in context
+p_ring_buffer.adb:1283:32: info: in inlined body at line 1139
+p_ring_buffer.adb:1283:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.adb:1284:32: info: analyzing call to "Command_127" in context
+p_ring_buffer.adb:1284:32: info: in inlined body at line 1148
+p_ring_buffer.adb:1284:32: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_ring_buffer.ads:3:25: warning: "Values" is not modified, could be IN

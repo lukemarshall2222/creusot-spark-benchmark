@@ -1,0 +1,8 @@
+Change: CR-BS-SUBRANGE
+Task: T1-BINARY-SEARCH
+Tool representation: gnatprove
+Language: SPARK Ada
+Tool-neutral requirement: Search only a validated half-open bounded subrange.
+Patch boundary: update the reference operation, numbered Tool contract, clause map, shared positive vectors, clause-targeted wrong implementation, and affected workload input.
+Sequencing: apply to the immediately preceding approved task version.
+Verification: automatic proof and shared deterministic vectors; no interactive proof or escape hatch.

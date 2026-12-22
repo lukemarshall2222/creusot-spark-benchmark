@@ -1,0 +1,12 @@
+{
+  "schema_version": "study-corpus-task-v1",
+  "task_id": "T4-RING-BUFFER",
+  "version": "1.0.0",
+  "track": 4,
+  "property_levels": [
+    "aorte"
+  ],
+  "reference_solutions_only": true,
+  "interactive_proof": "forbidden",
+  "study_authored_escape_hatches": "forbidden"
+}

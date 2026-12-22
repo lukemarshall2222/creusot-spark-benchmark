@@ -1,0 +1,47 @@
+{
+  "schema_version": "study-clause-map-v1",
+  "task_id": "T7-SHARED-COUNTER",
+  "task_version": "1.0.0",
+  "entries": [
+    {
+      "neutral_clause_id": "SC-1",
+      "kind": "precondition",
+      "spark_clause_ids": [
+        "SPARK-SC-1"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-SC-1"
+      ]
+    },
+    {
+      "neutral_clause_id": "SC-2",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-SC-2"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-SC-2"
+      ]
+    },
+    {
+      "neutral_clause_id": "SC-3",
+      "kind": "functional",
+      "spark_clause_ids": [
+        "SPARK-SC-3"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-SC-3"
+      ]
+    },
+    {
+      "neutral_clause_id": "SC-4",
+      "kind": "termination",
+      "spark_clause_ids": [
+        "SPARK-SC-4"
+      ],
+      "creusot_clause_ids": [
+        "CREUSOT-SC-4"
+      ]
+    }
+  ]
+}

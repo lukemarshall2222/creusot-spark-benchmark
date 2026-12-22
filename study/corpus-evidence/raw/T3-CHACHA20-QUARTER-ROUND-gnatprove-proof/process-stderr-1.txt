@@ -1,0 +1,10 @@
+p_chacha20_quarter_round.adb:4:114: medium: range check might fail
+p_chacha20_quarter_round.adb:4:156: medium: range check might fail
+p_chacha20_quarter_round.adb:4:202: medium: range check might fail
+p_chacha20_quarter_round.adb:4:248: medium: range check might fail
+p_chacha20_quarter_round.adb:4:348: warning: unused assignment
+p_chacha20_quarter_round.adb:4:362: warning: unused assignment
+p_chacha20_quarter_round.adb:4:374: warning: unused assignment
+p_chacha20_quarter_round.ads:3:25: warning: "Values" is not modified, could be IN
+p_chacha20_quarter_round.ads:3:52: warning: unused variable "Parameter"
+p_chacha20_quarter_round.ads:5:19: medium: postcondition might fail

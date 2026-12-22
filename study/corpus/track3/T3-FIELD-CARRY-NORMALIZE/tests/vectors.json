@@ -1,0 +1,1 @@
+{"schema_version":"study-shared-vectors-v1","task_id":"T3-FIELD-CARRY-NORMALIZE","vectors":[{"parameter":16,"values":[255,1],"vector_id":"V-1"},{"parameter":16,"values":[0],"vector_id":"V-2"},{"parameter":16,"values":[31,31],"vector_id":"V-3"}]}

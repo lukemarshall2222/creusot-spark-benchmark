@@ -1,0 +1,8 @@
+Change: CR-PARSE-PLUS
+Task: T3-BOUNDED-INTEGER-PARSE
+Tool representation: gnatprove
+Language: SPARK Ada
+Tool-neutral requirement: Permit one leading plus sign.
+Patch boundary: update the reference operation, numbered Tool contract, clause map, shared positive vectors, clause-targeted wrong implementation, and affected workload input.
+Sequencing: apply to the immediately preceding approved task version.
+Verification: automatic proof and shared deterministic vectors; no interactive proof or escape hatch.

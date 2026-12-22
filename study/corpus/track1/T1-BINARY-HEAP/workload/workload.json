@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":8,"values":[9,5,7]},{"parameter":4,"values":[]},{"parameter":6,"values":[5]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T1-BINARY-HEAP"}

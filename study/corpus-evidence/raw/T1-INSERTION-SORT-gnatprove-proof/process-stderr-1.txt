@@ -1,0 +1,7 @@
+p_insertion_sort.adb:4:29: medium: overflow check might fail, cannot prove upper bound for Values'First + 1
+p_insertion_sort.adb:4:48: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_insertion_sort.adb:6:79: medium: array index check might fail
+p_insertion_sort.adb:6:95: medium: array index check might fail
+p_insertion_sort.adb:10:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_insertion_sort.adb:10:64: medium: overflow check might fail, cannot prove lower bound for Result + Long_Long_Integer (Values (I))
+p_insertion_sort.ads:3:52: warning: unused variable "Parameter"

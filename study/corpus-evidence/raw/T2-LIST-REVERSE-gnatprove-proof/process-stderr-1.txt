@@ -1,0 +1,5 @@
+p_list_reverse.adb:4:147: medium: array index check might fail
+p_list_reverse.adb:4:173: medium: array index check might fail
+p_list_reverse.adb:5:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_list_reverse.adb:5:64: medium: overflow check might fail, cannot prove lower bound for Result + Long_Long_Integer (I - Values'First + 1) * Long_Long_Integer (Values (I))
+p_list_reverse.ads:3:52: warning: unused variable "Parameter"

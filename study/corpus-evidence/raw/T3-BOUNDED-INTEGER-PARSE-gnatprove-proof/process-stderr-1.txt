@@ -1,0 +1,5 @@
+p_bounded_integer_parse.adb:4:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_bounded_integer_parse.adb:4:129: medium: overflow check might fail, cannot prove lower bound for Result * 10
+p_bounded_integer_parse.adb:4:134: medium: overflow check might fail, cannot prove upper bound for Result * 10 + Long_Long_Integer (Values (I) - 48)
+p_bounded_integer_parse.ads:3:25: warning: "Values" is not modified, could be IN
+p_bounded_integer_parse.ads:3:52: warning: unused variable "Parameter"

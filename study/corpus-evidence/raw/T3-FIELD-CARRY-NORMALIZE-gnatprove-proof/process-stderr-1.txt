@@ -1,0 +1,2 @@
+p_field_carry_normalize.adb:4:138: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_field_carry_normalize.adb:4:163: medium: overflow check might fail, cannot prove lower bound for Values (I) + Carry

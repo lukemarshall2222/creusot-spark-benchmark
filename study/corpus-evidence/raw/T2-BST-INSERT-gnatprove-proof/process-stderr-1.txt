@@ -1,0 +1,4 @@
+p_bst_insert.adb:4:147: medium: array index check might fail
+p_bst_insert.adb:4:163: medium: array index check might fail
+p_bst_insert.adb:5:42: info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+p_bst_insert.adb:5:64: medium: overflow check might fail, cannot prove lower bound for Result + Long_Long_Integer (Values (I))

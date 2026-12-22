@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":5,"values":[1]},{"parameter":7,"values":[1,2,3]},{"parameter":-2,"values":[0,0]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T2-RETURN-MUTABLE-REFERENCE"}

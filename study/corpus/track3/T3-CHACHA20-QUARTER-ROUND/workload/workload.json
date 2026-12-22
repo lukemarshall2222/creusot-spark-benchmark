@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[286331153,16909060,2609737539,19088743]},{"parameter":0,"values":[0,0,0,0]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T3-CHACHA20-QUARTER-ROUND"}

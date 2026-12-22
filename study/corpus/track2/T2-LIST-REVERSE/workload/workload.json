@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[]},{"parameter":0,"values":[1]},{"parameter":0,"values":[1,2,3]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T2-LIST-REVERSE"}

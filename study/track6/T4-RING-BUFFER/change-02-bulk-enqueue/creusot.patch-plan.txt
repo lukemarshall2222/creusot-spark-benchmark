@@ -1,0 +1,8 @@
+Change: CR-RING-BULK
+Task: T4-RING-BUFFER
+Tool representation: creusot
+Language: safe Rust with Creusot contracts
+Tool-neutral requirement: Add atomic bounded bulk enqueue.
+Patch boundary: update the reference operation, numbered Tool contract, clause map, shared positive vectors, clause-targeted wrong implementation, and affected workload input.
+Sequencing: apply to the immediately preceding approved task version.
+Verification: automatic proof and shared deterministic vectors; no interactive proof or escape hatch.

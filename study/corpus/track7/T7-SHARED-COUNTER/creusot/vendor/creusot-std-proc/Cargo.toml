@@ -1,0 +1,19 @@
+[package]
+name = "creusot-std-proc"
+version = "0.16.0"
+edition = "2024"
+publish = false
+
+[lib]
+proc-macro = true
+
+[features]
+creusot = ["creusot-deps", "proc-macro2/span-locations"]
+creusot-deps = ["dep:uuid", "dep:pearlite-syn"]
+
+[dependencies]
+quote = "1.0"
+uuid = { version = "1.28.0", path = "../uuid", features = ["v4"], optional = true }
+pearlite-syn = { version = "0.16.0", path = "../pearlite-syn", features = ["full"], optional = true }
+syn = { version = "2.0.81", features = ["parsing", "full", "visit", "visit-mut"] }
+proc-macro2 = { version = "1.0" }

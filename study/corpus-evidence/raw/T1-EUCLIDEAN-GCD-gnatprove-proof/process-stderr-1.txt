@@ -1,0 +1,4 @@
+p_euclidean_gcd.adb:4:57: medium: overflow check might fail, cannot prove upper bound for abs Values (Values'First)
+p_euclidean_gcd.adb:4:134: medium: overflow check might fail, cannot prove upper bound for abs Values (Values'First + 1)
+p_euclidean_gcd.ads:3:25: warning: "Values" is not modified, could be IN
+p_euclidean_gcd.ads:3:52: warning: unused variable "Parameter"

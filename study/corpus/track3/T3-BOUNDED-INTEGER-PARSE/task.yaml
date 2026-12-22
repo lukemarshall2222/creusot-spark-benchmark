@@ -1,0 +1,13 @@
+{
+  "schema_version": "study-corpus-task-v1",
+  "task_id": "T3-BOUNDED-INTEGER-PARSE",
+  "version": "1.0.0",
+  "track": 3,
+  "property_levels": [
+    "aorte",
+    "functional-correctness"
+  ],
+  "reference_solutions_only": true,
+  "interactive_proof": "forbidden",
+  "study_authored_escape_hatches": "forbidden"
+}

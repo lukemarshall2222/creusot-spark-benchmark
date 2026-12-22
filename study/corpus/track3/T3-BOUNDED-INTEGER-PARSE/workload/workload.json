@@ -1,0 +1,1 @@
+{"deterministic":true,"inputs":[{"parameter":0,"values":[49,50,51]},{"parameter":0,"values":[48]},{"parameter":0,"values":[57,57,57]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T3-BOUNDED-INTEGER-PARSE"}
