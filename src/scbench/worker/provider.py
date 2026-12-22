@@ -190,7 +190,10 @@ class PodmanMachineProvider:
             guest_architecture = architecture.stdout.strip()
             if not guest_kernel or not guest_architecture:
                 raise LocalWorkerProviderError("running Podman machine did not report guest identity")
-            normalized = "amd64" if guest_architecture == "x86_64" else guest_architecture
+            normalized = {
+                "x86_64": "amd64",
+                "aarch64": "arm64",
+            }.get(guest_architecture, guest_architecture)
             platforms.add(f"linux/{normalized}")
             rosetta = payload.get("Rosetta")
             if rosetta is True and normalized == "arm64":

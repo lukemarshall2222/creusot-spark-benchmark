@@ -527,6 +527,18 @@ class ControllerWorkerClient:
             EvidenceRequest(binding=self._next_binding(plan)), self.controller_peer
         )
         self._verify_worker(response.worker_identity, plan.assigned_worker_identity)
+        key = str(plan.worker_execution_id)
+        if key not in self._known_plans:
+            persisted = self.operations.get_dispatch(plan.worker_execution_id.root)
+            recovered = ExecutionPlan.from_canonical_bytes(
+                persisted.canonical_plan_bytes,
+                Hash.from_hex(persisted.plan_hash),
+            )
+            if recovered.plan_hash != plan.plan_hash or recovered != plan:
+                raise WorkerProtocolError(
+                    "persisted dispatch plan differs from the evidence request plan"
+                )
+            self._known_plans[key] = recovered
         return verify_evidence_manifest(
             response.manifest,
             authenticated_worker_identity=self.authenticated_worker_peer.identity,

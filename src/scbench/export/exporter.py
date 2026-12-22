@@ -161,7 +161,9 @@ def _run_fields(payload: Mapping[str, Any], arms: Mapping[str, str], *, refused:
         "task_id": _scalar_or_marker(task.get("task_id"), reason="task-not-recorded"),
         "task_version": _scalar_or_marker(task.get("version"), reason="task-version-not-recorded"),
         "participant_id": _scalar_or_marker(participant_id, reason="not-participant-requested"),
-        "experimental_condition": condition,
+        "experimental_condition": _scalar_or_marker(
+            condition, reason="experimental-condition-not-recorded"
+        ),
         "property_level": _scalar_or_marker(payload.get("property_level", request.get("property_level")), reason="property-level-not-recorded"),
         "arm": _scalar_or_marker(arms.get(str(participant_id)), reason="participant-arm-not-recorded"),
         "exclusion_reason_codes": reasons,

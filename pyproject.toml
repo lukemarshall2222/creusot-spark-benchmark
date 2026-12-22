@@ -43,4 +43,6 @@ markers = [
   "postgres: requires a disposable PostgreSQL database",
   "containers: requires pinned OCI container images",
   "linux_host: requires a scored Linux host",
+  "podman_machine: requires an approved macOS Podman machine integration environment",
+  "remote_worker: exercises the ephemeral authenticated remote-worker transport",
 ]

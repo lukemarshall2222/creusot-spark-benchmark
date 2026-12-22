@@ -84,6 +84,12 @@ _OPERATIONS: dict[str, tuple[type[BaseModel], type[BaseModel], str]] = {
 }
 
 
+def _wire_bytes(message: BaseModel) -> bytes:
+    """Serialize wire models after Pydantic normalizes sets and tagged values."""
+
+    return canonical_payload_bytes(message.model_dump(mode="json"))
+
+
 class SocketWorkerServiceEndpoint:
     """Serve one request on an already authenticated TLS or Unix connection."""
 
@@ -99,7 +105,7 @@ class SocketWorkerServiceEndpoint:
             raise ValueError(f"unknown worker protocol operation {operation!r}") from error
         request = _parse_exact(request_model, payload)
         response = getattr(self.service, method_name)(request, self.authenticated_peer)
-        send_frame(connection, operation, canonical_payload_bytes(response))
+        send_frame(connection, operation, _wire_bytes(response))
 
 
 class SocketWorkerTransport:
@@ -115,7 +121,7 @@ class SocketWorkerTransport:
 
     def _call(self, operation: str, request: BaseModel, response_model: type[T]) -> T:
         with self.socket_factory() as connection:
-            send_frame(connection, operation, canonical_payload_bytes(request))
+            send_frame(connection, operation, _wire_bytes(request))
             response_operation, payload = receive_frame(connection)
         if response_operation != operation:
             raise ValueError("worker response operation does not match request")

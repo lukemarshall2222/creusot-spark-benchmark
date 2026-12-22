@@ -22,11 +22,24 @@ def _missing_prerequisites() -> tuple[str, ...]:
     return tuple(missing)
 
 
+TASK29_E2E_FILES = {
+    "test_negative_scenarios.py",
+    "test_reproduction_scenarios.py",
+    "test_track_scenarios.py",
+}
+
+
 def _is_e2e_item(item: pytest.Item) -> bool:
+    """Select only Task 29's external-container scenarios.
+
+    Task 35's fake-worker macOS scenario is intentionally self-contained and
+    must not inherit Task 29's PostgreSQL, image, or scored-Linux prerequisites.
+    """
     try:
-        return Path(str(item.path)).is_relative_to(Path(__file__).parent)
+        path = Path(str(item.path))
+        return path.is_relative_to(Path(__file__).parent) and path.name in TASK29_E2E_FILES
     except (AttributeError, ValueError):
-        return str(item.path).startswith(str(Path(__file__).parent))
+        return Path(str(item.path)).name in TASK29_E2E_FILES
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
