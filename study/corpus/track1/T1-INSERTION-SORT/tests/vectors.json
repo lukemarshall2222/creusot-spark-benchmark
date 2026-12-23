@@ -1,1 +1,10 @@
-{"schema_version":"study-shared-vectors-v1","task_id":"T1-INSERTION-SORT","vectors":[{"parameter":0,"values":[],"vector_id":"V-1"},{"parameter":6,"values":[3,1,2],"vector_id":"V-2"},{"parameter":3,"values":[2,2,-1],"vector_id":"V-3"}]}
+{
+  "schema_version": "study-shared-vectors-v2",
+  "task_id": "T1-INSERTION-SORT",
+  "vectors": [
+    {"vector_id":"IS-V1","input":[],"expected":{"values":[],"length":0}},
+    {"vector_id":"IS-V2","input":[3,1,2],"expected":{"values":[1,2,3],"length":3}},
+    {"vector_id":"IS-V3","input":[2,2,-1],"expected":{"values":[-1,2,2],"length":3}},
+    {"vector_id":"IS-V4","input":[5,4,3,2,1],"expected":{"values":[1,2,3,4,5],"length":5}}
+  ]
+}

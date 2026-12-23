@@ -1,1 +1,13 @@
-pub fn reference(v:&[i32],p:i32)->i64{v.iter().map(|x|*x as i64).sum::<i64>()+p as i64}
+pub fn push_reserved(values: &mut [i32], item: i32) -> i32 {
+    let mut index = values.len() - 1;
+    values[index] = item;
+    while index > 0 {
+        let parent = (index - 1) / 2;
+        if values[parent] >= values[index] {
+            break;
+        }
+        values.swap(parent, index);
+        index = parent;
+    }
+    values[0]
+}

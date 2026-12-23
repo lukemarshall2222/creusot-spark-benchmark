@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Mapping, Sequence
 
 from scbench.adapters.evidence import (
     ClockType,
@@ -20,8 +20,8 @@ from scbench.adapters.evidence import (
     ProofCacheEvidence,
     ProofCacheLocationEvidence,
     ProofMeans,
-    ResourceValue,
     ResolvedSolver,
+    ResourceValue,
     RootGoal,
     SolverAttempt,
     SolverAttemptNode,
@@ -35,7 +35,6 @@ from scbench.adapters.gnatprove.common import contract_hash, provenance
 from scbench.adapters.gnatprove.parsers import ParsedGnatproveArtifacts
 from scbench.core import (
     EvidenceRef,
-    GoalCategory,
     GoalOutcome,
     Hash,
     InteractiveLabel,
@@ -189,7 +188,14 @@ def normalize_parsed(
     run_status = RunStatus.COMPLETED if context.process_exit_status in context.normal_exit_statuses else RunStatus.TOOL_ERROR
     complete = run_status == RunStatus.COMPLETED and not issues and roots and all(goal.outcome.value.state == "value" for goal in roots)
     if complete:
-        all_proved = all(goal.outcome.value.value == GoalOutcome.PROVED for goal in roots)
+        all_proved = (
+            all(goal.outcome.value.value == GoalOutcome.PROVED for goal in roots)
+            and not any(goal.justified for goal in parsed.goals)
+            and not any(check.justified for check in parsed.flow_checks)
+            and not parsed.justifications
+            and (parsed.summary_justified_checks or 0) == 0
+            and (parsed.summary_unproved_checks or 0) == 0
+        )
         all_checks = all(check.result.value.value == "passed" for check in checks)
         task_value = Unavailable.with_value(TaskOutcome.FULLY_VERIFIED if all_proved and all_checks else TaskOutcome.PARTIALLY_VERIFIED)
     else:

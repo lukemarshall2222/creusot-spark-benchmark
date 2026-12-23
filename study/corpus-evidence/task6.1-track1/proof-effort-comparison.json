@@ -1,0 +1,136 @@
+{
+  "schema_version": "task6.1-track1-proof-effort-comparison-v1",
+  "task_id": "T1-EUCLIDEAN-GCD",
+  "scope": "functional-correctness preservation proof",
+  "measurement_policy": {
+    "counts_are_source_observations": true,
+    "annotation_lines_include_contract_variant_invariant_and_explicit_proof_statement_lines": true,
+    "blank_comment_and_executable_algorithm_lines_excluded": true,
+    "claim_scope": "This is an empirical task-specific comparison and is not a universal claim about either tool."
+  },
+  "sources": {
+    "creusot": {
+      "path": "study/corpus/track1/T1-EUCLIDEAN-GCD/creusot/src/lib.rs",
+      "sha256": "44aa4def277ed8a7945aad35a58c79d0df3793b59b9a78b28474a94c4c8a37c5"
+    },
+    "spark_spec": {
+      "path": "study/corpus/track1/T1-EUCLIDEAN-GCD/spark/src/p_euclidean_gcd.ads",
+      "sha256": "e896f6fded53e6f48a985269b265a3f16c7b406d4d25166a3c783a20f7d04557"
+    },
+    "spark_body": {
+      "path": "study/corpus/track1/T1-EUCLIDEAN-GCD/spark/src/p_euclidean_gcd.adb",
+      "sha256": "530ea18f62dc18b67e19ad4569e7df312f0f700a6937f4efc128f327db0b9f5e"
+    }
+  },
+  "counts": {
+    "creusot": {
+      "model_functions": 2,
+      "helper_lemmas": 0,
+      "loop_invariants": 2,
+      "variants": 2,
+      "explicit_assertions": 2,
+      "annotation_lines": 25,
+      "locations": {
+        "recursive_model_contract": "creusot/src/lib.rs:17-26",
+        "minimal_explicit_assertions": ["creusot/src/lib.rs:32-37", "creusot/src/lib.rs:38-43"],
+        "loop_annotations": "creusot/src/lib.rs:60-62"
+      }
+    },
+    "spark": {
+      "model_functions": 3,
+      "helper_lemmas": 2,
+      "loop_invariants": 2,
+      "variants": 2,
+      "explicit_assertions": 6,
+      "annotation_lines": 59,
+      "locations": {
+        "helper_contracts": ["spark/src/p_euclidean_gcd.ads:18-26", "spark/src/p_euclidean_gcd.ads:28-38"],
+        "recursive_model_contract": "spark/src/p_euclidean_gcd.ads:40-52",
+        "explicit_assertions": ["spark/src/p_euclidean_gcd.adb:8-11", "spark/src/p_euclidean_gcd.adb:13-17", "spark/src/p_euclidean_gcd.adb:21-25", "spark/src/p_euclidean_gcd.adb:51", "spark/src/p_euclidean_gcd.adb:53", "spark/src/p_euclidean_gcd.adb:54-56"],
+        "loop_annotations": ["spark/src/p_euclidean_gcd.adb:57-61", "spark/src/p_euclidean_gcd.adb:72-73"]
+      }
+    }
+  },
+  "observed_comparison": "For this GCD task and pinned configuration, SPARK required more measured source proof effort than Creusot: 59 versus 25 annotation lines, two versus zero helper lemmas, and six versus two explicit assertions. No Creusot disadvantage is claimed.",
+  "remove_one_minimization": [
+    {
+      "tool": "creusot",
+      "candidate": "standalone Euclidean division identity",
+      "removed_source_sha256": "e4603404eba914c079538ca08c6c88479aa24839738dc395ee56e105ccdc70af",
+      "result_sha256": "6219a52c6d390b05748c76940b436e7d36e54c51aa2557451faf3b7b8fdad551",
+      "plan_hash": "253df525a9b24ad8350acf90a3559fa5421ca31f2a639c0f45f2a5287ca549e9",
+      "outcome": "proof-succeeded",
+      "retained": false
+    },
+    {
+      "tool": "creusot",
+      "candidate": "forward quotient identity",
+      "removed_source_sha256": "f5696f58ee2dc38a5745d5542c19afcf21297cb70e8545636ed74d7ab1cb4a1d",
+      "result_sha256": "f8f4f5b94be3427f360b75a4df6a364cc3f55ae8aada0cf98f73c9c5cd954d31",
+      "plan_hash": "9cfa979fac60457314ba092259578aab79929b82062fed7272cc8346bd9b08b0",
+      "outcome": "proof-failed",
+      "retained": true
+    },
+    {
+      "tool": "creusot",
+      "candidate": "reverse quotient identity",
+      "removed_source_sha256": "f302ccb57b8bdd076c68f6a499c8425d1cdbc1cf8beb663bf7a65409d859fdb8",
+      "result_sha256": "2321832d345a9edbcabdae46093d8e0d6f2d37337ae9430d1410fb73c276f290",
+      "plan_hash": "7515dab2fb5991936afd7edaec35b643256d3032997f502da9f46a58c3dd876d",
+      "outcome": "proof-failed",
+      "retained": true
+    },
+    {
+      "tool": "creusot",
+      "candidate": "forward common-divisor preservation assertion",
+      "removed_source_sha256": "88f8135c49715c496c49c5c5c631478e6788ac443b7fe067013548cfdbe0e3dd",
+      "result_sha256": "e65ef19837f65b3caf34a879e5978016282ba5fa6d02e0b97bc9c08014a6abde",
+      "plan_hash": "656116e975a153d497c9d42ad15fd79f13b986a9e2c1aecfc2e625e484f67950",
+      "outcome": "proof-succeeded",
+      "retained": false
+    },
+    {
+      "tool": "creusot",
+      "candidate": "reverse common-divisor preservation assertion",
+      "removed_source_sha256": "44aa4def277ed8a7945aad35a58c79d0df3793b59b9a78b28474a94c4c8a37c5",
+      "result_sha256": "4f2704bab4b738f9a414116cce78a2b08fbb6c662d0b3e254aba79ea3ac21b84",
+      "plan_hash": "e76496d279b2b76dc47bcd51089456e3bcdeb23888c0351532037788c3ccbdb8",
+      "outcome": "proof-succeeded",
+      "retained": false
+    }
+  ],
+  "spark_incremental_necessity_evidence": [
+    {
+      "source_sha256": "23ab35bd8729aaaea5bf34254a2c9fc7e875d7d5bec24a432607b6a257d092ed",
+      "result_sha256": "2c76fa736204e7a5c0cddfc2cf4249de377cfeef3b31f36199b50cb5e61207d1",
+      "plan_hash": "89eaf30f792aff403c9ae0287463086e3fb5182879c32589b017c46f8cc128ef",
+      "outcome": "two-unproved-obligations",
+      "finding": "The generic common-divisor helper alone did not establish candidate divisibility or the greatest-divisor result."
+    },
+    {
+      "source_sha256": "07066b400f96b83bddae6e0d71c662755efee62dbcb87b3e10f76009ded4d649",
+      "result_sha256": "0abf9f67b34e4fee86953354b16d2cb6039be53305574821432d57f63d851824",
+      "plan_hash": "891535a4b042abd63fb1342aea9080700f7fcad31a8cc4bb5a8d3c50912b14a6",
+      "outcome": "one-unproved-obligation",
+      "finding": "Universal helper assertions without the finite induction loop did not establish the greatest-divisor quantifier."
+    }
+  ],
+  "final_proofs": {
+    "creusot": {
+      "result_path": "study/corpus-evidence/task6.1-track1/worker-results/T1-EUCLIDEAN-GCD-creusot-proof.json",
+      "result_sha256": "700aa13dbed08d73e666a695489712824010044605f324360e9a18042bcccbc5",
+      "status": "succeeded",
+      "cold_run": true,
+      "solvers": ["cvc5", "z3"]
+    },
+    "spark": {
+      "result_path": "study/corpus-evidence/task6.1-track1/worker-results/T1-EUCLIDEAN-GCD-gnatprove-proof-vectors.json",
+      "result_sha256": "62cb22b5c983f3e979d229b9bb5d35913713ecdd5f99c873e307f57ecf447b99",
+      "status": "succeeded",
+      "strict_unproved": 0,
+      "strict_justified": 0,
+      "cold_run": true,
+      "solvers": ["cvc5", "z3"]
+    }
+  }
+}

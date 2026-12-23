@@ -1,0 +1,26 @@
+=========================
+Summary of SPARK analysis
+=========================
+----------------------------------------------------------------------------------------------------------
+SPARK Analysis results        Total       Flow                              Provers   Justified   Unproved
+----------------------------------------------------------------------------------------------------------
+Data Dependencies                 .          .                                    .           .          .
+Flow Dependencies                 .          .                                    .           .          .
+Initialization                    .          .                                    .           .          .
+Non-Aliasing                      .          .                                    .           .          .
+Run-time Checks                   4          .                             4 (CVC5)           .          .
+Assertions                        8          .                             8 (CVC5)           .          .
+Functional Contracts              2          .    1 (CVC5 50%, Trivial 13%, Z3 38%)           .          1
+LSP Verification                  .          .                                    .           .          .
+Termination                       6          4                             2 (CVC5)           .          .
+Concurrency                       .          .                                    .           .          .
+----------------------------------------------------------------------------------------------------------
+Total                            20    4 (20%)                             15 (75%)           .     1 (5%)
+max steps used for successful proof: 962
+========================
+Detailed analysis report
+========================
+Analyzed 2 units
+in unit p_euclidean_gcd, 5 subprograms and packages out of 5 analyzed
+  P_Euclidean_Gcd.Gcd_Model at p_euclidean_gcd.ads:16 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and not proved, 2 checks out of 3 proved
+  P_Euclidean_Gcd.Euclidean_Gcd at p_euclidean_gcd.ads:24 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (6 checks)

@@ -1,1 +1,12 @@
-{"schema_version":"study-shared-vectors-v1","task_id":"T1-EUCLIDEAN-GCD","vectors":[{"parameter":0,"values":[48,18],"vector_id":"V-1"},{"parameter":0,"values":[0,7],"vector_id":"V-2"},{"parameter":0,"values":[13,13],"vector_id":"V-3"}]}
+{
+  "schema_version": "study-shared-vectors-v2",
+  "task_id": "T1-EUCLIDEAN-GCD",
+  "vectors": [
+    {"vector_id":"EG-V1","input":{"left":48,"right":18},"expected":6},
+    {"vector_id":"EG-V2","input":{"left":0,"right":7},"expected":7},
+    {"vector_id":"EG-V3","input":{"left":7,"right":0},"expected":7},
+    {"vector_id":"EG-V4","input":{"left":0,"right":0},"expected":0},
+    {"vector_id":"EG-V5","input":{"left":270,"right":192},"expected":6},
+    {"vector_id":"EG-V6","input":{"left":2147483647,"right":65535},"expected":1}
+  ]
+}

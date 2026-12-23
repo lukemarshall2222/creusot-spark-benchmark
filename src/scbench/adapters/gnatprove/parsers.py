@@ -12,9 +12,10 @@ import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from scbench.core import AttemptResult, GoalCategory, GoalOutcome, SourceLocation
 
@@ -176,6 +177,9 @@ class ParsedGnatproveArtifacts:
     parsed_spark: bool
     outcome_mapping_version: str
     category_mapping_version: str
+    summary_total_checks: int | None = None
+    summary_justified_checks: int | None = None
+    summary_unproved_checks: int | None = None
 
 
 def _safe_repo_path(value: str) -> str:
@@ -313,6 +317,16 @@ def _record_from_fields(
     ), None, justification, issue
 
 
+def _summary_count(value: str) -> int:
+    stripped = value.strip()
+    if stripped == ".":
+        return 0
+    match = re.match(r"(?P<count>[0-9]+)\b", stripped)
+    if match is None:
+        raise ValueError(f"invalid GNATprove summary count {value!r}")
+    return int(match.group("count"))
+
+
 def parse_gnatprove_out(
     payload: str | bytes,
     *,
@@ -324,9 +338,22 @@ def parse_gnatprove_out(
     checks: list[ParsedFlowCheck] = []
     justifications: list[ParsedJustification] = []
     issues: list[ParserIssue] = []
-    aggregate = re.compile(r"\bJustified\s*[:|]\s*(?P<count>[0-9]+)\b", re.I)
+    summary_total_checks: int | None = None
+    summary_justified_checks: int | None = None
+    summary_unproved_checks: int | None = None
+    aggregate = re.compile(r"\bJustified\s*[:|]\s*(?P<count>[0-9]+)\b", re.IGNORECASE)
     for line_number, line in enumerate(text.splitlines(), 1):
-        match = _DIAGNOSTIC.match(line.strip())
+        stripped = line.strip()
+        summary_columns = re.split(r"\s{2,}", stripped)
+        if summary_columns and summary_columns[0].casefold() == "total" and len(summary_columns) == 6:
+            try:
+                summary_total_checks = _summary_count(summary_columns[1])
+                summary_justified_checks = _summary_count(summary_columns[4])
+                summary_unproved_checks = _summary_count(summary_columns[5])
+            except ValueError as error:
+                issues.append(ParserIssue(artifact, "malformed-summary-total", f"line {line_number}: {error}"))
+            continue
+        match = _DIAGNOSTIC.match(stripped)
         if match:
             try:
                 goal, check, justification, issue = _record_from_fields(
@@ -358,7 +385,7 @@ def parse_gnatprove_out(
                 source_artifact=artifact,
             ))
         elif re.match(
-            r"^\s*[A-Za-z][A-Za-z0-9_.]*\s+at\s+[^:]+:[0-9]+\s+flow analyzed\s+\([^)]*\)\s+and proved\s+\([0-9]+ checks?\)\s*$",
+            r"^\s*[A-Za-z][A-Za-z0-9_.]*\s+at\s+[^:]+:[0-9]+\s+flow analyzed\s+\([^)]*\)\s+and\s+(?:proved\s+\([0-9]+ checks?\)|not proved,\s+[0-9]+ checks? out of [0-9]+ proved)\s*$",
             line,
             re.IGNORECASE,
         ):
@@ -374,6 +401,9 @@ def parse_gnatprove_out(
         justifications=tuple(justifications), solver_inputs=(), issues=tuple(issues),
         parsed_spark=False, outcome_mapping_version=mappings.outcome_mapping_version,
         category_mapping_version=mappings.category_mapping_version,
+        summary_total_checks=summary_total_checks,
+        summary_justified_checks=summary_justified_checks,
+        summary_unproved_checks=summary_unproved_checks,
     )
 
 
@@ -588,10 +618,19 @@ def merge_parsed_artifacts(parts: Sequence[ParsedGnatproveArtifacts]) -> ParsedG
     parsed_spark = False
     outcome_version = "unknown"
     category_version = "unknown"
+    summary_total_checks: int | None = None
+    summary_justified_checks: int | None = None
+    summary_unproved_checks: int | None = None
     for part in parts:
         outcome_version = part.outcome_mapping_version
         category_version = part.category_mapping_version
         parsed_spark = parsed_spark or part.parsed_spark
+        if part.summary_total_checks is not None:
+            summary_total_checks = part.summary_total_checks
+        if part.summary_justified_checks is not None:
+            summary_justified_checks = part.summary_justified_checks
+        if part.summary_unproved_checks is not None:
+            summary_unproved_checks = part.summary_unproved_checks
         for goal in part.goals:
             key = (goal.location.repo_path, goal.location.line, goal.location.column, goal.native_id or goal.label)
             prior = goals.get(key)
@@ -619,6 +658,7 @@ def merge_parsed_artifacts(parts: Sequence[ParsedGnatproveArtifacts]) -> ParsedG
     return ParsedGnatproveArtifacts(
         tuple(goals.values()), tuple(checks.values()), tuple(transformations), tuple(justifications),
         tuple(solver_inputs), tuple(issues), parsed_spark, outcome_version, category_version,
+        summary_total_checks, summary_justified_checks, summary_unproved_checks,
     )
 
 

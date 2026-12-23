@@ -1,47 +1,24 @@
-{
-  "schema_version": "study-clause-map-v1",
-  "task_id": "T1-INSERTION-SORT",
-  "task_version": "1.0.0",
-  "entries": [
-    {
-      "neutral_clause_id": "IS-1",
-      "kind": "precondition",
-      "spark_clause_ids": [
-        "SPARK-IS-1"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-IS-1"
-      ]
-    },
-    {
-      "neutral_clause_id": "IS-2",
-      "kind": "functional",
-      "spark_clause_ids": [
-        "SPARK-IS-2"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-IS-2"
-      ]
-    },
-    {
-      "neutral_clause_id": "IS-3",
-      "kind": "functional",
-      "spark_clause_ids": [
-        "SPARK-IS-3"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-IS-3"
-      ]
-    },
-    {
-      "neutral_clause_id": "IS-4",
-      "kind": "termination",
-      "spark_clause_ids": [
-        "SPARK-IS-4"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-IS-4"
-      ]
-    }
-  ]
-}
+schema_version: study-clause-map-v1
+task_id: T1-INSERTION-SORT
+task_version: 1.1.0
+entries:
+  - neutral_clause_id: IS-1
+    kind: precondition
+    spark_clause_ids: [SPARK-IS-BOUNDS]
+    creusot_clause_ids: [CREUSOT-IS-BOUNDS]
+  - neutral_clause_id: IS-2
+    kind: representation
+    spark_clause_ids: [SPARK-IS-LENGTH]
+    creusot_clause_ids: [CREUSOT-IS-LENGTH]
+  - neutral_clause_id: IS-3
+    kind: functional
+    spark_clause_ids: [SPARK-IS-SORTED]
+    creusot_clause_ids: [CREUSOT-IS-SORTED]
+  - neutral_clause_id: IS-4
+    kind: functional
+    spark_clause_ids: [SPARK-IS-MULTISET]
+    creusot_clause_ids: [CREUSOT-IS-MULTISET]
+  - neutral_clause_id: IS-5
+    kind: termination
+    spark_clause_ids: [SPARK-IS-TERMINATION]
+    creusot_clause_ids: [CREUSOT-IS-TERMINATION]

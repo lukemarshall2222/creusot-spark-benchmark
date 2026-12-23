@@ -1,1 +1,1 @@
-{"deterministic":true,"inputs":[{"parameter":8,"values":[9,5,7]},{"parameter":4,"values":[]},{"parameter":6,"values":[5]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T1-BINARY-HEAP"}
+{"schema_version":"study-workload-v2","task_id":"T1-BINARY-HEAP","operation":"push_reserved","deterministic":true,"iterations":1000,"inputs":[{"values":[9,5,7,0],"item":8,"expected":{"values":[9,8,7,5],"root":9}},{"values":[5,3,4,0],"item":6,"expected":{"values":[6,5,4,3],"root":6}},{"values":[10,9,8,7,6,5,4,0],"item":3,"expected":{"values":[10,9,8,7,6,5,4,3],"root":10}}]}

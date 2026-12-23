@@ -4,14 +4,16 @@ import json
 from pathlib import Path
 
 from scbench.adapters.gnatprove import (
+    GnatproveNormalizationContext,
     attach_session_and_inputs,
     discover_solver_inputs,
     merge_parsed_artifacts,
+    normalize_parsed,
     parse_gnatprove_out,
     parse_sarif,
     parse_why3_session,
 )
-from scbench.core import AttemptResult, GoalCategory, GoalOutcome
+from scbench.core import AttemptResult, GoalCategory, GoalOutcome, TaskOutcome
 
 FIXTURES = Path(__file__).parent / "gnatprove" / "parser-contract"
 REAL_FIXTURES = Path(__file__).parents[2] / "study" / "real-tools" / "fixtures" / "actual"
@@ -38,6 +40,36 @@ def test_real_162_summary_rows_are_not_malformed_goal_diagnostics() -> None:
 
     assert parsed.goals == ()
     assert parsed.issues == ()
+    assert parsed.summary_total_checks == 4
+    assert parsed.summary_justified_checks == 0
+    assert parsed.summary_unproved_checks == 0
+
+
+def test_real_task61_summary_rejects_exit_zero_with_unproved_obligations() -> None:
+    parsed = parse_gnatprove_out(
+        (FIXTURES / "real-162-task61-unproved.out").read_bytes(),
+        artifact="gnatprove.out",
+    )
+
+    assert parsed.issues == ()
+    assert parsed.summary_total_checks == 20
+    assert parsed.summary_justified_checks == 0
+    assert parsed.summary_unproved_checks == 1
+
+
+def test_justified_check_is_never_normalized_as_fully_verified() -> None:
+    parsed = parse_gnatprove_out("unit.ads:2: postcondition justified")
+    normalized = normalize_parsed(
+        parsed,
+        GnatproveNormalizationContext(
+            tool_version="16.2.0",
+            process_exit_status=0,
+            normal_exit_statuses=frozenset({0}),
+        ),
+    )
+
+    assert normalized.task_outcome.value.state == "value"
+    assert normalized.task_outcome.value.value == TaskOutcome.PARTIALLY_VERIFIED
 
 
 def test_representative_gnatprove_out_maps_every_required_status_category_and_justified() -> None:

@@ -1,1 +1,1 @@
-{"deterministic":true,"inputs":[{"parameter":0,"values":[48,18]},{"parameter":0,"values":[0,7]},{"parameter":0,"values":[13,13]}],"iterations":1000,"schema_version":"study-workload-v1","task_id":"T1-EUCLIDEAN-GCD"}
+{"schema_version":"study-workload-v2","task_id":"T1-EUCLIDEAN-GCD","operation":"euclidean_gcd","deterministic":true,"iterations":1000,"inputs":[{"left":48,"right":18,"expected":6},{"left":270,"right":192,"expected":6},{"left":2147483647,"right":65535,"expected":1},{"left":0,"right":0,"expected":0}]}

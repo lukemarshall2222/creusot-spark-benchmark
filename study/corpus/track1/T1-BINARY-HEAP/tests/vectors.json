@@ -1,1 +1,11 @@
-{"schema_version":"study-shared-vectors-v1","task_id":"T1-BINARY-HEAP","vectors":[{"parameter":8,"values":[9,5,7],"vector_id":"V-1"},{"parameter":4,"values":[],"vector_id":"V-2"},{"parameter":6,"values":[5],"vector_id":"V-3"}]}
+{
+  "schema_version": "study-shared-vectors-v2",
+  "task_id": "T1-BINARY-HEAP",
+  "operation": "push_reserved",
+  "vectors": [
+    {"vector_id":"BH-V1","input":{"values":[9,5,7,0],"item":8},"expected":{"length":4,"max_heap":true,"contents":[9,5,7,8],"root":9}},
+    {"vector_id":"BH-V2","input":{"values":[0],"item":4},"expected":{"length":1,"max_heap":true,"contents":[4],"root":4}},
+    {"vector_id":"BH-V3","input":{"values":[5,3,4,0],"item":6},"expected":{"length":4,"max_heap":true,"contents":[5,3,4,6],"root":6}},
+    {"vector_id":"BH-V4","input":{"values":[10,9,8,7,6,5,4,0],"item":3},"expected":{"length":8,"max_heap":true,"contents":[10,9,8,7,6,5,4,3],"root":10}}
+  ]
+}

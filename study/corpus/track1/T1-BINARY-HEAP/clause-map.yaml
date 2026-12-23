@@ -1,47 +1,28 @@
-{
-  "schema_version": "study-clause-map-v1",
-  "task_id": "T1-BINARY-HEAP",
-  "task_version": "1.0.0",
-  "entries": [
-    {
-      "neutral_clause_id": "BH-1",
-      "kind": "precondition",
-      "spark_clause_ids": [
-        "SPARK-BH-1"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-BH-1"
-      ]
-    },
-    {
-      "neutral_clause_id": "BH-2",
-      "kind": "functional",
-      "spark_clause_ids": [
-        "SPARK-BH-2"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-BH-2"
-      ]
-    },
-    {
-      "neutral_clause_id": "BH-3",
-      "kind": "functional",
-      "spark_clause_ids": [
-        "SPARK-BH-3"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-BH-3"
-      ]
-    },
-    {
-      "neutral_clause_id": "BH-4",
-      "kind": "termination",
-      "spark_clause_ids": [
-        "SPARK-BH-4"
-      ],
-      "creusot_clause_ids": [
-        "CREUSOT-BH-4"
-      ]
-    }
-  ]
-}
+schema_version: study-clause-map-v1
+task_id: T1-BINARY-HEAP
+task_version: 1.1.0
+entries:
+  - neutral_clause_id: BH-1
+    kind: precondition
+    spark_clause_ids: [SPARK-BH-INPUT]
+    creusot_clause_ids: [CREUSOT-BH-INPUT]
+  - neutral_clause_id: BH-2
+    kind: representation
+    spark_clause_ids: [SPARK-BH-LENGTH]
+    creusot_clause_ids: [CREUSOT-BH-LENGTH]
+  - neutral_clause_id: BH-3
+    kind: functional
+    spark_clause_ids: [SPARK-BH-ORDER]
+    creusot_clause_ids: [CREUSOT-BH-ORDER]
+  - neutral_clause_id: BH-4
+    kind: functional
+    spark_clause_ids: [SPARK-BH-CONTENTS]
+    creusot_clause_ids: [CREUSOT-BH-CONTENTS]
+  - neutral_clause_id: BH-5
+    kind: functional
+    spark_clause_ids: [SPARK-BH-RESULT]
+    creusot_clause_ids: [CREUSOT-BH-RESULT]
+  - neutral_clause_id: BH-6
+    kind: termination
+    spark_clause_ids: [SPARK-BH-TERMINATION]
+    creusot_clause_ids: [CREUSOT-BH-TERMINATION]
