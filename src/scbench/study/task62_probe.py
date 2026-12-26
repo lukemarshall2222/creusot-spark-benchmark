@@ -115,10 +115,14 @@ def scenarios() -> tuple[Scenario, ...]:
     for task_id in TRACK1:
         sources = _spark_sources("track1", task_id)
         slug = _slug(task_id)
-        executable = "/work/bin/vector_checks" if task_id == "T1-BINARY-SEARCH" else "/work/obj/vector_checks"
+        frozen = task_id == "T1-BINARY-SEARCH"
+        executable = "/work/bin/vector_checks" if frozen else "/work/obj/vector_checks"
+        # The Task 5 project file is frozen and declares no Main, so the main
+        # unit is named on the command line instead of editing the project.
+        build = ("gprbuild", "-p", "-P", f"/work/{slug}.gpr", *(("vector_checks.adb",) if frozen else ()))
         result.append(Scenario(
             f"{task_id}-ada-compiler-vectors", task_id, "ada-compiler", "compiler-regression-vectors", "pass",
-            (executable,), sources, (("gprbuild", "-p", "-P", f"/work/{slug}.gpr"),),
+            (executable,), sources, (build,),
         ))
     for task_id in TRACK2:
         slug, unit = _slug(task_id), _unit(task_id)
