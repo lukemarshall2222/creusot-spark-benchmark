@@ -1,0 +1,18 @@
+[package]
+name = "t3-chacha20-quarter-round-creusot"
+version = "1.0.0"
+edition = "2024"
+publish = false
+[features]
+default = ["verification"]
+verification = ["dep:creusot-std"]
+executable = []
+[dependencies]
+creusot-std = { path = "vendor/creusot-std", features = ["nightly"], optional = true }
+[lib]
+name = "t3_chacha20_quarter_round_creusot"
+path = "src/lib.rs"
+[[bin]]
+name = "t3-chacha20-quarter-round-driver"
+path = "src/main.rs"
+required-features = ["executable"]

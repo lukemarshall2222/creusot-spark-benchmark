@@ -1,7 +1,17 @@
 package body P_List_Reverse with SPARK_Mode is
-   procedure Reference (Values : in out Int_Array; Parameter : Integer; Result : out Long_Long_Integer) is
+   procedure Reverse_List (Head : in out List_Access) is
+      Previous : List_Access := null;
+      Current  : List_Access := Head;
+      Following : List_Access;
    begin
-      if Values'Length > 1 then declare L : Integer := Values'First; R : Integer := Values'Last; T : Integer; begin while L < R loop T := Values (L); Values (L) := Values (R); Values (R) := T; L := L + 1; R := R - 1; end loop; end; end if;
-      Result := 0; for I in Values'Range loop Result := Result + Long_Long_Integer (I - Values'First + 1) * Long_Long_Integer (Values (I)); end loop;
-   end Reference;
+      Head := null;
+      while Current /= null loop
+         pragma Loop_Variant (Decreases => Length (Current)); -- SPARK-LR-4 / LR-4
+         Following := Current.Next;
+         Current.Next := Previous;
+         Previous := Current;
+         Current := Following;
+      end loop;
+      Head := Previous;
+   end Reverse_List;
 end P_List_Reverse;

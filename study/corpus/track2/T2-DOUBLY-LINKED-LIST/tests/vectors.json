@@ -1,1 +1,1 @@
-{"schema_version":"study-shared-vectors-v1","task_id":"T2-DOUBLY-LINKED-LIST","vectors":[{"parameter":1,"values":[],"vector_id":"V-1"},{"parameter":2,"values":[1],"vector_id":"V-2"},{"parameter":3,"values":[1,2],"vector_id":"V-3"}]}
+{"schema_version":"study-shared-vectors-v1","task_id":"T2-DOUBLY-LINKED-LIST","vectors":[{"vector_id":"DLL-V1","append":[1,2,3],"expected_forward":[1,2,3],"expected_backward":[3,2,1]}]}

@@ -1,8 +1,18 @@
 with P_Bst_Insert;
 procedure Vector_Checks with SPARK_Mode is
-   Values : P_Bst_Insert.Int_Array (0 .. 2) := (3, 1, 2);
-   Result : Long_Long_Integer;
+   use P_Bst_Insert;
+   Root : Tree_Access := null;
 begin
-   P_Bst_Insert.Reference (Values, 4, Result);
-   pragma Assert (Result in Long_Long_Integer'Range);
+   Insert (Root, 4);
+   Insert (Root, 2);
+   Insert (Root, 6);
+   Insert (Root, 1);
+   Insert (Root, 3);
+   Insert (Root, 5);
+   Insert (Root, 7);
+   pragma Assert (Is_BST (Root));
+   pragma Assert (Contains (Root, 1) and then Contains (Root, 4) and then Contains (Root, 7));
+   pragma Assert (not Contains (Root, 0) and then not Contains (Root, 8));
+   Insert (Root, 4);
+   pragma Assert (Is_BST (Root));
 end Vector_Checks;

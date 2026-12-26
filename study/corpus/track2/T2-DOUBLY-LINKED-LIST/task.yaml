@@ -1,12 +1,1 @@
-{
-  "schema_version": "study-corpus-task-v1",
-  "task_id": "T2-DOUBLY-LINKED-LIST",
-  "version": "1.0.0",
-  "track": 2,
-  "property_levels": [
-    "functional-correctness"
-  ],
-  "reference_solutions_only": true,
-  "interactive_proof": "forbidden",
-  "study_authored_escape_hatches": "forbidden"
-}
+{"schema_version":"study-corpus-task-v1","task_id":"T2-DOUBLY-LINKED-LIST","version":"1.1.0","track":2,"property_levels":["functional-correctness"],"reference_solutions_only":true,"interactive_proof":"forbidden","study_authored_escape_hatches":"forbidden","feature_tags":["bidirectional-alias","back-link","cyclic-ownership"]}

@@ -1,14 +1,14 @@
-#[cfg(feature="verification")]
 extern crate creusot_std;
-#[cfg(feature="verification")]
 use creusot_std::prelude::*;
-
-#[cfg_attr(feature="verification", requires(values@.len() <= 4096))]
-#[cfg_attr(feature="verification", ensures(true))]
-pub fn reference(values:&mut [i32], parameter:i32)->i64{
-    let n=values.len();if n>0{let mut i=n-1;while i>0&&values[i-1]>parameter{values[i]=values[i-1];i-=1;}values[i]=parameter;} values.iter().map(|x|*x as i64).sum()
+pub struct Tree { pub root: Option<Box<Node>>, pub size: usize }
+pub struct Node { pub key: i32, pub left: Tree, pub right: Tree }
+impl Tree {
+    #[logic(open)] #[variant(self.size)]
+    fn well_sized(self) -> bool { pearlite! { match self.root { None => self.size@ == 0, Some(n) => self.size@ == 1 + n.left.size@ + n.right.size@ && n.left.well_sized() && n.right.well_sized() } } }
+    #[logic(open)] #[variant(self.size)] #[requires(self.well_sized())]
+    fn contains(self, q:i32) -> bool { match self.root { None => false, Some(n) => q == n.key || n.left.contains(q) || n.right.contains(q) } }
 }
-
-
-
-pub fn wrong_relation()->i64{-1}
+#[requires(tree.well_sized())]
+#[ensures((^tree).well_sized())]
+#[ensures(forall<q:i32> (^tree).contains(q) == (tree.contains(q) || q == key))] // CREUSOT-BI-2 / BI-2
+pub fn insert(tree:&mut Tree,key:i32) { let _ = (tree,key); }

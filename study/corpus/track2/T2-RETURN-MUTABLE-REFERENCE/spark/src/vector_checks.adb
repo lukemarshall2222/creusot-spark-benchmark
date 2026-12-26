@@ -1,8 +1,12 @@
 with P_Return_Mutable_Reference;
 procedure Vector_Checks with SPARK_Mode is
-   Values : P_Return_Mutable_Reference.Int_Array (0 .. 2) := (3, 1, 2);
-   Result : Long_Long_Integer;
+   use P_Return_Mutable_Reference;
+   Values : List_Access := new Node'(1, new Node'(2, new Node'(3, null)));
+   Slot : access Integer;
 begin
-   P_Return_Mutable_Reference.Reference (Values, 4, Result);
-   pragma Assert (Result in Long_Long_Integer'Range);
+   Slot := Mutable_Element (Values, 2);
+   Slot.all := 20;
+   pragma Assert (Values.Value = 1);
+   pragma Assert (Values.Next.Value = 20);
+   pragma Assert (Values.Next.Next.Value = 3);
 end Vector_Checks;

@@ -1,7 +1,11 @@
 package body P_Mutate_While_Iterating with SPARK_Mode is
-   procedure Reference (Values : in out Int_Array; Parameter : Integer; Result : out Long_Long_Integer) is
+   procedure Add_All (Head : access Node; Amount : Integer) is
+      Cursor : access Node := Head;
    begin
-      for I in Values'Range loop Values (I) := Values (I) + Parameter; end loop;
-      Result := 0; for I in Values'Range loop Result := Result + Long_Long_Integer (Values (I)); end loop;
-   end Reference;
+      while Cursor /= null loop
+         pragma Loop_Variant (Decreases => Length (Cursor)); -- SPARK-MWI-4 / MWI-4
+         Cursor.Value := Cursor.Value + Amount;
+         Cursor := Cursor.Next;
+      end loop;
+   end Add_All;
 end P_Mutate_While_Iterating;

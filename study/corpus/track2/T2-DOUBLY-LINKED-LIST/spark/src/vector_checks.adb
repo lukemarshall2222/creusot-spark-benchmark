@@ -1,8 +1,12 @@
 with P_Doubly_Linked_List;
 procedure Vector_Checks with SPARK_Mode is
-   Values : P_Doubly_Linked_List.Int_Array (0 .. 2) := (3, 1, 2);
-   Result : Long_Long_Integer;
+   use P_Doubly_Linked_List;
+   Values : List := Empty;
 begin
-   P_Doubly_Linked_List.Reference (Values, 4, Result);
-   pragma Assert (Result in Long_Long_Integer'Range);
+   Append (Values, 1);
+   Append (Values, 2);
+   pragma Assert (Values.Head.Value = 1);
+   pragma Assert (Values.Tail.Value = 2);
+   pragma Assert (Values.Head.Next = Values.Tail);
+   pragma Assert (Values.Tail.Prev = Values.Head);
 end Vector_Checks;

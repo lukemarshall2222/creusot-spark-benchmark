@@ -1,14 +1,10 @@
-#[cfg(feature="verification")]
+#![feature(deref_patterns)]
 extern crate creusot_std;
-#[cfg(feature="verification")]
 use creusot_std::prelude::*;
-
-#[cfg_attr(feature="verification", requires(values@.len() <= 4096))]
-#[cfg_attr(feature="verification", ensures(true))]
-pub fn reference(values:&mut [i32], parameter:i32)->i64{
-    let mut l=0usize;let mut r=values.len();while l<r{r-=1;if l<r{values.swap(l,r);}l+=1;} values.iter().enumerate().map(|(i,x)|(i as i64+1)*(*x as i64)).sum()
-}
-
-
-
-pub fn wrong_relation()->i64{-1}
+use std::mem::replace;
+pub enum List { Nil, Cons(Box<(i32, List)>) }
+use List::*;
+#[logic(open(self))]
+pub fn rev_append(input: List, suffix: List) -> List { match input { Nil => suffix, Cons(deref!((value, tail))) => rev_append(tail, Cons(Box::new((value, suffix)))) } }
+#[ensures(^list == rev_append(*list, Nil))] // CREUSOT-LR-3 / LR-3
+pub fn reverse(list: &mut List) { let head = replace(list, Nil); if let Cons(node) = head { *list = node.1; } }

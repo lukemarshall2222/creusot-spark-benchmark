@@ -1,0 +1,18 @@
+[package]
+name = "t4-ring-buffer-creusot"
+version = "1.0.0"
+edition = "2024"
+publish = false
+[features]
+default = ["verification"]
+verification = ["dep:creusot-std"]
+executable = []
+[dependencies]
+creusot-std = { path = "vendor/creusot-std", features = ["nightly"], optional = true }
+[lib]
+name = "t4_ring_buffer_creusot"
+path = "src/lib.rs"
+[[bin]]
+name = "t4-ring-buffer-driver"
+path = "src/main.rs"
+required-features = ["executable"]

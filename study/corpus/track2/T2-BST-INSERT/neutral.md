@@ -1,6 +1,6 @@
 # T2-BST-INSERT neutral specification
 
-- **BI-1 (bounded input):** Every input length, index, and scalar lies in the declared bounded machine domain.
-- **BI-2 (reference behavior):** Insert one key into a bounded search-tree arena while preserving search order.
-- **BI-3 (representation invariant):** The output preserves the task representation invariant and the operation-specific element relation.
-- **BI-4 (automatic safety):** All loops terminate and every arithmetic, indexing, and state transition is free of run-time error.
+- **BI-1 (owned search tree):** The input is a finite acyclic uniquely owned binary tree of at most 4,096 nodes whose keys satisfy strict binary-search ordering.
+- **BI-2 (contents update):** After insertion, membership is exactly old membership union the inserted key; inserting an existing key leaves membership unchanged.
+- **BI-3 (ordering and mutable path):** Strict binary-search ordering is preserved and mutation follows only the unique mutable left-or-right access path selected by key comparisons.
+- **BI-4 (automatic safety and termination):** Every access is live and unique, allocation is owned by the resulting tree, and recursion terminates on a strict subtree.

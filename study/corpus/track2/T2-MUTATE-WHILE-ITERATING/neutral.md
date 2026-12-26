@@ -1,6 +1,6 @@
 # T2-MUTATE-WHILE-ITERATING neutral specification
 
-- **MWI-1 (bounded input):** Every input length, index, and scalar lies in the declared bounded machine domain.
-- **MWI-2 (reference behavior):** Mutate each list element exactly once during one traversal.
-- **MWI-3 (representation invariant):** The output preserves the task representation invariant and the operation-specific element relation.
-- **MWI-4 (automatic safety):** All loops terminate and every arithmetic, indexing, and state transition is free of run-time error.
+- **MWI-1 (bounded mutation):** The collection has at most 4,096 elements and adding the requested delta to every input element is within the signed 32-bit domain.
+- **MWI-2 (exact final contents):** At completion, element `i` equals input element `i` plus the delta for every valid index.
+- **MWI-3 (iteration and borrow discipline):** The traversal yields every element exactly once through a unique mutable borrow, changes no collection length or order, and retains no borrow across another mutation.
+- **MWI-4 (automatic safety and termination):** Arithmetic cannot overflow, each yielded reference is live and unique, and the finite traversal terminates.

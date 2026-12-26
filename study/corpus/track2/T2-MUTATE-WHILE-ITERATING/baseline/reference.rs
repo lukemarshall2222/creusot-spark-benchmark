@@ -1,1 +1,5 @@
-pub fn reference(v:&[i32],p:i32)->i64{v.iter().map(|x|*x as i64).sum::<i64>()+p as i64}
+pub fn add_during_iteration(values: &mut Vec<i32>, delta: i32) {
+    for value in values.iter_mut() {
+        *value += delta;
+    }
+}

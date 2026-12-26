@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1.7
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG GNAT_VERSION
+ARG GNAT_ARCHIVE_SHA256
+ARG GPRBUILD_VERSION
+ARG GPRBUILD_ARCHIVE_SHA256
+ARG LIBC6_DEV_SHA256
+ARG LIBC_DEV_BIN_SHA256
+ARG LINUX_LIBC_DEV_SHA256
+ARG LIBCRYPT_DEV_SHA256
+ARG RPCSVC_PROTO_SHA256
+RUN --mount=type=secret,id=libc6_dev,required=true \
+    --mount=type=secret,id=libc_dev_bin,required=true \
+    --mount=type=secret,id=linux_libc_dev,required=true \
+    --mount=type=secret,id=libcrypt_dev,required=true \
+    --mount=type=secret,id=rpcsvc_proto,required=true \
+    printf '%s  %s\n' "${LIBC6_DEV_SHA256}" /run/secrets/libc6_dev | sha256sum --check --strict && \
+    printf '%s  %s\n' "${LIBC_DEV_BIN_SHA256}" /run/secrets/libc_dev_bin | sha256sum --check --strict && \
+    printf '%s  %s\n' "${LINUX_LIBC_DEV_SHA256}" /run/secrets/linux_libc_dev | sha256sum --check --strict && \
+    printf '%s  %s\n' "${LIBCRYPT_DEV_SHA256}" /run/secrets/libcrypt_dev | sha256sum --check --strict && \
+    printf '%s  %s\n' "${RPCSVC_PROTO_SHA256}" /run/secrets/rpcsvc_proto | sha256sum --check --strict && \
+    dpkg --install /run/secrets/libc_dev_bin /run/secrets/linux_libc_dev /run/secrets/libcrypt_dev /run/secrets/rpcsvc_proto /run/secrets/libc6_dev
+RUN --mount=type=secret,id=gnat_archive,required=true \
+    test -n "${GNAT_VERSION}" && test -n "${GNAT_ARCHIVE_SHA256}" && \
+    printf '%s  %s\n' "${GNAT_ARCHIVE_SHA256}" /run/secrets/gnat_archive | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/gnat && \
+    tar --extract --file=/run/secrets/gnat_archive --directory=/opt/scbench/gnat --strip-components=1 --no-same-owner
+RUN --mount=type=secret,id=gprbuild_archive,required=true \
+    test -n "${GPRBUILD_VERSION}" && test -n "${GPRBUILD_ARCHIVE_SHA256}" && \
+    printf '%s  %s\n' "${GPRBUILD_ARCHIVE_SHA256}" /run/secrets/gprbuild_archive | sha256sum --check --strict && \
+    mkdir -p /opt/scbench/gprbuild && \
+    tar --extract --file=/run/secrets/gprbuild_archive --directory=/opt/scbench/gprbuild --strip-components=1 --no-same-owner
+ENV PATH="/opt/scbench/gnat/bin:/opt/scbench/gprbuild/bin:${PATH}" \
+    LIBRARY_PATH="/opt/scbench/gnat/lib64" \
+    LD_LIBRARY_PATH="/opt/scbench/gnat/lib64" \
+    LD_RUN_PATH="/opt/scbench/gnat/lib64"
+LABEL org.scbench.role="Ada compiler and executable-test environment" \
+      org.scbench.gnat.version="${GNAT_VERSION}" \
+      org.scbench.gprbuild.version="${GPRBUILD_VERSION}"
+RUN gnatmake --version && gprbuild --version && gcc -dumpfullversion && \
+    dpkg-query -W -f='${Package}=${Version}\n' libc6 libc6-dev libc-dev-bin linux-libc-dev libcrypt-dev rpcsvc-proto
