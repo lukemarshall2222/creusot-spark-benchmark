@@ -1,5 +1,214 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.4 Write property test for Task registration": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902155034
+    },
+    "3.5 Write property test for Task content hashing": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902155216
+    },
+    "3.6 Write property test for Task version retrieval": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902155491
+    },
+    "4.6 Write property test for append-only behavior": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902155841
+    },
+    "4.7 Write property test for record envelopes": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902156031
+    },
+    "4.8 Write property test for Correction folding": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902156836
+    },
+    "5.5 Write property test for artifact manifests": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902156883
+    },
+    "8.8 Write property test for Mutation conditions": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902156976
+    },
+    "8.9 Write property test for Assigned_Settings": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902157097
+    },
+    "9.4 Write property test for Solver identity acceptance": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902157592
+    },
+    "9.5 Write property test for driver bundle hashing": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902157706
+    },
+    "11.7 Write property test for Test_Vector result keys": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902158254
+    },
+    "11.8 Write property test for terminal records": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902158325
+    },
+    "11.9 Write property test for Proof_Cache state": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902158423
+    },
+    "13.10 Write property test for Task_Outcome classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902158696
+    },
+    "13.11 Write property test for goal identity": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902158908
+    },
+    "13.12 Write property test for goal categories": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902159350
+    },
+    "13.13 Write property test for Solver attribution": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902159419
+    },
+    "13.14 Write property test for encoding counts": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902160499
+    },
+    "13.15 Write property test for missing Solver_Inputs": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902160565
+    },
+    "13.16 Write property test for timing totals": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902160621
+    },
+    "14.7 Write property test for specification hashing": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902160722
+    },
+    "14.8 Write property test for line classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902160813
+    },
+    "15.6 Write property test for Sign_Off status": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902162916
+    },
+    "15.7 Write property test for Frozen_Specification association": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902163092
+    },
+    "15.8 Write property test for participant policies": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902165749
+    },
+    "15.9 Write property test for Expressibility judgments": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902165887
+    },
+    "16.7 Write property test for test outcomes and the test-vector gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902166043
+    },
+    "16.8 Write property test for Escape_Hatch matching and gates": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902166296
+    },
+    "16.9 Write property test for interactive-proof labeling": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902167580
+    },
+    "16.10 Write property test for headline eligibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902168736
+    },
+    "17.7 Write property test for Effort_Proxies": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902168907
+    },
+    "17.8 Write property test for Track-specific formulas": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902169101
+    },
+    "19.5 Write property test for Solver_Sweep completeness": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902169416
+    },
+    "20.8 Write property test for Mutation regeneration": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902171402
+    },
+    "20.9 Write property test for stability metrics": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902172742
+    },
+    "20.10 Write property test for control-replay comparability": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173222
+    },
+    "21.5 Write property test for Change_Request goal deltas": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173281
+    },
+    "21.6 Write property test for repair selection": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173427
+    },
+    "22.5 Write property test for performance samples": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173504
+    },
+    "22.6 Write property test for performance ratios": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173730
+    },
+    "23.7 Write property test for condition separation": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173846
+    },
+    "23.8 Write property test for report distributions": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902173932
+    },
+    "23.9 Write property test for the JSON round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902174369
+    },
+    "23.10 Write property test for CSV and JSON consistency": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902175400
+    },
+    "23.11 Write property test for atomic export publication": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902175646
+    },
+    "24.4 Write property test for reproduction planning": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902175808
+    },
+    "24.5 Write property test for reproduction comparison": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902175974
+    },
+    "31.6 Write Property 49 and focused macOS Controller unit tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902176047
+    },
+    "32.7 Write Property 50 and focused fake-worker tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902176091
+    },
+    "33.7 Write Properties 51 and 52 with focused comparability tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902176142
+    },
+    "34.6 Write Properties 53 and 54 with focused recovery/reproduction tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1797902176229
+    }
+  },
   "executionHistory": {
     "1. Set up the project skeleton and common value types": [
       {
@@ -86,6 +295,1857 @@
         "executionId": "f1607048-6baf-40f3-a2b5-6fd16925c017",
         "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
         "timestamp": 1797821502431
+      }
+    ],
+    "3. Implement the corpus registry and Task validation": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821759534
+      },
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821987615
+      }
+    ],
+    "3.1 Define the Task definition and TaskVersion models in `scbench/corpus/models.py`": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821976334
+      }
+    ],
+    "3.2 Implement Task validation that collects every error in `scbench/corpus/validation.py`": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821978415
+      }
+    ],
+    "3.3 Implement Task registration, content hashing and versioning in `scbench/corpus/registry.py`": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821981019
+      }
+    ],
+    "3.4 Write property test for Task registration": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821983180
+      }
+    ],
+    "3.5 Write property test for Task content hashing": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821985316
+      }
+    ],
+    "3.6 Write property test for Task version retrieval": [
+      {
+        "executionId": "0f6db20e-c4cc-4fd3-8ef8-ad9f330a39d9",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797821987558
+      }
+    ],
+    "4. Implement the append-only Results_Store and the operations schema": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822036454
+      },
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822392884
+      }
+    ],
+    "4.1 Create the PostgreSQL 18 schema and append procedure under `scbench/store/sql/`": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822372148
+      }
+    ],
+    "4.2 Create the mutable `operations` schema in `scbench/ops/`": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822374272
+      }
+    ],
+    "4.3 Implement the Results_Store client in `scbench/store/client.py`": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822377622
+      }
+    ],
+    "4.4 Implement Correction_Records and effective views in `scbench/store/corrections.py`": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822379799
+      }
+    ],
+    "4.5 Implement the integrity check in `scbench/store/integrity.py`": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822382382
+      }
+    ],
+    "4.6 Write property test for append-only behavior": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822385546
+      }
+    ],
+    "4.7 Write property test for record envelopes": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822387790
+      }
+    ],
+    "4.8 Write property test for Correction folding": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822390762
+      }
+    ],
+    "4.9 Write integration tests against a disposable PostgreSQL instance": [
+      {
+        "executionId": "f139097f-2fe4-48f3-96c0-6bbe1c18005c",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822392841
+      }
+    ],
+    "5. Implement the raw artifact archive and the detail objects": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797822806850
+      },
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823063132
+      }
+    ],
+    "5.1 Implement the content-addressed filesystem archive in `scbench/archive/fs.py`": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823051156
+      }
+    ],
+    "5.2 Implement the ArtifactManifest and the Expected_Artifact_List check in `scbench/archive/manifest.py`": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823053813
+      }
+    ],
+    "5.3 Implement Parquet detail objects in `scbench/archive/detail.py`": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823056057
+      }
+    ],
+    "5.4 Implement the S3-compatible archive backend in `scbench/archive/s3.py`": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823058280
+      }
+    ],
+    "5.5 Write property test for artifact manifests": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823061143
+      }
+    ],
+    "5.6 Write fault-injection tests for the archive backends and detail objects": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823063093
+      }
+    ],
+    "6. Checkpoint - Ensure store, operations schema and archive tests pass": [
+      {
+        "executionId": "3b66844f-2a5d-4d98-82ac-822a6dda39c2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823065353
+      }
+    ],
+    "7. Implement the adapter protocol and the fake adapter": [
+      {
+        "executionId": "668a7fda-e175-4e07-84f0-454e731510a3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823173554
+      },
+      {
+        "executionId": "668a7fda-e175-4e07-84f0-454e731510a3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823465029
+      }
+    ],
+    "7.1 Define the normalized evidence models in `scbench/adapters/evidence.py`": [
+      {
+        "executionId": "668a7fda-e175-4e07-84f0-454e731510a3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823460382
+      }
+    ],
+    "7.2 Define the adapter protocol and manifest registry in `scbench/adapters/protocol.py` and `scbench/adapters/registry.py`": [
+      {
+        "executionId": "668a7fda-e175-4e07-84f0-454e731510a3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823462745
+      }
+    ],
+    "7.3 Implement the fake adapter and fake probes in `scbench/adapters/fake/`": [
+      {
+        "executionId": "668a7fda-e175-4e07-84f0-454e731510a3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823465002
+      }
+    ],
+    "8. Implement Run models, Assigned_Settings and pre-start checks": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797823985248
+      },
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824812137
+      }
+    ],
+    "8.1 Define Run request, settings and record models in `scbench/run/models.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824761385
+      }
+    ],
+    "8.2 Implement Assigned_Settings resolution in `scbench/run/settings.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824769835
+      }
+    ],
+    "8.3 Implement the pre-start check engine in `scbench/run/prestart.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824778817
+      }
+    ],
+    "8.4 Implement request, corpus and configuration checks in `scbench/run/checks/request.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824781212
+      }
+    ],
+    "8.5 Implement condition-specific settings checks in `scbench/run/checks/conditions.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824790787
+      }
+    ],
+    "8.6 Implement the build-code policy check in `scbench/run/checks/build_policy.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824799743
+      }
+    ],
+    "8.7 Implement the Git identity policy in `scbench/repo/identity.py`": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824803138
+      }
+    ],
+    "8.8 Write property test for Mutation conditions": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824805750
+      }
+    ],
+    "8.9 Write property test for Assigned_Settings": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824808129
+      }
+    ],
+    "8.10 Write unit tests for every refusal reason": [
+      {
+        "executionId": "0574b7a9-0005-471e-8977-9e712f925c1a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797824811513
+      }
+    ],
+    "9. Implement the controlled Solver identity service": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825085327
+      },
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825405702
+      }
+    ],
+    "9.1 Implement Solver binary and runtime-closure resolution in `scbench/solvers/resolve.py`": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825389645
+      }
+    ],
+    "9.2 Implement Solver_Driver bundle hashing in `scbench/solvers/drivers.py`": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825392049
+      }
+    ],
+    "9.3 Implement the Solver identity check as a pre-start check in `scbench/solvers/identity.py`": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825399279
+      }
+    ],
+    "9.4 Write property test for Solver identity acceptance": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825402050
+      }
+    ],
+    "9.5 Write property test for driver bundle hashing": [
+      {
+        "executionId": "8befb099-0194-452f-8a5c-0f6bbc22b556",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825405665
+      }
+    ],
+    "10. Implement Controlled strategy execution": [
+      {
+        "executionId": "a86ac550-e659-4f44-a9aa-3ebfbe61c5e7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797825491123
+      },
+      {
+        "executionId": "a86ac550-e659-4f44-a9aa-3ebfbe61c5e7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797826123352
+      }
+    ],
+    "10.1 Implement the Controlled strategy mode registry in `scbench/strategy/modes.py`": [
+      {
+        "executionId": "a86ac550-e659-4f44-a9aa-3ebfbe61c5e7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797826111842
+      }
+    ],
+    "10.2 Implement declared and effective limit evaluation in `scbench/strategy/limits.py`": [
+      {
+        "executionId": "a86ac550-e659-4f44-a9aa-3ebfbe61c5e7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797826116622
+      }
+    ],
+    "10.3 Write unit tests for strategy selection and limit evaluation": [
+      {
+        "executionId": "a86ac550-e659-4f44-a9aa-3ebfbe61c5e7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797826121706
+      }
+    ],
+    "11. Implement the execution engine, process observation, proof-state control, Test_Vector runner and run orchestrator": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797826211466
+      },
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827575772
+      }
+    ],
+    "11.1 Implement the staged OCI execution engine in `scbench/execution/engine.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827548807
+      }
+    ],
+    "11.2 Implement platform and environment probes, their pre-start checks and the Environment_Record in `scbench/execution/probes.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827551338
+      }
+    ],
+    "11.3 Implement process observation in `scbench/execution/observe.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827559108
+      }
+    ],
+    "11.4 Implement the Proof_Cache and proof-state controller in `scbench/execution/cache.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827561528
+      }
+    ],
+    "11.5 Implement the Test_Vector runner in `scbench/execution/test_vectors.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827564349
+      }
+    ],
+    "11.6 Implement the run orchestrator in `scbench/run/orchestrator.py`": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827566710
+      }
+    ],
+    "11.7 Write property test for Test_Vector result keys": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827568912
+      }
+    ],
+    "11.8 Write property test for terminal records": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827571343
+      }
+    ],
+    "11.9 Write property test for Proof_Cache state": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827573650
+      }
+    ],
+    "11.10 Write integration tests for the run pipeline with the fake runtime": [
+      {
+        "executionId": "ab10071e-c504-42bc-be58-0d5fffba7917",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827575728
+      }
+    ],
+    "12. Checkpoint - Ensure the run pipeline passes with the fake adapter": [
+      {
+        "executionId": "281b10e0-d27e-487e-be6c-0fa2100b4143",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827671587
+      },
+      {
+        "executionId": "281b10e0-d27e-487e-be6c-0fa2100b4143",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827765769
+      }
+    ],
+    "13.1 Implement root-goal and check normalization in `goals.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797827847938
+      },
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828299052
+      }
+    ],
+    "13.2 Implement goal identity in `goal_identity.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828301316
+      }
+    ],
+    "13.3 Implement the Task_Outcome classifier in `outcome.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828304964
+      }
+    ],
+    "13.4 Implement goal counts, categories and split counts in `counts.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828307867
+      }
+    ],
+    "13.5 Implement Solver_Attempt normalization and attribution in `attempts.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828310160
+      }
+    ],
+    "13.6 Implement the timing collector in `timing.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828312609
+      }
+    ],
+    "13.7 Implement effective-settings verification in `effective_settings.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828314984
+      }
+    ],
+    "13.8 Implement encoding metrics in `encoding.py` and `smtlib.py`": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828319450
+      }
+    ],
+    "13.9 Wire the collectors into the orchestrator's normalize stage": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828322092
+      }
+    ],
+    "13.10 Write property test for Task_Outcome classification": [
+      {
+        "executionId": "8b6a3576-42d0-4413-ba4a-0553ec975904",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828324283
+      }
+    ],
+    "13.11 Write property test for goal identity": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828404108
+      },
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828717394
+      }
+    ],
+    "13.12 Write property test for goal categories": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828720581
+      }
+    ],
+    "13.13 Write property test for Solver attribution": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828722931
+      }
+    ],
+    "13.14 Write property test for encoding counts": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828726558
+      }
+    ],
+    "13.15 Write property test for missing Solver_Inputs": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828728990
+      }
+    ],
+    "13.16 Write property test for timing totals": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828731422
+      }
+    ],
+    "13.17 Write unit tests for collection failures and effective settings": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828733874
+      }
+    ],
+    "13. Implement collectors and normalizers in `scbench/collect/`": [
+      {
+        "executionId": "e57aabc3-7ab0-4105-8dc3-e4cdd90c76a0",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828733922
+      }
+    ],
+    "14. Implement source analysis in `scbench/source/`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797828787621
+      },
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830070118
+      }
+    ],
+    "14.1 Implement specification extraction and hashing in `spec.py`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830010816
+      }
+    ],
+    "14.2 Implement line classification in `lines.py`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830013196
+      }
+    ],
+    "14.3 Implement the Escape_Hatch inventory in `escape_hatches.py`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830016169
+      }
+    ],
+    "14.4 Implement the Tool-report cross-check in `escape_hatch_crosscheck.py`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830019260
+      }
+    ],
+    "14.5 Implement interactive-proof detection in `interactive.py`": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830053822
+      }
+    ],
+    "14.6 Wire source analysis into the pre-start checks and the orchestrator": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830056704
+      }
+    ],
+    "14.7 Write property test for specification hashing": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830059320
+      }
+    ],
+    "14.8 Write property test for line classification": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830062056
+      }
+    ],
+    "14.9 Write unit tests for source analysis edge cases": [
+      {
+        "executionId": "6973000a-d21a-43d2-8a10-d7fcde8a3828",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830069503
+      }
+    ],
+    "15. Implement protocol services": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797830247777
+      },
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832057842
+      }
+    ],
+    "15.1 Implement the Sign-off and Frozen_Specification service in `scbench/protocol/signoff.py`": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832021399
+      }
+    ],
+    "15.2 Implement Participant_Metadata in `scbench/protocol/participants.py`": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832038446
+      }
+    ],
+    "15.3 Implement assignments, the counterbalancing check and Order_Deviations in `scbench/protocol/assignment.py`": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832040866
+      }
+    ],
+    "15.4 Implement Pilot membership in `scbench/protocol/pilot.py`": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832043480
+      }
+    ],
+    "15.5 Implement the Expressibility and Coverage_Matrix service in `scbench/protocol/expressibility.py`": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832046092
+      }
+    ],
+    "15.6 Write property test for Sign_Off status": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832048664
+      }
+    ],
+    "15.7 Write property test for Frozen_Specification association": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832050936
+      }
+    ],
+    "15.8 Write property test for participant policies": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832053500
+      }
+    ],
+    "15.9 Write property test for Expressibility judgments": [
+      {
+        "executionId": "04331814-cb34-4a27-a120-608ae490d231",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832057746
+      }
+    ],
+    "16. Implement the gate engine and headline eligibility in `scbench/gates/`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797832558044
+      },
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833142589
+      }
+    ],
+    "16.1 Implement the gate framework in `engine.py`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833118463
+      }
+    ],
+    "16.2 Implement settings, environment, artifact and collection gates in `settings_gates.py`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833121742
+      }
+    ],
+    "16.3 Implement the test-vector gate in `test_gate.py`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833124363
+      }
+    ],
+    "16.4 Implement the interactive-proof and Escape_Hatch gates in `proof_gates.py`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833127098
+      }
+    ],
+    "16.5 Implement the protocol gates in `protocol_gates.py`": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833129699
+      }
+    ],
+    "16.6 Wire the gates into the orchestrator's gate stage": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833132272
+      }
+    ],
+    "16.7 Write property test for test outcomes and the test-vector gate": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833134848
+      }
+    ],
+    "16.8 Write property test for Escape_Hatch matching and gates": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833137277
+      }
+    ],
+    "16.9 Write property test for interactive-proof labeling": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833140300
+      }
+    ],
+    "16.10 Write property test for headline eligibility": [
+      {
+        "executionId": "85e915fd-b483-4264-8404-03fcb466dbb7",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833142540
+      }
+    ],
+    "17. Implement metric derivation in `scbench/metrics/`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833298628
+      },
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833831855
+      }
+    ],
+    "17.1 Implement the metric framework in `framework.py`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833811934
+      }
+    ],
+    "17.2 Implement Effort_Proxy derivation in `effort.py`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833814597
+      }
+    ],
+    "17.3 Implement Track 2 borrow-reasoning metrics in `track2.py`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833817130
+      }
+    ],
+    "17.4 Implement Track 3 per-level results in `track3.py`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833820241
+      }
+    ],
+    "17.5 Implement Track 4 metrics in `track4.py`": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833823711
+      }
+    ],
+    "17.6 Wire metric derivation into the orchestrator": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833826873
+      }
+    ],
+    "17.7 Write property test for Effort_Proxies": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833829202
+      }
+    ],
+    "17.8 Write property test for Track-specific formulas": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833831671
+      }
+    ],
+    "18. Checkpoint - Ensure collectors, source analysis, protocol services, gates and metrics pass": [
+      {
+        "executionId": "0097cb6c-1893-45ca-86a6-9603af43fcf8",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833834368
+      }
+    ],
+    "19. Implement Solver_Sweeps and attribution in `scbench/sweep/`": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797833919684
+      },
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834552268
+      }
+    ],
+    "19.1 Implement Tool-native sweep planning and merging in `native.py`": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834537712
+      }
+    ],
+    "19.2 Implement the Direct Solver Executor in `direct.py`": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834540434
+      }
+    ],
+    "19.3 Implement Unique_Solver_Counts and sweep completeness in `unique.py`": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834543336
+      }
+    ],
+    "19.4 Wire the Solver_Sweep run kind into the orchestrator": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834547126
+      }
+    ],
+    "19.5 Write property test for Solver_Sweep completeness": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834549709
+      }
+    ],
+    "19.6 Write unit tests for sweep merging": [
+      {
+        "executionId": "4bfd8b41-f309-428a-b1e2-70d221f013a2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834552214
+      }
+    ],
+    "20. Implement goal matching, Mutations, control replay and stability metrics": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797834651614
+      },
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835232666
+      }
+    ],
+    "20.1 Implement the goal matcher in `scbench/matching/matcher.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835201792
+      }
+    ],
+    "20.2 Implement solver-query-level Mutations in `scbench/mutation/query.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835204330
+      }
+    ],
+    "20.3 Implement source-level Mutations in `scbench/mutation/source.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835207384
+      }
+    ],
+    "20.4 Implement the control replay in `scbench/mutation/control.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835210225
+      }
+    ],
+    "20.5 Implement Mutation_Run planning and checks in `scbench/mutation/planner.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835213954
+      }
+    ],
+    "20.6 Implement stability metrics in `scbench/metrics/stability.py`": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835217061
+      }
+    ],
+    "20.7 Wire Mutation_Runs and control replays into the orchestrator": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835219903
+      }
+    ],
+    "20.8 Write property test for Mutation regeneration": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835222886
+      }
+    ],
+    "20.9 Write property test for stability metrics": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835226412
+      }
+    ],
+    "20.10 Write property test for control-replay comparability": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835229467
+      }
+    ],
+    "20.11 Write unit tests for goal matching": [
+      {
+        "executionId": "fc5d1dca-0bd9-40f0-8b1a-2d329be8402f",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797835232635
+      }
+    ],
+    "21. Implement the Change-request coordinator and maintenance metrics in `scbench/maintenance/`": [
+      {
+        "executionId": "0043cebf-c4a5-489d-b54b-e2431f0cc7b4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797865688365
+      },
+      {
+        "executionId": "0043cebf-c4a5-489d-b54b-e2431f0cc7b4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797865696988
+      },
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866280579
+      }
+    ],
+    "21.1 Implement Change_Request records in `records.py`": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866278119
+      }
+    ],
+    "21.2 Implement the series coordinator in `coordinator.py`": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866278493
+      }
+    ],
+    "21.3 Implement goal deltas and diff classification in `deltas.py`": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866278788
+      }
+    ],
+    "21.4 Implement the repair clock in `repair.py`": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866279650
+      }
+    ],
+    "21.5 Write property test for Change_Request goal deltas": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866279737
+      }
+    ],
+    "21.6 Write property test for repair selection": [
+      {
+        "executionId": "e798ae3f-b55d-417b-b436-c32f11f35b1d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866279911
+      }
+    ],
+    "22. Implement performance measurement in `scbench/performance/`": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866367506
+      },
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866848245
+      }
+    ],
+    "22.1 Implement qualification and host reservation in `coordinator.py`": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866845948
+      }
+    ],
+    "22.2 Implement variant builds and baseline validation in `builds.py`": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866846324
+      }
+    ],
+    "22.3 Implement the repetition runner and Performance_Records in `runner.py`": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866846678
+      }
+    ],
+    "22.4 Implement performance statistics in `scbench/metrics/performance.py`": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866846910
+      }
+    ],
+    "22.5 Write property test for performance samples": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866847183
+      }
+    ],
+    "22.6 Write property test for performance ratios": [
+      {
+        "executionId": "4d7c8e0b-49f8-4581-8620-a3e22c59ba13",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797866848195
+      }
+    ],
+    "23.1 Implement the `ConditionSlice` aggregation API in `scbench/reports/slice.py`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867040699
+      },
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867506724
+      }
+    ],
+    "23.2 Implement the shared statistics module in `scbench/metrics/statistics.py`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867507590
+      }
+    ],
+    "23.3 Implement the per-Track report builder in `scbench/reports/builder.py`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867507656
+      }
+    ],
+    "23.4 Implement the goal-level comparison in `scbench/reports/goal_level.py`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867507751
+      }
+    ],
+    "23.5 Implement the Track-specific report sections in `scbench/reports/tracks.py`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867508615
+      }
+    ],
+    "23.6 Implement Export_Schemas and the exporter in `scbench/export/`": [
+      {
+        "executionId": "db156508-672a-4375-a709-0498da00d42a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867508674
+      }
+    ],
+    "23.7 Write property test for condition separation": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867605588
+      },
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867871696
+      }
+    ],
+    "23.8 Write property test for report distributions": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867872024
+      }
+    ],
+    "23.9 Write property test for the JSON round trip": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867872392
+      }
+    ],
+    "23.10 Write property test for CSV and JSON consistency": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867872701
+      }
+    ],
+    "23.11 Write property test for atomic export publication": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867874423
+      }
+    ],
+    "23. Implement reporting and export in `scbench/reports/` and `scbench/export/`": [
+      {
+        "executionId": "030c2f27-1fb1-4aa3-ab06-eb80056c302b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797867874466
+      }
+    ],
+    "24. Implement reproduction and the CLI": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868061659
+      },
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868674164
+      }
+    ],
+    "24.1 Implement the reproduction planner in `scbench/reproduce/planner.py`": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868672920
+      }
+    ],
+    "24.2 Implement the reproduction comparison and record in `scbench/reproduce/compare.py`": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868673308
+      }
+    ],
+    "24.3 Implement the Typer commands in `scbench/cli/`": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868673641
+      }
+    ],
+    "24.4 Write property test for reproduction planning": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868673894
+      }
+    ],
+    "24.5 Write property test for reproduction comparison": [
+      {
+        "executionId": "ca368179-4cd8-4b7f-8d4f-50d68ebc226e",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868674129
+      }
+    ],
+    "25. Checkpoint - Ensure the complete core passes with the fake adapter before the real adapters": [
+      {
+        "executionId": "b724211f-1e96-4892-b8f3-64496f8da950",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868713586
+      },
+      {
+        "executionId": "b724211f-1e96-4892-b8f3-64496f8da950",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868888280
+      }
+    ],
+    "26. Build the pinned images, the shared Solver payload and the fixture tooling": [
+      {
+        "executionId": "5bfe4839-8855-4b66-9b4e-01d3423448c1",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797868926714
+      },
+      {
+        "executionId": "5bfe4839-8855-4b66-9b4e-01d3423448c1",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797869602094
+      }
+    ],
+    "26.1 Create the image definitions under `images/`": [
+      {
+        "executionId": "5bfe4839-8855-4b66-9b4e-01d3423448c1",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797869601306
+      }
+    ],
+    "26.2 Implement fixture capture and capability probes in `scbench/adapters/capture.py`": [
+      {
+        "executionId": "5bfe4839-8855-4b66-9b4e-01d3423448c1",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797869601689
+      }
+    ],
+    "26.3 Write integration tests for image and Solver identity": [
+      {
+        "executionId": "5bfe4839-8855-4b66-9b4e-01d3423448c1",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797869601858
+      }
+    ],
+    "27. Implement the GNATprove adapter in `scbench/adapters/gnatprove/`": [
+      {
+        "executionId": "8ba420ee-6756-4d39-a250-7e46a1a0e194",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797869743976
+      },
+      {
+        "executionId": "fbc9d903-f894-4521-951b-e798ed9820b3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797870444885
+      },
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871722774
+      },
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871811822
+      }
+    ],
+    "28. Implement the Creusot adapter in `scbench/adapters/creusot/`": [
+      {
+        "executionId": "fbc9d903-f894-4521-951b-e798ed9820b3",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797870445112
+      },
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871657741
+      }
+    ],
+    "28.1 Write the adapter manifest for the pinned Creusot version": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871650528
+      }
+    ],
+    "28.2 Implement the Creusot Controlled strategy modes in `strategy.py`": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871650849
+      }
+    ],
+    "28.3 Implement the Creusot parsers in `parsers.py`": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871652630
+      }
+    ],
+    "28.4 Implement Creusot Solver probes and the sweep plan in `solvers.py`": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871653557
+      }
+    ],
+    "28.5 Implement Creusot source analysis from compiler-resolved information in `source.py`": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871654473
+      }
+    ],
+    "28.6 Implement Creusot build inspection and the stage layout in `stages.py`": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871655306
+      }
+    ],
+    "28.7 Write golden-file tests for the Creusot adapter": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871656323
+      }
+    ],
+    "28.8 Write container integration tests for the Creusot adapter": [
+      {
+        "executionId": "890e78ea-f80f-49cb-bf71-9c74750d2588",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871657689
+      }
+    ],
+    "27.1 Write the adapter manifest for the pinned GNATprove version": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871809163
+      }
+    ],
+    "27.2 Implement the GNATprove parsers in `parsers.py`": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871809448
+      }
+    ],
+    "27.3 Implement GNATprove Solver probes in `solvers.py`": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871810476
+      }
+    ],
+    "27.4 Implement the GNATprove sweep plan in `sweep.py`": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871810532
+      }
+    ],
+    "27.5 Implement GNATprove source analysis with Libadalang in `source.py`": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871810605
+      }
+    ],
+    "27.6 Implement the GNATprove stage layout in `stages.py`": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871810740
+      }
+    ],
+    "27.7 Write golden-file tests for the GNATprove adapter": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871811018
+      }
+    ],
+    "27.8 Write container integration tests for the GNATprove adapter": [
+      {
+        "executionId": "1510c574-02c6-42b4-aba6-071394998318",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871811780
+      }
+    ],
+    "29. Write end-to-end tests against the pinned containers": [
+      {
+        "executionId": "e504ce5b-3942-45f8-8a4a-b300e74066f4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797871884368
+      },
+      {
+        "executionId": "e504ce5b-3942-45f8-8a4a-b300e74066f4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797872153510
+      }
+    ],
+    "29.1 Write end-to-end scenarios for each Track": [
+      {
+        "executionId": "e504ce5b-3942-45f8-8a4a-b300e74066f4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797872152643
+      }
+    ],
+    "29.2 Write end-to-end negative scenarios": [
+      {
+        "executionId": "e504ce5b-3942-45f8-8a4a-b300e74066f4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797872152935
+      }
+    ],
+    "29.3 Write end-to-end reproduction tests": [
+      {
+        "executionId": "e504ce5b-3942-45f8-8a4a-b300e74066f4",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797872153136
+      }
+    ],
+    "30. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "109704b0-df92-4e17-b945-aa7646d35ad2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797872216471
+      },
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797894713361
+      }
+    ],
+    "31. Implement the macOS Controller and path portability": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797894733596
+      },
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895334274
+      }
+    ],
+    "31.1 Extend controller configuration and endpoint models": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895331115
+      }
+    ],
+    "31.2 Implement the controller diagnostic/bootstrap service and CLI command": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895331305
+      }
+    ],
+    "31.3 Implement path canonicalization and collision validation": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895331572
+      }
+    ],
+    "31.4 Implement portable source-snapshot round trips": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895331895
+      }
+    ],
+    "31.5 Enforce controller-only operation boundaries": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895332524
+      }
+    ],
+    "31.6 Write Property 49 and focused macOS Controller unit tests": [
+      {
+        "executionId": "f20dd4e4-e7b5-4123-976a-8075a56311bc",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895332674
+      }
+    ],
+    "32. Implement the Linux worker protocol and secure dispatch": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797895552518
+      },
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896109096
+      }
+    ],
+    "32.1 Define versioned worker wire schemas and immutable plan identity": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896103456
+      }
+    ],
+    "32.2 Implement worker trust policy and mutual authentication": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896103853
+      }
+    ],
+    "32.3 Implement the worker service and Controller client": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896104057
+      }
+    ],
+    "32.4 Verify plans and input objects before worker execution": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896104592
+      }
+    ],
+    "32.5 Implement Evidence Manifest and output verification": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896104979
+      }
+    ],
+    "32.6 Extend the operations schema for durable dispatch state": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896108050
+      }
+    ],
+    "32.7 Write Property 50 and focused fake-worker tests": [
+      {
+        "executionId": "17232c5c-dc02-4255-a2e7-ef746bca4007",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896109044
+      }
+    ],
+    "33. Implement Mac-managed local workers and Worker Comparability": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896246212
+      },
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896925505
+      }
+    ],
+    "33.1 Define the local worker provider interface and Podman machine provider": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896923186
+      }
+    ],
+    "33.2 Implement local worker observations and Run record integration": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896923419
+      }
+    ],
+    "33.3 Implement local worker preflight probes": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896923737
+      }
+    ],
+    "33.4 Implement configured Apple Silicon amd64 emulation": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896924080
+      }
+    ],
+    "33.5 Implement the Worker Comparability classifier and model extensions": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896924334
+      }
+    ],
+    "33.6 Integrate comparability into metrics, reports, performance and reproduction": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896924623
+      }
+    ],
+    "33.7 Write Properties 51 and 52 with focused comparability tests": [
+      {
+        "executionId": "6a5c528c-b13a-4f93-993c-d484bc82a0ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896925464
+      }
+    ],
+    "34. Implement worker recovery and macOS reproduction": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797896974150
+      },
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897580918
+      }
+    ],
+    "34.1 Implement lease, heartbeat and reconciliation state machines": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897576411
+      }
+    ],
+    "34.2 Implement terminal-evidence conflict handling": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897578510
+      }
+    ],
+    "34.3 Implement endpoint-neutral data transport integrity": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897578994
+      }
+    ],
+    "34.4 Implement the macOS reproduction worker selector and provisioner": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897579431
+      }
+    ],
+    "34.5 Wire worker status, cancellation, diagnostics and reproduction into the CLI": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897580256
+      }
+    ],
+    "34.6 Write Properties 53 and 54 with focused recovery/reproduction tests": [
+      {
+        "executionId": "581dfb0a-79b9-4b68-ab2d-f8f9b6aa0e58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797897580736
+      }
+    ],
+    "35. Write macOS Controller and Linux worker integration tests": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797898762465
+      },
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899115491
+      }
+    ],
+    "35.1 Add the fake-worker macOS-controller end-to-end scenario": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899112505
+      }
+    ],
+    "35.2 Add Podman machine integration tests": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899112756
+      }
+    ],
+    "35.3 Add remote Linux worker and mutual-TLS integration tests": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899113122
+      }
+    ],
+    "35.4 Add path portability round-trip fixtures": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899113424
+      }
+    ],
+    "35.5 Add non-comparable timing and report integration tests": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899114631
+      }
+    ],
+    "35.6 Add reproduction and restart integration tests": [
+      {
+        "executionId": "e896e852-a28d-4a15-87ca-720a4c017afa",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899115166
+      }
+    ],
+    "36. Final macOS support checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "72d6ff21-a022-47c5-87d6-62611fc158af",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797899511903
+      },
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902268013
       }
     ]
   }

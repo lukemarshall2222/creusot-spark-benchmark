@@ -1,0 +1,364 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Reconcile the current harness and Base_Specification": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797901506146
+      },
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902267796
+      }
+    ],
+    "1.1 Record the verified repository baseline": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902266393
+      }
+    ],
+    "1.2 Fix the Property 45 empty-Arm regression": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902266668
+      }
+    ],
+    "1.3 Audit requirement-to-code traceability": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902266902
+      }
+    ],
+    "1.4 Reconcile task and PBT metadata": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902267277
+      }
+    ],
+    "1.5 Generate the Reconciliation_Report": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902267555
+      }
+    ],
+    "1.6 Evaluate the Reconcile exit gate": [
+      {
+        "executionId": "18b5ac62-b903-4827-863e-37e3ca75cb0b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902267743
+      }
+    ],
+    "2. Implement Study_Profile overrides and resolve all decisions": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797902469209
+      },
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903111945
+      }
+    ],
+    "2.1 Implement study data models and profile projection": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903110362
+      }
+    ],
+    "2.2 Implement `DecisionLedgerService`": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903110618
+      }
+    ],
+    "2.3 Author all 112 Decision_Records": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903110915
+      }
+    ],
+    "2.4 Implement `StudyConfigBuilder`": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903111210
+      }
+    ],
+    "2.5 Validate profile integration with existing Gates and reports": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903111525
+      }
+    ],
+    "2.6 Evaluate the Decide exit gate": [
+      {
+        "executionId": "61bfc1ed-aa5f-491d-89e8-0f6384fa40ec",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903111888
+      }
+    ],
+    "3. Wire the concrete study application and durable services": [
+      {
+        "executionId": "78e17e4b-9916-4ad6-877c-da88746f3f58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903273429
+      },
+      {
+        "executionId": "80fe604f-3509-430d-acbd-9cff828322ea",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797908125184
+      }
+    ],
+    "3.1 Implement `scbench.study.app:create_services`": [
+      {
+        "executionId": "78e17e4b-9916-4ad6-877c-da88746f3f58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903864076
+      }
+    ],
+    "3.6 Add continuous-integration workflows": [
+      {
+        "executionId": "78e17e4b-9916-4ad6-877c-da88746f3f58",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797903864364
+      }
+    ],
+    "3.2 Add PostgreSQL 18 and archive service composition": [
+      {
+        "executionId": "d02a6ac8-50f5-4ad5-aa98-f31341cc7d7a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797906864812
+      }
+    ],
+    "3.3 Apply and verify migrations": [
+      {
+        "executionId": "d02a6ac8-50f5-4ad5-aa98-f31341cc7d7a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797906865021
+      }
+    ],
+    "3.4 Implement backup/restore and persistence smoke": [
+      {
+        "executionId": "80fe604f-3509-430d-acbd-9cff828322ea",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797908124624
+      }
+    ],
+    "3.5 Wire worker and Controller diagnostics": [
+      {
+        "executionId": "80fe604f-3509-430d-acbd-9cff828322ea",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797908124889
+      }
+    ],
+    "3.7 Evaluate the Wire Up exit gate": [
+      {
+        "executionId": "80fe604f-3509-430d-acbd-9cff828322ea",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797908125157
+      }
+    ],
+    "4. Pin, build, and probe real public tools": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797908208294
+      },
+      {
+        "executionId": "591c87cf-6063-466c-92a2-8e47b6b4737b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909724802
+      },
+      {
+        "executionId": "54dc1ae5-b968-4b60-bb91-465d2461515a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797918713092
+      }
+    ],
+    "4.1 Implement `ToolReleaseManager` and `ReleaseLock`": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909623199
+      }
+    ],
+    "4.2 Verify initial public candidates": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909623864
+      }
+    ],
+    "4.3 Build pinned Tool images and shared Solver payload": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909624457
+      }
+    ],
+    "4.5 Update adapters from observed behavior": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909625210
+      }
+    ],
+    "4.6 Build and execute the real capability matrix": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909625273
+      }
+    ],
+    "4.7 Evaluate the Real Tools exit gate": [
+      {
+        "executionId": "407a45d6-0fbf-49f0-9551-aa8173432e3d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909625338
+      }
+    ],
+    "4.4 Capture real golden fixtures": [
+      {
+        "executionId": "591c87cf-6063-466c-92a2-8e47b6b4737b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797909725515
+      },
+      {
+        "executionId": "54dc1ae5-b968-4b60-bb91-465d2461515a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797916948959
+      },
+      {
+        "executionId": "54dc1ae5-b968-4b60-bb91-465d2461515a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797918711719
+      }
+    ],
+    "5. Build and execute the binary-search vertical slice": [
+      {
+        "executionId": "54dc1ae5-b968-4b60-bb91-465d2461515a",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797918733157
+      },
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797918954151
+      },
+      {
+        "executionId": "32fb56e0-2ff1-4f91-ad62-bd9dca43cf3b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797958005054
+      },
+      {
+        "executionId": "32fb56e0-2ff1-4f91-ad62-bd9dca43cf3b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797961294775
+      }
+    ],
+    "5.1 Implement automated specification models and checker": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956920116
+      }
+    ],
+    "5.2 Create the complete T1-BINARY-SEARCH Task": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956920420
+      }
+    ],
+    "5.4 Implement and test controlled alignment negotiation": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956920741
+      }
+    ],
+    "5.5 Execute all four verification cells": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956921015
+      }
+    ],
+    "5.6 Execute the full vertical pipeline": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956921291
+      }
+    ],
+    "5.7 Evaluate the Vertical Slice exit gate": [
+      {
+        "executionId": "a8d4e0f3-6c72-49c0-9b38-0aa203974458",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797956921569
+      }
+    ],
+    "5.3 Pass and freeze the binary-search automated check": [
+      {
+        "executionId": "32fb56e0-2ff1-4f91-ad62-bd9dca43cf3b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797958005101
+      },
+      {
+        "executionId": "32fb56e0-2ff1-4f91-ad62-bd9dca43cf3b",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797961294732
+      }
+    ],
+    "6. Build the exact corpus with real programs and evidence": [
+      {
+        "executionId": "73b7706b-9c0d-472b-aff4-0a23fc94e8e2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797964446142
+      },
+      {
+        "executionId": "0a4c6bb2-dd6e-4943-ac4c-788429270115",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797970072486
+      }
+    ],
+    "6.6 Create Track 5 and Track 6 source plans": [
+      {
+        "executionId": "73b7706b-9c0d-472b-aff4-0a23fc94e8e2",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797968086408
+      }
+    ],
+    "6.1 Build remaining Track 1 Tasks": [
+      {
+        "executionId": "0a4c6bb2-dd6e-4943-ac4c-788429270115",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1797970072554
+      },
+      {
+        "executionId": "437172a6-3dfd-4065-986b-8e23bc5340fd",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1798008298676
+      }
+    ],
+    "6.2 Build Track 2 Tasks": [
+      {
+        "executionId": "f055de53-9bde-48bb-9abb-262b519ec35d",
+        "chatSessionId": "sess_21018935-e524-4d1e-bc12-ee7d499c44cb",
+        "timestamp": 1798036237481
+      }
+    ]
+  }
+}

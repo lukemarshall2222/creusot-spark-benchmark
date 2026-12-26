@@ -38,6 +38,12 @@ These requirements state what the System must measure and enforce. Parsers, stor
 ## Glossary
 
 - **System**: The experiment harness: task corpus format, runner, metric collectors, Results_Store, protocol gates, reports, and reproduction command.
+- **Controller_Host**: The macOS computer on which controller-only System operations execute. Controller_Host attributes are recorded separately from the scientific execution environment.
+- **Execution_Worker**: An authenticated Linux execution environment that executes verification, Solver, Test_Vector and performance processes for the System. An Execution_Worker is either a Local_Linux_Worker or an authenticated remote Linux worker.
+- **Local_Linux_Worker**: An Execution_Worker provided by a Linux virtual machine or container-machine that a Controller_Host manages locally.
+- **Worker_Comparability**: The closed classification of an Execution_Worker's timing environment: native-linux-comparable, approved-virtualized-comparable, virtualized-not-comparable, emulated-not-comparable, or unknown. The approved-virtualized-comparable value applies only when an approved protocol explicitly declares the exact virtualized Hardware_Class eligible for timing comparisons.
+- **Execution_Plan**: The immutable, content-hashed description of one requested execution, including the assigned Execution_Worker, Pinned_Environment, Assigned_Settings, input object hashes, Container_Image manifest digest, and Experiment_Configuration version and content hash.
+- **Worker_Execution_ID**: The identifier assigned to one dispatched Execution_Plan and reused when the Controller_Host reconciles or resumes that execution after an interruption.
 - **SPARK**: The subset of Ada that GNATprove verifies.
 - **GNATprove**: The SPARK verification tool. GNATprove performs flow analysis, translates Ada to WhyML with gnat2why, and runs its bundled Why3 stage (gnatwhy3) and Solvers.
 - **Creusot**: The verifier for safe Rust. Creusot translates Rust to Coma and proves the resulting goals with Why3 and Solvers through `cargo creusot prove`, which uses Why3find.
@@ -100,10 +106,10 @@ These requirements state what the System must measure and enforce. Parsers, stor
 - **Proof_Affecting_Switch**: A Tool option that sets a Prover_Settings component, or that can otherwise change the generated Proof_Goals, the Solver calls or the Goal_Outcomes (for example an option that changes overflow checking). For each pinned Tool version, the Experiment_Configuration lists the Proof_Affecting_Switches and each place the Tool reads them from, such as the command line, a project file or a proof configuration file in the Solution.
 - **Assigned_Settings**: The Prover_Settings and Proof_Affecting_Switch values that Requirement 8, criterion 1 assigns to a Run.
 - **Container_Image**: A pinned, versioned image, identified by digest, in which a Tool runs.
-- **Hardware_Class**: The machine class declared in the Experiment_Configuration on which Runs execute.
-- **Hardware_ID**: The identifier of the physical or virtual host that executed a Run.
-- **Pinned_Environment**: The Container_Image digest; the version strings of the Tool, Why3, Why3find (Creusot only), the compiler (GNAT for GNATprove, the Rust toolchain for Creusot) and each Solver; and the Hardware_Class that apply to a Run. For a Run other than a Reproduction, these are the values that the current Experiment_Configuration pins for the Run's Tool, except that for a Solver version change Mutation_Run the changed Solver's version string is that of the alternative Solver binary declared in the Mutation settings. For a Reproduction, they are the values recorded in the original Run_Record and in the Experiment_Configuration version that record names.
-- **Environment_Record**: The part of a Run_Record that lists Tool, Why3, Solver and compiler versions, the Container_Image digest, the Hardware_ID, the Prover_Settings, and git commit hashes.
+- **Hardware_Class**: The declared class of the Execution_Worker on which Runs execute, defined by measurable worker attributes. Controller_Host attributes are not part of the Hardware_Class unless an approved virtualized Hardware_Class explicitly includes them.
+- **Hardware_ID**: The identifier of the physical or virtual Execution_Worker host that executed a Run.
+- **Pinned_Environment**: The Container_Image digest; the version strings of the Tool, Why3, Why3find (Creusot only), the compiler (GNAT for GNATprove, the Rust toolchain for Creusot) and each Solver; and the Hardware_Class of the Execution_Worker that apply to a Run. Controller_Host attributes are recorded separately and are not part of the Pinned_Environment. For a Run other than a Reproduction, these are the values that the current Experiment_Configuration pins for the Run's Tool, except that for a Solver version change Mutation_Run the changed Solver's version string is that of the alternative Solver binary declared in the Mutation settings. For a Reproduction, they are the values recorded in the original Run_Record and in the Experiment_Configuration version that record names.
+- **Environment_Record**: The part of a Run_Record that lists the Execution_Worker's Tool, Why3, Solver and compiler versions, Container_Image digest, Hardware_ID and Prover_Settings, together with git commit hashes. Controller_Host details are recorded separately from these scientific execution attributes.
 - **Proof_Cache**: Stored automatic proof results from earlier verification, inside or outside the System, that a Tool can reuse instead of calling Solvers. Interactive_Proof scripts that a Solution requires are part of the Solution, not of the Proof_Cache.
 - **Proof_Cache_Location**: A file, directory or external service, declared per Tool version in the Experiment_Configuration, from which the Tool can read a Proof_Cache. It can be inside the Solution commit or in the environment in which a Run executes.
 - **Cold_Run**: A Run that the System starts with no Proof_Cache content in any Proof_Cache_Location declared for the Run's Tool version.
@@ -150,7 +156,7 @@ These requirements state what the System must measure and enforce. Parsers, stor
 
 ## Requirements
 
-Requirements are grouped by area in this order: corpus, conditions and solver pinning, runner, metric collectors, protocol gates, stability, maintenance, performance, reporting, reproducibility. Numbering is continuous across areas.
+Requirements are grouped by area in this order: corpus, conditions and solver pinning, runner, metric collectors, protocol gates, stability, maintenance, performance, reporting, reproducibility, and macOS operation. Numbering is continuous across areas.
 
 ## Area 1: Corpus
 
@@ -879,6 +885,104 @@ Requirements are grouped by area in this order: corpus, conditions and solver pi
 10. WHEN the original Run_Record has Correction_Records, THE System SHALL use the corrected values (Requirement 13) for every setting the Reproduction uses and every recorded value it compares, and list the identifier of each applied Correction_Record in the Reproduction's Run_Record.
 11. THE System SHALL add an Exclusion_Flag of reproduction to every Reproduction.
 
+## Area 11: macOS operation
+
+### Requirement 49: macOS controller support
+
+**User Story:** As an experiment operator, I want to operate the complete harness control plane from a supported Mac, so that corpus administration and study operations do not require a Linux desktop or shell.
+
+#### Acceptance Criteria
+
+1. THE System SHALL support each macOS release and architecture pair declared as supported in the Experiment_Configuration, where the declared architecture is arm64 or x86_64.
+2. WHERE a Controller_Host has a supported macOS release and architecture pair, THE System SHALL provide corpus initialization and configuration, Task and protocol-record management, Run submission, Run cancellation, Run status queries, record inspection, integrity checks, report generation, CSV and JSON exports, and Reproduction requests as controller-only operations.
+3. WHEN the controller diagnostic/bootstrap command is issued, THE System SHALL report the Controller_Host operating system, macOS release and architecture; the presence and version of each required local dependency; Results_Store and Raw_Artifact archive reachability; and the availability and compatibility status of each configured Execution_Worker.
+4. IF the controller diagnostic/bootstrap command finds a missing or incompatible required dependency, an unreachable required data service, or no compatible Execution_Worker, THEN THE System SHALL return a failed diagnostic result that identifies every failed check, gives an actionable corrective step for each failure, and starts no Run.
+5. THE System SHALL apply versioned path-portability rules to every corpus path and source-snapshot path submitted from a Controller_Host, covering case-insensitive path equality, Unicode normalization equivalence, path separator semantics, absolute and relative path forms, and names that the declared Linux execution environment does not support.
+6. IF two submitted paths collide under the path-portability rules or a submitted path violates those rules, THEN THE System SHALL reject the containing corpus object or source snapshot before a Run starts and report every path with the violated rule or collision counterpart.
+7. WHEN a portable corpus object or source snapshot is transferred from a Controller_Host to an Execution_Worker and back, THE System SHALL preserve the path identity, file content hash and executable-file designation of every contained file.
+8. IF a Controller_Host has a macOS release and architecture pair absent from the supported pairs in the Experiment_Configuration, THEN THE System SHALL refuse to start a study Run from that Controller_Host and report the detected pair and the supported pairs.
+
+### Requirement 50: Linux execution worker boundary
+
+**User Story:** As an experiment designer, I want all scientific execution isolated on declared Linux workers, so that macOS controls the study without changing the verifier environment.
+
+#### Acceptance Criteria
+
+1. THE System SHALL execute every Tool, Front_End, Solver, test compiler, Test_Vector executable, performance compiler and Performance_Variant process on the Execution_Worker declared for the execution.
+2. IF a requested execution would start a process listed in criterion 1 directly as a macOS process on the Controller_Host, THEN THE System SHALL refuse to start the execution and report the process role that lacks a Linux Execution_Worker.
+3. WHEN the System dispatches an execution, THE System SHALL create one immutable Execution_Plan and assign one Worker_Execution_ID before any process listed in criterion 1 starts.
+4. THE System SHALL use identical serialized Execution_Plan content, Execution_Plan content hash, source, input and pre-existing artifact object identities and content hashes, Container_Image manifest digest, and Experiment_Configuration lock content for a requested execution whether the assigned Execution_Worker is local or remote.
+5. WHEN an Execution_Worker establishes a control connection, THE System SHALL require authentication of the Execution_Worker to the Controller_Host and authentication of the Controller_Host to the Execution_Worker under the worker trust policy declared in the Experiment_Configuration.
+6. IF an Execution_Worker's authenticated identity is absent from the authorized worker identities in the Experiment_Configuration or differs from the identity assigned in the Execution_Plan, THEN THE System SHALL refuse to dispatch the Execution_Plan to that worker and report the authenticated, authorized and assigned identities.
+7. WHEN an Execution_Worker receives an Execution_Plan, THE System SHALL require the worker to verify the Execution_Plan hash, each referenced input object hash, the Container_Image manifest digest and the Experiment_Configuration lock hash before starting an execution process.
+8. IF an Execution_Worker reports a hash or digest mismatch under criterion 7, THEN THE System SHALL refuse to start the execution, write a Refused_Run_Record for a Run request, and record every expected and observed value.
+9. WHEN an Execution_Worker returns execution evidence, THE System SHALL require an evidence manifest containing the Worker_Execution_ID, authenticated worker identity, Execution_Plan hash, output object hashes and either a verifiable worker signature or a content hash rooted in the evidence manifest, as declared by the worker trust policy.
+10. IF returned execution evidence has an unverified signature, a mismatched evidence-manifest hash, a Worker_Execution_ID unknown to the Controller_Host, or a worker identity different from the identity assigned in the Execution_Plan, THEN THE System SHALL reject the evidence and report every failed verification.
+11. THE System SHALL determine Solver identity, Proof_Cache isolation, Hardware_Class conformance, effective resource limits and protocol Gate evidence from observations made inside the Execution_Worker that ran the Execution_Plan.
+
+### Requirement 51: Mac-managed local Linux worker
+
+**User Story:** As a Mac operator, I want a supported local Linux worker option, so that I can produce functional and exploratory results without a separate Linux host.
+
+#### Acceptance Criteria
+
+1. WHERE the Experiment_Configuration declares a local worker provider for a supported Controller_Host, THE System SHALL support creating, starting, stopping, reaching and inspecting a Local_Linux_Worker supplied by that provider.
+2. WHEN a Run is assigned to a Local_Linux_Worker, THE System SHALL record in the Run_Record the Controller_Host macOS release and architecture; the local worker provider name and version; the guest Linux kernel version and architecture; the virtualization mode; the emulation mode; the allocated CPU count and memory size; the shared-filesystem mode; and the local worker identity.
+3. WHERE an arm64 Controller_Host uses a pinned amd64 Tool or Container_Image for which the Experiment_Configuration declares no supported arm64 build, THE System SHALL permit amd64 emulation only when the Experiment_Configuration explicitly permits that platform pairing and SHALL record the pairing and emulation mode in the Run_Record.
+4. WHEN a Local_Linux_Worker becomes available for its first Run or becomes available after a restart, THE System SHALL check path sharing and bind-mount round trips, the guest clock source and monotonic-clock availability, process isolation, configured cgroup and resource controls, and compatibility between the requested Container_Image platform and the worker's supported execution platforms.
+5. THE System SHALL record the outcome and observed value of every Local_Linux_Worker check in criterion 4 with the local worker identity and check timestamp.
+6. IF a Local_Linux_Worker lacks a path-sharing, process-isolation, resource-control or image-platform capability that the Experiment_Configuration declares required for functional execution, THEN THE System SHALL refuse to start the Run and write a Refused_Run_Record naming every absent capability.
+7. IF a Local_Linux_Worker's clock or resource controls satisfy functional execution requirements but fail a timing-comparability constraint of its declared Hardware_Class, THEN THE System SHALL allow the Run to proceed for non-timing results and assign a non-comparable Worker_Comparability value under Requirement 52.
+
+### Requirement 52: Worker timing comparability
+
+**User Story:** As an analyst, I want worker timing environments classified independently from functional validity, so that useful Mac-managed verification results remain eligible without contaminating scientific timing comparisons.
+
+#### Acceptance Criteria
+
+1. THE System SHALL assign every Run and Performance_Record exactly one Worker_Comparability value from the closed set native-linux-comparable, approved-virtualized-comparable, virtualized-not-comparable, emulated-not-comparable and unknown, using the Execution_Worker observations and the Experiment_Configuration version recorded for the execution.
+2. WHERE an authenticated remote Execution_Worker runs natively on Linux without virtualization or emulation and satisfies Requirement 9 for an approved native Hardware_Class, THE System SHALL assign native-linux-comparable.
+3. WHERE an Execution_Worker uses virtualization without emulation and matches every attribute of an exact virtualized Hardware_Class that an approved protocol explicitly declares eligible for timing, THE System SHALL assign approved-virtualized-comparable.
+4. WHERE an Execution_Worker uses virtualization and does not satisfy criterion 3, THE System SHALL assign virtualized-not-comparable.
+5. WHERE an Execution_Worker uses instruction-set or architecture emulation, THE System SHALL assign emulated-not-comparable.
+6. IF the System cannot determine whether an Execution_Worker used virtualization or emulation or cannot determine an attribute required for the applicable comparability classification, THEN THE System SHALL assign unknown and record each undetermined fact.
+7. WHERE a Run has the Worker_Comparability virtualized-not-comparable, emulated-not-comparable or unknown, THE System SHALL keep the Run's proof outcomes, Test_Vector results, Proof_Goal counts, Solver attribution, encoding-size measures, line counts, Escape_Hatch inventory and other non-timing measures eligible for non-timing headline results when the Run is otherwise Headline_Eligible.
+8. WHERE a Run has the Worker_Comparability virtualized-not-comparable, emulated-not-comparable or unknown, THE System SHALL record the verification CPU and wall-clock times and stability time values required by Requirements 19 and 40, mark those values not comparable for headline timing, and exclude those values from headline timing distributions and stability time spreads.
+9. WHERE a Performance_Record has the Worker_Comparability virtualized-not-comparable, emulated-not-comparable or unknown, THE System SHALL record every measured repetition, mark the Performance_Record not comparable for headline performance, and exclude its values from the statistics, ratios and headline performance distributions of Requirement 44.
+10. WHEN a report excludes timing or performance observations under criteria 8 or 9, THE System SHALL report the number excluded for each Worker_Comparability value and worker architecture next to the affected distribution or comparison.
+11. THE System SHALL partition timing and performance values by Worker_Comparability value and Execution_Worker architecture and SHALL compute no pooled timing statistic or timing ratio across partitions.
+12. WHEN a report compares timing between SPARK and Creusot for a Matched_Task, THE System SHALL use Runs executed on the same Execution_Worker instance or on worker instances that the Experiment_Configuration declares equivalent members of the same timing-comparable Hardware_Class, Worker_Comparability value and architecture.
+13. IF timing values selected for a cross-Tool comparison do not satisfy criterion 12, THEN THE System SHALL report the timing comparison as not comparable and state each differing worker identity, Hardware_Class, Worker_Comparability value or architecture.
+14. THE System SHALL add no Exclusion_Flag solely because a Run's Worker_Comparability is virtualized-not-comparable, emulated-not-comparable or unknown.
+
+### Requirement 53: Portable data services and interrupted-execution recovery
+
+**User Story:** As an experiment operator, I want controller data services and worker communication to recover safely from local VM or network interruptions, so that macOS operation does not duplicate or corrupt study records.
+
+#### Acceptance Criteria
+
+1. WHERE the Experiment_Configuration declares a Results_Store or Raw_Artifact archive endpoint hosted by a macOS service, a service in a local Linux virtual machine or container-machine, or a remote service, THE System SHALL support that endpoint location for controller operations.
+2. WHEN the System records a Results_Store endpoint, Raw_Artifact archive endpoint or Execution_Worker endpoint, THE System SHALL record the endpoint identity, service type and authenticated peer identity without recording credentials, access tokens, private keys or other secret values.
+3. WHEN the Controller_Host dispatches an Execution_Plan, THE System SHALL persist the Worker_Execution_ID and Execution_Plan hash before acknowledging that the execution was submitted.
+4. IF the Local_Linux_Worker restarts or worker connectivity is interrupted after dispatch, THEN THE System SHALL resume or reconcile the execution by its Worker_Execution_ID and Execution_Plan hash before dispatching a replacement execution.
+5. WHEN the Controller_Host receives repeated status or terminal evidence for the same Worker_Execution_ID and Execution_Plan hash, THE System SHALL associate the evidence with one Run request and at most one Run_Record.
+6. IF the Controller_Host receives different Execution_Plan hashes for one Worker_Execution_ID or incompatible terminal results for one Worker_Execution_ID and Execution_Plan hash, THEN THE System SHALL reject the conflicting evidence, keep the earlier immutable records unchanged, and report the conflict for integrity review.
+7. WHEN a Raw_Artifact or other execution object crosses between an Execution_Worker, Controller_Host, Results_Store or Raw_Artifact archive, THE System SHALL compute its content hash after transport and compare that hash with the content hash in the Execution_Plan or evidence manifest before accepting the object.
+8. IF an execution object's post-transport content hash differs from its expected content hash, THEN THE System SHALL reject the object, record the expected and observed hashes and source endpoint, and treat the object as absent for the applicable artifact or record requirement.
+
+### Requirement 54: Reproduction controlled from macOS
+
+**User Story:** As an independent reviewer using macOS, I want the reproduction command to arrange compatible Linux execution, so that I can reproduce a recorded Run without executing verification directly on macOS.
+
+#### Acceptance Criteria
+
+1. WHERE a Controller_Host has a supported macOS release and architecture pair, THE System SHALL accept the one-command Reproduction request of Requirement 48 as a controller-only operation.
+2. WHEN a Reproduction request is accepted on a Controller_Host, THE System SHALL select or provision an authenticated local or remote Execution_Worker that can execute the original Run's recorded Container_Image platform and every capability required by the original Run_Record.
+3. THE System SHALL derive the Reproduction's Tool, Container_Image digest, Solver binary content hashes, Prover_Settings, Task version, Solution commit, Experimental_Condition, Property_Level and Solver_Sweep setting from the original Run_Record as required by Requirement 48, regardless of the selected Execution_Worker location.
+4. WHEN the selected Execution_Worker differs from the original Execution_Worker, THE System SHALL record each difference in worker identity, Hardware_Class, architecture, virtualization mode, emulation mode and Worker_Comparability in the Reproduction's Run_Record.
+5. IF the original and selected Execution_Workers do not satisfy the timing-comparison conditions of Requirement 52, THEN THE System SHALL report the Reproduction's timing comparison as not comparable while still performing the outcome and per-goal comparisons required by Requirement 48.
+6. IF no authorized Execution_Worker has the required Linux architecture, Container_Image platform, Container_Image digest, Solver binaries, resource controls or other capability recorded for the original Run, THEN THE System SHALL refuse to start the Reproduction and write a Refused_Run_Record listing every missing capability and each worker that was evaluated.
+
 ## Open Questions
 
 These questions need a decision before or during design. The draft requirements avoid guessing the answers; where a criterion depends on an answer, the dependency is noted.
@@ -1021,3 +1125,12 @@ These questions need a decision before or during design. The draft requirements 
 104. **Cross-Tool goal pairing.** Should goal-level comparisons pair individual Proof_Goals across the two Tools, for example by Neutral_Specification clause or by subprogram, or stay with aggregate counts and distributions? Question 67 asks how a Neutral_Specification is divided into parts. Requirement 47 depends on this.
 105. **Export contents and schema versions.** Should the CSV export contain every Run_Record field, including per-goal outcomes, per-Solver results and the Environment_Record, or only Run-level fields? Should the System produce exports in an earlier Export_Schema version on request, or only in the current version? Requirement 45, criteria 5 and 6 depend on this.
 106. **Concurrency features.** Which concurrency features may each Tool use in Track 7 (for example a SPARK tasking profile such as Ravenscar or Jorvik, and the concurrency support available in the pinned Creusot version)?
+
+### macOS operation
+
+107. **Minimum supported macOS releases.** Which macOS releases are initially approved for arm64 and x86_64 Controller_Hosts, how long does support continue after Apple releases a new major version, and may the supported matrix differ by architecture? Requirement 49 depends on this.
+108. **Supported local worker providers.** Which local Linux virtual-machine or container-machine providers and provider versions are approved on each supported macOS release and architecture, and must the System support more than one provider per architecture? Requirement 51 depends on this.
+109. **Eligibility of an exact virtualized Hardware_Class.** May an exact virtualized Hardware_Class ever receive the approved-virtualized-comparable classification, or must all headline timing remain on native Linux? If approval is possible, the approved protocol must resolve the Hardware_Class, host-load and performance-environment details already raised in questions 13, 14, 94, 96 and 100 rather than defining a second set of timing rules. Requirement 52 depends on this.
+110. **Remote worker authentication and trust.** Which mutual-authentication mechanism, worker identity authority, evidence-signing or content-hash trust mode, credential rotation policy and revocation behavior apply to remote Execution_Workers? Requirement 50 depends on this.
+111. **arm64 and amd64 image coverage.** Which pinned Tool and Container_Image combinations must provide native Linux arm64 images, which may provide amd64 images only, and which amd64 combinations are approved for emulated functional execution on Apple Silicon? Requirements 51 and 54 depend on this.
+112. **Default local data services.** Is local PostgreSQL on macOS, PostgreSQL in a managed local Linux service, or a remote PostgreSQL service the default Results_Store arrangement, and which local or remote arrangement is the default Raw_Artifact archive? Requirement 53 depends on this.

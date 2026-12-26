@@ -11,6 +11,7 @@ The design has five governing rules:
 3. **Append, never rewrite.** Results, corrections, derived metrics, audit entries, and artifact manifests are immutable. Corrections form an ordered overlay; they never replace source records.
 4. **Condition separation is a type-level reporting rule.** An aggregate receives exactly one `ExperimentalCondition`. A report may place separate controlled and out-of-the-box tables next to each other, but no statistic can consume both.
 5. **Reproduction is record-driven.** Reproduction reads the effective original record and its referenced immutable objects. It does not use the current corpus or current experiment defaults.
+6. **macOS controls; Linux executes.** A supported macOS Controller Host may perform every control-plane operation, but every verifier, Front End, Solver, test compiler, Test Vector executable, performance compiler, and Performance Variant process runs on an authenticated Linux Execution Worker through the same versioned worker protocol used by remote workers.
 
 ### Recommended implementation stack
 
@@ -65,15 +66,19 @@ Content from the linked sources was rephrased for compliance with licensing rest
 
 ```mermaid
 flowchart LR
-    U[Participant / Experimenter / Reviewer] --> CLI[CLI or API]
+    U[Participant / Experimenter / Reviewer] --> CLI[Typer CLI on Controller Host]
+    CLI --> DIAG[Controller Diagnostic / Bootstrap]
     CLI --> ORCH[Run and Protocol Orchestrator]
     ORCH --> CORPUS[Corpus and Configuration Registry]
+    ORCH --> PORT[Path Portability Service]
     ORCH --> PRE[Pre-start Check Engine]
-    PRE --> A1[GNATprove Adapter]
-    PRE --> A2[Creusot Adapter]
-    ORCH --> EXEC[OCI Execution Engine]
-    EXEC --> A1
-    EXEC --> A2
+    PRE --> WC[Worker Client]
+    WC <-->|mTLS, versioned protocol| LW[Local Linux Worker]
+    WC <-->|mTLS, versioned protocol| RW[Remote Linux Worker]
+    LW --> EXEC[Linux OCI Execution Engine]
+    RW --> EXEC
+    EXEC --> A1[GNATprove Adapter]
+    EXEC --> A2[Creusot Adapter]
     EXEC --> SOLVER[Direct Solver Executor]
     A1 --> STAGE[Per-run Staging Area]
     A2 --> STAGE
@@ -88,30 +93,103 @@ flowchart LR
     STORE --> REPORT[Reports and CSV/JSON Exports]
     CAS --> REPRO[Reproduction Planner]
     STORE --> REPRO
-    REPRO --> PRE
+    REPRO --> WC
 ```
 
 ### Deployment model
 
-The first deployment is one scheduler with PostgreSQL and a local content-addressed artifact directory. The process model still assumes that runs can later be dispatched to remote workers:
+The first Linux-only deployment may still use one scheduler with PostgreSQL and a local content-addressed artifact directory. The supported macOS deployment separates the control plane from scientific execution:
 
-- the scheduler resolves all immutable inputs into an `ExecutionPlan`;
-- a worker receives only that plan and content hashes;
-- the worker runs one OCI container namespace at a time or reports measured concurrency;
-- the worker uploads artifacts before asking the store to commit the final record;
-- the scheduler writes the record through one transactional append procedure.
+- a supported arm64 or x86_64 macOS `ControllerHost` runs the Typer CLI, corpus/configuration and protocol services, scheduling, record inspection, integrity checks, reports, exports, and reproduction request handling;
+- one or more authenticated Linux `ExecutionWorker` instances perform all scientific execution and worker-side probes;
+- local and remote workers receive byte-identical immutable `ExecutionPlan` documents and use the same protocol;
+- PostgreSQL and the artifact archive may run as native macOS services, services inside a local Linux VM/container-machine, or remote services behind one endpoint interface.
 
-The run queue, execution journal, worker leases, and host reservations live in a separate mutable `operations` schema with a separate database role. They are not Results Store records, do not consume Results Store write sequences, and are never included in scientific exports. Only terminal records and required audit records cross into the immutable Results Store.
+The scheduler resolves all immutable inputs into an `ExecutionPlan`, assigns a `WorkerExecutionId`, and persists both before dispatch. A worker receives only that plan and referenced content hashes, verifies the plan, configuration lock, image digest, and every input object before process start, and uploads artifacts before returning terminal evidence. The Controller verifies the authenticated worker identity, execution ID, plan hash, evidence-manifest authenticity or rooted content hash, and every output object hash before asking the store to commit the final record. The scheduler writes the record through one transactional append procedure.
 
-A run has an externally generated `execution_id` used as an idempotency key. The scheduler persists an execution journal before launching the tool. On restart, it either reconnects to the container or terminates the process group and finalizes one `RunRecord` with `tool-error` and an interruption reason. It never creates a second record for the same execution ID.
+The run queue, execution journal, worker leases, heartbeats, terminal-evidence digests, and host reservations live in a separate mutable `operations` schema with a separate database role. They are not Results Store records, do not consume Results Store write sequences, and are never included in scientific exports. Only terminal records and required audit records cross into the immutable Results Store.
+
+A Run has an externally generated `execution_id` and a `WorkerExecutionId`, each used as an idempotency key in its boundary. The scheduler persists the execution journal before acknowledging submission. On restart or connection loss, it reconciles by `(WorkerExecutionId, ExecutionPlan hash)`: it reconnects to the worker, resumes status observation, or accepts one compatible terminal evidence set. It dispatches a replacement only after reconciliation proves that no execution can continue. Repeated compatible status or terminal evidence attaches to one Run request and at most one `RunRecord`; conflicting plan hashes or incompatible terminal results are rejected and retained for integrity review.
+
+### macOS Controller architecture
+
+#### Controller diagnostics and bootstrap
+
+`ControllerDiagnosticService.check(configuration)` returns a structured result for every check rather than stopping at the first failure. It reports:
+
+- the detected operating system, macOS release, and arm64 or x86_64 architecture against the approved support matrix;
+- the presence and version of each local CLI, TLS, database-client, object-store, Git, provider, and serialization dependency required by selected controller operations;
+- reachability and authenticated peer identity for the Results Store and Raw Artifact archive endpoints;
+- every configured worker's authenticated identity, protocol version, Linux architecture, image-platform coverage, capabilities, and compatibility status.
+
+The `scbench controller diagnose` command renders every failed check with a stable code and an actionable corrective step. A failed diagnostic starts no Run. Controller-only commands are registered separately from worker execution commands, and the macOS process launcher rejects any plan stage whose role is verifier, Front End, Solver, test compiler, Test Vector executable, performance compiler, or Performance Variant.
+
+#### Path Portability Service
+
+`PathPortabilityService` validates corpus objects and source snapshots before transfer. It records each original UTF-8 path and computes a versioned comparison key from Unicode normalization plus configured case folding. The service:
+
+1. requires repository-relative POSIX paths, rejects absolute paths, backslashes as separators, empty segments, `.` and `..`, NUL, and names forbidden by the declared Linux execution environment;
+2. detects exact, case-insensitive, and Unicode-normalization-equivalent collisions by comparison key while retaining original names in diagnostics;
+3. validates every path before materialization on a case-insensitive filesystem and before dispatch;
+4. packages path text, file bytes, content hash, and executable-file designation in a canonical snapshot manifest;
+5. verifies the same path identities, hashes, and executable designations after Controller-to-worker and worker-to-Controller round trips.
+
+Canonical forms exist only for comparison. The archive and worker preserve original path text. The portability-rule reference and version are part of the Task/source snapshot evidence.
+
+### Linux Execution Worker protocol
+
+The recommended first transport is mutually authenticated TLS over HTTP with canonical-JSON Pydantic wire models. A gRPC/protobuf transport may be added behind the same client and service interfaces. Schemas are public, versioned, content-hashed, and transport-independent. Large objects use streaming content-addressed transfer rather than embedding bytes in RPC messages. A local Unix-domain socket may replace TCP for a co-resident endpoint, but it still authenticates the configured worker identity and applies the same authorization and message schemas.
+
+The protocol exposes capability inspection, submit, status, cancel, object transfer, reconciliation, and evidence retrieval. Requests include a protocol version, `WorkerExecutionId`, immutable `ExecutionPlan` bytes/hash, nonce or monotonic request sequence, and authenticated Controller identity. Worker authorization is an approved Experiment Configuration policy. Certificate issuer, subject/SPIFFE-style identity, rotation generation, expiry, and revocation-policy references may be recorded; certificates, private keys, access tokens, and other secret values are not.
+
+The worker verifies its assigned identity, plan hash, configuration-lock hash, image manifest digest, and all referenced input hashes before starting a process. Cancellation is idempotent: a worker records the request, stops the execution cgroup when active, and returns the same terminal cancellation state on repetition. Status is monotonic and includes a lease/heartbeat sequence. Terminal output is described by a canonical `EvidenceManifest` containing worker identity, `WorkerExecutionId`, plan hash, output object hashes, terminal status, and either a worker signature or a content hash rooted in the manifest, as selected by the approved trust policy. The Controller rejects unknown execution IDs, unauthorized or unassigned worker identities, stale/replayed submissions, mismatched plan hashes, invalid signatures or rooted hashes, and object hash mismatches.
+
+All scientific checks occur inside the worker that runs the plan. Solver identity, Proof Cache isolation, Hardware Class, cgroup limits, effective settings, process telemetry, and protocol Gate evidence are worker observations. Local and remote workers differ only in provisioning and network endpoint; they do not differ in plan bytes or scientific semantics.
+
+### Mac-managed Local Linux Worker
+
+`LocalWorkerProvider` defines `create`, `start`, `stop`, `inspect`, `connect`, and `delete_if_unclaimed`. Podman machine is the recommended first provider because it supplies a managed Linux VM on macOS while retaining the existing OCI runtime. Additional providers plug in without changing the worker protocol or plan.
+
+The provider adapter records Controller macOS release/architecture; provider name/version; guest kernel/architecture; virtualization and emulation modes; allocated CPUs and memory; shared-filesystem mode; supported image platforms; and worker identity. On first availability and after every restart, the local worker runs preflight probes for bidirectional path sharing and bind mounts, file-byte and executable-bit round trips, Unicode and case behavior, monotonic clock availability and clock source, process/cgroup isolation, resource-controller delegation, and requested OCI platform compatibility. Each result records observed values, worker identity, and timestamp.
+
+An arm64 Controller may use an amd64 image through emulation only when an approved platform-pair policy explicitly allows it. Such Runs may produce functional and exploratory evidence, but `WorkerComparability` is `emulated-not-comparable`; emulation can never be inferred from image success alone.
+
+### Worker timing comparability
+
+`classify_worker_comparability(observation, configuration)` is total and uses this precedence:
+
+1. if emulation or instruction-set translation is observed, return `emulated-not-comparable`;
+2. if virtualization is known to be present, emulation is known absent, and every exact attribute of an approved virtualized Hardware Class matches, return `approved-virtualized-comparable`;
+3. if virtualization is known to be present but step 2 does not hold, return `virtualized-not-comparable`;
+4. if native Linux without virtualization or emulation is observed and every approved native Hardware Class requirement is met, return `native-linux-comparable`;
+5. otherwise, including any undetermined virtualization, emulation, architecture, or required class attribute, return `unknown` and list every undetermined fact.
+
+Each Run and Performance Record gets exactly one value. A non-comparable value adds no Exclusion Flag by itself. Proof outcomes, Test Vector results, goal/solver/encoding counts, line and Escape Hatch measures, and other non-timing values remain eligible when all other headline rules pass. CPU, wall-clock, stability-time, and performance repetition values remain stored as observations but become `Unavailable(reason=worker_not_timing_comparable)` when constructing headline timing/performance inputs.
+
+Reports partition timing and performance by `WorkerComparability` and worker architecture and never pool partitions. SPARK/Creusot timing pairing requires the same worker instance or worker instances explicitly approved as equivalent members of the same timing-comparable Hardware Class, comparability value, and architecture. Otherwise the comparison is `not_comparable`, names each difference, and still reports non-timing comparisons. Reports show exclusion-from-timing counts by comparability and architecture next to each affected distribution.
+
+### Portable data services and transport integrity
+
+`ServiceEndpointDescriptor` contains endpoint ID, service type, location kind (`macos`, `local_linux_service`, or `remote`), transport, authenticated peer identity, and credential/rotation reference. It never contains secret material. Native macOS PostgreSQL, PostgreSQL in a managed local Linux service, and remote PostgreSQL all implement the same Results Store client interface; archive endpoints follow the same rule.
+
+Every object transfer is content addressed. The receiver hashes bytes after transport and compares the result with the `ExecutionPlan` or `EvidenceManifest` before acceptance. A mismatch records expected and observed hashes plus the source endpoint, rejects the object, and treats it as absent for downstream artifact requirements.
+
+### macOS reproduction worker selection
+
+A reproduction requested on supported macOS remains record-driven. `ReproductionWorkerSelector` derives required Linux architecture, image platform/digest, Solver closures, resource controls, protocol version, and other capabilities from the corrected original record. It evaluates every authorized worker and may provision an approved local provider when no running worker qualifies. Selection never changes Tool, image, Solver, settings, Task, condition, Property Level, or sweep values.
+
+When the selected worker differs from the original, the new Run Record lists worker identity, Hardware Class, architecture, virtualization, emulation, and comparability differences. Outcome and per-goal comparisons still run. Timing is comparable only when Requirement 52's pairing predicate holds. If no worker qualifies, one `RefusedRunRecord` lists every missing capability and every evaluated worker without starting a scientific process.
 
 ### Trust boundaries
 
-- Task definitions, source commits, adapter output, tool logs, solver text, and fetched container metadata are untrusted input.
+- Task definitions, source commits, adapter output, tool logs, solver text, worker capability claims, endpoint metadata, and fetched container metadata are untrusted input.
+- Controller/worker connections use mutually authenticated identities and an approved authorization policy. Certificate and rotation references may enter records; credentials, tokens, private keys, session secrets, and certificate private material never do.
+- `WorkerExecutionId`, immutable plan hash, authenticated identities, and request sequence/nonce bind each dispatch and evidence response against replay or cross-execution substitution.
 - Commands are assembled from typed adapter templates. User-provided strings never enter a shell command.
-- Source trees are mounted read-only. A separate output volume, temporary home directory, and explicit cache volumes receive writes.
+- The macOS Controller process boundary permits control-plane commands only; every scientific process role is denied unless the target is an authenticated Linux worker.
+- Source trees are mounted read-only inside the Linux worker sandbox. A separate output volume, temporary home directory, and explicit cache volumes receive writes.
 - Run containers have no network by default. A study can enable a named network policy only for a declared external proof cache; such runs cannot be Cold Runs.
-- Artifact paths are normalized under a staging root; absolute paths, `..`, links escaping the root, devices, and sockets are rejected.
+- Artifact paths are normalized under a staging root; absolute paths, `..`, links escaping the root, devices, and sockets are rejected. Controller-side source paths also pass the versioned portability rules before dispatch.
 - Database roles used by the application have no `UPDATE`, `DELETE`, or `TRUNCATE` rights on immutable tables.
 
 #### Participant build-code policy
@@ -133,10 +211,14 @@ stateDiagram-v2
     [*] --> Received
     Received --> Refused: one or more pre-start checks fail
     Received --> Planned: all checks pass
-    Planned --> Running: immutable plan and journal saved
-    Running --> Collecting: normal exit, signal, or budget expiry
+    Planned --> Dispatched: plan and Worker Execution ID persisted
+    Dispatched --> Running: authenticated worker accepts verified plan
+    Running --> Reconciling: lease expires or connection is interrupted
+    Reconciling --> Running: matching worker status resumes
+    Reconciling --> Collecting: compatible terminal evidence found
+    Running --> Collecting: normal exit, cancellation, signal, or budget expiry
     Collecting --> Archiving: preserve all available evidence
-    Archiving --> Normalizing: artifact manifest committed
+    Archiving --> Normalizing: evidence manifest and objects verified
     Normalizing --> Gating: normalized evidence available
     Gating --> Recorded: exactly one RunRecord appended
     Refused --> [*]: exactly one RefusedRunRecord appended
@@ -198,7 +280,7 @@ Authors edit UTF-8 YAML for readability, but YAML is not the hashed form. The lo
 
 Ordered lists remain ordered where order affects behavior, such as solver strategy. Set-like collections are sorted during normalization. Durations become integer milliseconds; content hashes are lowercase hexadecimal SHA-256 values. Large integer and decimal rejection as JSON numbers applies to both author input and the generated configuration lock. A run always references the immutable lock document, never mutable YAML.
 
-The schema has top-level sections for tools/images, adapters, hardware classes, tasks/settings, conditions, solvers and drivers, proof-affecting switches, caches, tests, artifacts, vocabularies, mappings and rules, gates, participants/pilot, mutations, maintenance, performance, statistics, exports, and reproduction tolerances. Every Open Question-dependent field has `status: proposed | approved` and the system refuses study runs that depend on a proposed value. Pilot capability runs may use proposed values and receive the `pilot` flag.
+The schema has top-level sections for tools/images, adapters, Controller Host support pairs, path-portability rules, worker protocol and trust policy, authorized worker identities, local-worker providers and platform-pair policies, service endpoints, worker comparability and timing-equivalent classes, hardware classes, tasks/settings, conditions, solvers and drivers, proof-affecting switches, caches, tests, artifacts, vocabularies, mappings and rules, gates, participants/pilot, mutations, maintenance, performance, statistics, exports, and reproduction tolerances. Every Open Question-dependent field, including questions 107–112, has `status: proposed | approved`, and the system refuses study runs that depend on a proposed value. Pilot capability runs may use proposed values and receive the `pilot` flag.
 
 ### Pre-start Check Engine
 
@@ -276,9 +358,9 @@ The engine accepts a fully resolved `ExecutionPlan` containing platform-specific
 
 #### Platform and host policy
 
-Scored and timed Runs execute on Linux hosts matching the declared `HardwareClass`. The class includes CPU architecture, CPU model, core count, memory, kernel, OCI runtime, bare-metal or VM type, frequency governor, turbo/boost state, and SMT state. Timed verification and performance configuration may also require a fixed cpuset; the recorded effective affinity must equal it.
+Scientific execution always occurs on Linux workers. Native macOS processes may run only controller operations. Each worker records the declared `HardwareClass`, including CPU architecture, CPU model, core count, memory, kernel, OCI runtime, bare-metal or VM type, frequency governor, turbo/boost state, and SMT state. Timed verification and performance configuration may also require a fixed cpuset; the recorded effective affinity must equal it.
 
-The System pulls and records the platform-specific OCI image-manifest digest. It also records the multi-architecture index digest when one was used to resolve the platform, but never treats that index as the executable image identity. macOS, Podman machine VMs, Apple Silicon arm64 hosts, and amd64 emulation are supported only for development and Pilot capability runs. The Hardware Class check refuses them for scored work unless a future approved study configuration declares that exact Linux VM and architecture combination.
+The System pulls and records the platform-specific OCI image-manifest digest. It also records the multi-architecture index digest when one was used to resolve the platform, but never treats that index as the executable image identity. A native remote Linux worker may be timing-comparable. A Mac-managed Linux VM is classified by the exact Worker Comparability algorithm; an approved exact virtualized Hardware Class may be timing-comparable only when the corresponding Approvable protocol policy is approved. Apple Silicon amd64 emulation is permitted only for configured functional or exploratory execution and is always `emulated-not-comparable`.
 
 #### Process observation and timing
 
@@ -566,6 +648,8 @@ A cross-condition report, if enabled under Open Question 15, contains separate `
 
 Reports apply Corrections and select the latest eligible Derived Metric according to the declared selection policy. Numeric metrics include count, min, Q1, median, Q3, max, mean, unit, omitted count, and a shared-axis plot. Categorical metrics include counts and percentages. Environment heterogeneity triggers the required split before statistics are computed.
 
+Timing and performance report builders additionally require one `WorkerComparability` value and worker architecture per source partition. They project stored observations from non-comparable workers to an unavailable/not-comparable headline input without altering the Run or adding an Exclusion Flag. Every affected table reports omitted counts by comparability and architecture. Cross-Tool timing comparisons invoke the same-worker-or-approved-equivalent predicate and otherwise show `not_comparable` with each differing worker field.
+
 Exports first materialize a consistent PostgreSQL snapshot, validate every record against the requested Export Schema, write CSV and JSON to temporary objects, re-import both, verify content hashes and cross-format field equality, then atomically publish both. Any failure publishes neither. Nested CSV values use schema-declared canonical JSON cells rather than ad hoc delimiters.
 
 ### Performance Measurement
@@ -581,14 +665,15 @@ The recommended default blocks measurements when the baseline fails Test Vectors
 `reproduce(run_record_id)` performs these steps:
 
 1. load the original record and apply its Correction chain;
-2. resolve exact archived Task, source commit snapshot, platform image-manifest and optional index digests, Tool/Why3/Why3find/compiler versions, solver executable and runtime-closure hashes, drivers, settings, condition, Property Level, sweep flag, adapter, and configuration lock from the record;
+2. resolve exact archived Task, source commit snapshot, platform image-manifest and optional index digests, Tool/Why3/Why3find/compiler versions, solver executable and runtime-closure hashes, drivers, settings, condition, Property Level, sweep flag, adapter, configuration lock, and required worker capabilities from the record;
 3. verify every object's hash and availability without consulting current defaults;
 4. for Mutation Runs, regenerate each mutant with the recorded generator/seed and compare every hash before execution;
-5. create a Cold Run plan with the original settings and perform the record-based pre-start checks;
-6. execute and append a new Run Record with `reproduction`, original-record reference, requester, applied Correction IDs, and comparison results;
-7. compare outcome, root Goal Outcomes, one-sided root goals, split-tree variation, wall time, and Solver CPU time; mark timing not comparable for host mismatch or original cache availability.
+5. evaluate every authorized worker against the recorded Linux architecture, image platform/digest, Solver, resource-control, protocol, and capability requirements; on macOS, provision an approved local provider only when policy permits;
+6. create a Cold Run plan with the original settings, assign and persist a new `WorkerExecutionId`, and perform record-based pre-start checks;
+7. execute on the selected Linux worker and append a new Run Record with `reproduction`, original-record reference, requester, applied Correction IDs, worker differences, and comparison results;
+8. compare outcome, root Goal Outcomes, one-sided root goals, split-tree variation, wall time, and Solver CPU time; mark timing not comparable for a Worker Comparability or pairing mismatch or original cache availability.
 
-The reproduction command is one CLI command. It exits nonzero for refusal or mismatched outcomes but still stores the required record.
+The reproduction command is one CLI command on supported macOS and Linux Controller Hosts. It exits nonzero for refusal or mismatched outcomes but still stores the required record. If no worker qualifies, it starts no process and lists each evaluated worker and every missing capability.
 
 ### Requirement-to-component traceability
 
@@ -610,6 +695,12 @@ The reproduction command is one CLI command. It exits nonzero for refusal or mis
 | 43–44 | Performance coordinator and statistics derivation |
 | 45–47 | Snapshot exporter, Report Builder, ConditionSlice and goal-level report builder |
 | 48 | Reproduction Planner, archive resolver, record-based pre-start checks |
+| 49 | macOS Controller, Controller Diagnostic Service, Path Portability Service |
+| 50 | Worker Protocol, Worker Client/Service, secure dispatch and Evidence Manifest verification |
+| 51 | Local Worker Provider, Podman machine adapter, local-worker preflight probes |
+| 52 | Worker Comparability classifier, metric eligibility projection, partitioned reports |
+| 53 | Service Endpoint interface, object transport verification, operations reconciliation journal |
+| 54 | Reproduction Worker Selector, local provisioning, worker-difference comparison |
 
 ## Data Models
 
@@ -629,6 +720,41 @@ VersionedRuleRef = { id, version, content_hash }
 ```
 
 Enums are closed. Durations are integer milliseconds. CPU and wall clocks are tagged. IDs are opaque UUIDs; domain identifiers such as Task ID and Test Vector ID remain user-readable strings.
+
+### Controller, worker, and endpoint models
+
+```text
+ControllerHostObservation {
+  operating_system, macos_release, architecture,
+  supported_pair, dependency_checks[], endpoint_checks[], worker_checks[]
+}
+
+ServiceEndpointDescriptor {
+  endpoint_id, service_type, location_kind, transport,
+  endpoint_identity, authenticated_peer_identity, credential_reference?
+}
+
+WorkerDescriptor {
+  worker_identity, authorized_identity, endpoint, protocol_versions[],
+  linux_kernel, architecture, virtualization_mode, emulation_mode,
+  provider?, provider_version?, cpu_count, memory_bytes,
+  shared_filesystem_mode, supported_image_platforms[], capabilities[]
+}
+
+WorkerComparability = native-linux-comparable
+                    | approved-virtualized-comparable
+                    | virtualized-not-comparable
+                    | emulated-not-comparable
+                    | unknown
+```
+
+`PathPortabilityRules` contains rule ID/version, Unicode normalization form, case-folding algorithm/version, POSIX segment constraints, Linux-incompatible-name rules, and executable-designation encoding. `PortableSnapshotManifest` stores original relative path, comparison key, byte hash, size, and executable designation for each file.
+
+`WorkerTrustPolicy` contains approved protocol versions, authorized worker and Controller identities, CA/issuer and certificate-rotation references, revocation behavior, evidence-signature or rooted-hash mode, and request-replay policy. Secret values are structurally forbidden.
+
+`WorkerProtocolEnvelope<T>` contains schema version, authenticated sender/receiver identities, `WorkerExecutionId`, Execution Plan hash, request sequence or nonce, UTC timestamp, and typed payload. `EvidenceManifest` contains schema version, worker identity, `WorkerExecutionId`, Execution Plan hash, terminal status, output object hashes, and signature metadata or rooted content hash. `WorkerDispatchState` in the mutable operations schema contains plan hash, state, lease, heartbeat sequence/time, cancellation state, and terminal-evidence digest.
+
+`LocalWorkerProviderObservation` extends `WorkerDescriptor` with Controller macOS pair, provider name/version, guest kernel/architecture, allocated CPU/memory, shared-filesystem mode, and timestamped preflight results. No provider credentials enter this model.
 
 ### Corpus models
 
@@ -669,7 +795,7 @@ A Change Request definition is immutable. Operational progress and application s
 
 `AssignedSettings` contains the complete solver list and executable/runtime-closure identities, per-goal limits and scope, controlled or out-of-the-box strategy mode, proof level/strategy, goal splitting, parallelism, calibration policy/hash, proof-state mode, every Proof-Affecting Switch, source of each value, and settings hash.
 
-`ExecutionPlan` contains request and configuration references; adapter, platform image-manifest, optional image-index, source, solver-closure and driver hashes; exact staged argv/environment/mounts; cache and proof-state plan; process and run limits; tracer and cgroup policy; cpuset; test plan; expected artifact list; host reservation; generated configuration files and hashes; and a plan hash.
+`ExecutionPlan` contains request and configuration references; `WorkerExecutionId`; assigned worker identity; adapter, platform image-manifest, optional image-index, source, solver-closure and driver hashes; exact staged argv/environment/mounts; cache and proof-state plan; process and run limits; tracer and cgroup policy; cpuset; test plan; expected artifact list; host reservation; generated configuration files and hashes; and a plan hash over canonical wire bytes. Local and remote dispatch transmit those exact bytes.
 
 ### `RunRecord`
 
@@ -684,6 +810,11 @@ RunRecord {
   solution: { full_commit_hash, source_snapshot_hash, specification_hash,
               extraction_rules, frozen_specification?, sign_off? },
   configuration: { version, content_hash },
+  controller_host?: ControllerHostObservation,
+  worker: { worker_execution_id, authenticated_identity, assigned_identity,
+            endpoint_identity, architecture, provider?, provider_version?,
+            virtualization_mode, emulation_mode, comparability,
+            undetermined_comparability_facts[], evidence_manifest_hash },
   execution_plan_hash, run_level_budget_ms,
   run_status, task_outcome?, exit_status?, signal?, interruption_reason?,
   timestamps: { verification_start, process_end, record_finalized },
@@ -707,7 +838,7 @@ RunRecord {
 
 `eligibility_snapshot_at_finalization` is an informational snapshot for audit and recovery. It is never authoritative. Every display, export, report, qualification check, and metric derives current `HeadlineEligible` from the immutable Run Record plus every applicable Correction available at the stated determination time, as Requirement 35.6 requires.
 
-`EnvironmentRecord` distinguishes value, unavailable, and not applicable for Tool, Why3, Why3find, compilers, Solvers, platform image-manifest digest, optional multi-architecture index digest, Hardware ID/attributes, assigned settings, effective strategy/calibration, commit, system, corpus, and configuration versions. Hardware attributes include architecture, virtualization, frequency governor, turbo/boost, SMT, and effective cpuset when configured.
+`EnvironmentRecord` distinguishes value, unavailable, and not applicable for Tool, Why3, Why3find, compilers, Solvers, platform image-manifest digest, optional multi-architecture index digest, Controller Host macOS release/architecture when applicable, authenticated worker identity, worker Linux kernel/architecture, provider and provider version, shared-filesystem mode, virtualization, emulation, Worker Comparability and undetermined facts, Hardware ID/attributes, assigned settings, effective strategy/calibration, commit, system, corpus, and configuration versions. Hardware attributes include architecture, virtualization, frequency governor, turbo/boost, SMT, and effective cpuset when configured.
 
 `GoalRecord` represents one pre-transformation root goal and contains Root Goal ID, native ID, source location, enclosing item, label, category/mapping, Goal Outcome, cache origin, proof means, normalized root fingerprint, split-tree reference/summary, and evidence. Attempt-tree nodes contain parent/path, transformation, deterministic sibling index, post-split subgoal fingerprint, outcome, and Solver Attempt references.
 
@@ -721,7 +852,7 @@ Contains the full request as received, refusal UTC time, configuration version/h
 
 ### `PerformanceRecord`
 
-Contains Task version, variant, Solution commit or baseline source hash, qualifying Run ID with its Experimental Condition and Property Level, platform image-manifest digest, compiler/build settings, Hardware ID/attributes and cpuset, N, warm-ups, per-repetition limit, workload version, every warm-up and measured repetition with per-input output checks, concurrent activity, status, and all refusal/invalid reasons. Statistics and baseline ratios are separate Derived Metric Records.
+Contains Task version, variant, Solution commit or baseline source hash, qualifying Run ID with its Experimental Condition and Property Level, platform image-manifest digest, compiler/build settings, Controller Host observation when applicable, Worker Execution ID and authenticated worker identity, worker architecture/virtualization/emulation/Worker Comparability, provider details when local, Hardware ID/attributes and cpuset, N, warm-ups, per-repetition limit, workload version, every warm-up and measured repetition with per-input output checks, concurrent activity, status, and all refusal/invalid reasons. Statistics and baseline ratios are separate Derived Metric Records. Non-comparable repetitions remain stored but do not enter headline performance statistics.
 
 ### Evidence and classification models
 
@@ -765,6 +896,7 @@ The design does not close the requirements document's Open Questions. The follow
 | 87–91 | Source tracks, patch authorship, repair budget, stop-after-unrepaired policy, Task version transitions, sign-off timing, and per-condition series are explicit. Default stops both Tool series after either side is unrepaired. |
 | 92–100 | Baseline language is per Task; Workload is separate from Test Vectors; time computation only; measure the first fully verified automatic commit under the configured qualifying condition/property, defaulting to Controlled functional correctness or AoRTE when functional correctness is absent; exclusive host and optional fixed cpuset; noisy data is flagged, not discarded; pair baseline by measurement-series ID; include platform image-manifest digest and qualifying condition. |
 | 101–106 | One quartile/CV policy; headline unit defaults to first eligible fully verified Run per Participant/Task/Tool/condition/property; split mixed configuration versions; no cross-Tool individual goal pairing without Neutral Specification anchors; exports include normalized nested records; concurrency profiles are pinned Task configuration. |
+| 107–112 | Keep the minimum macOS support matrix, local-worker providers/versions, exact virtualized Hardware Class timing approval, worker authentication/trust mode, native arm64 versus emulated amd64 image coverage, and default Results Store/archive arrangement as separate `Approvable` configuration values. No provider, platform pair, timing approval, trust mechanism, image fallback, or PostgreSQL placement is inferred. Study operations refuse dependencies on proposed values; Pilot capability work may exercise proposed values with the Pilot flag. |
 
 Any change to one of these decisions creates a new Experiment Configuration version and new derived metrics; it never rewrites existing Runs.
 
@@ -1070,6 +1202,42 @@ For all Base Runs and query-level Mutation series, a root-goal/Solver pair enter
 
 **Validates: Requirements 39.4, 39.7, 39.10, 40.1, 40.2, 40.3, 40.5, 40.7**
 
+### Property 49: Portable paths are collision-safe and round-trip exactly
+
+For all corpus objects and source snapshots, the versioned path-portability canonicalization reports exactly every path that violates the relative POSIX and Linux-name rules and every pair whose original names collide under configured case folding or Unicode normalization; for all accepted snapshots, a Controller-to-worker-to-Controller round trip preserves every original path identity, file byte sequence, content hash, and executable-file designation.
+
+**Validates: Requirements 49.5, 49.6, 49.7**
+
+### Property 50: Worker dispatch and evidence are cryptographically bound
+
+For all dispatch and returned-evidence messages, acceptance occurs if and only if the authenticated worker identity is authorized and assigned, the `WorkerExecutionId` is known, the immutable Execution Plan hash matches, every referenced input and output object hash and image/configuration digest matches, and the Evidence Manifest signature or rooted hash verifies; any mismatch is rejected and never starts or finalizes an execution.
+
+**Validates: Requirements 50.3, 50.4, 50.5, 50.6, 50.7, 50.8, 50.9, 50.10**
+
+### Property 51: Worker Comparability classification is total and mutually exclusive
+
+For all worker observations and approved configuration versions, exactly one Worker Comparability value is assigned; emulation yields `emulated-not-comparable`, qualifying exact approved virtualization yields `approved-virtualized-comparable`, other known virtualization yields `virtualized-not-comparable`, qualifying native Linux yields `native-linux-comparable`, and every remaining or undetermined case yields `unknown` with all undetermined facts recorded.
+
+**Validates: Requirements 52.1, 52.2, 52.3, 52.4, 52.5, 52.6**
+
+### Property 52: Non-comparable workers preserve function but never enter headline timing
+
+For all Runs and Performance Records whose Worker Comparability is `virtualized-not-comparable`, `emulated-not-comparable`, or `unknown`, non-timing values remain eligible whenever every other headline rule passes, no Exclusion Flag is added solely for comparability, all timing/performance observations remain stored but none enters headline timing/performance statistics, partitions never pool different comparability values or architectures, and cross-Tool timing is comparable only for the same worker or approved equivalent workers.
+
+**Validates: Requirements 52.7, 52.8, 52.9, 52.10, 52.11, 52.12, 52.13, 52.14**
+
+### Property 53: Worker reconciliation is idempotent and conflict-safe
+
+For all repeated, reordered, interrupted, and resumed status or terminal-evidence sequences, messages with one `WorkerExecutionId` and Execution Plan hash reconcile to one Run request and at most one `RunRecord`; repeating compatible evidence has no additional effect, while a different plan hash or incompatible terminal result is rejected and leaves earlier immutable records unchanged.
+
+**Validates: Requirements 53.3, 53.4, 53.5, 53.6**
+
+### Property 54: macOS reproduction selects only compatible authorized workers
+
+For all supported macOS reproduction requests and available-worker sets, selection succeeds exactly for an authenticated authorized worker that satisfies every Linux architecture, image platform/digest, Solver, resource-control, protocol, and recorded capability requirement; the execution settings remain a function only of the corrected original record, worker differences are recorded, timing comparability follows Requirement 52, and an empty compatible set yields complete per-worker refusal evidence without process start.
+
+**Validates: Requirements 54.1, 54.2, 54.3, 54.4, 54.5, 54.6**
+
 ## Error Handling
 
 ### Error taxonomy
@@ -1090,7 +1258,14 @@ For all Base Runs and query-level Mutation series, a root-goal/Solver pair enter
 | Incomplete environment or Gate evidence | Use `incomplete-environment`, another required specific flag, or `gate-incomplete` according to Gate precedence. |
 | Artifact object write failure | Retry idempotently by hash. If still failing, retain the staging journal, mark incomplete artifacts when a record can be committed, and alert the operator. Never publish a manifest that claims the bytes exist. |
 | Results Store transaction failure | Roll back the append and counter together, keep the execution journal, and retry with the same idempotency key. Do not launch the Tool again merely because finalization failed. |
-| Worker or scheduler interruption | Recover the journal and running container when possible. Otherwise stop the process group and finalize one `tool-error` Run with interruption evidence. This default depends on Open Question 27. |
+| Worker or scheduler interruption | Recover and reconcile by Worker Execution ID and plan hash. Resume the matching execution or accept one compatible terminal evidence set. Dispatch a replacement only after reconciliation proves no matching execution can continue. Never create a second terminal record. |
+| Unsupported macOS Controller pair or failed bootstrap dependency | Report the detected and supported pairs or dependency versions, include one corrective action per failure, and start no Run. |
+| Nonportable or colliding Controller path | Reject the containing corpus object or snapshot before dispatch and report every original path, canonical comparison form, violated rule, and collision counterpart. |
+| Worker authentication, authorization, replay, assignment, or plan-hash failure | Refuse dispatch or reject returned evidence, record authenticated/authorized/assigned identities and expected/observed hashes without secret material, and start or finalize no execution from the failed message. |
+| Local worker preflight capability failure | Refuse functional execution when a required sharing, isolation, resource, or platform capability is absent. If only timing comparability fails, continue functional execution with the exact non-comparable classification. |
+| Transported object hash mismatch | Reject the object, record expected and observed hashes and source endpoint, and treat the object as absent for downstream artifact/record requirements. |
+| Reconciliation conflict | Reject different plan hashes or incompatible terminal results for one Worker Execution ID, preserve earlier immutable records, and append/report integrity-review evidence. |
+| No compatible reproduction worker | Append one `RefusedRunRecord` containing every evaluated worker and each missing capability; do not change recorded settings or start a process. |
 | Integrity mismatch | Never repair in place. Append an integrity finding, quarantine affected derived/report operations, and require restoration or an authorized Correction where correction can represent the issue. |
 | Report/export serialization failure | Publish no output for the request. Report every affected record ID and keep temporary outputs inaccessible or delete them safely. |
 | Reproduction dependency or regenerated-mutation mismatch | Refuse before process start and append one `RefusedRunRecord` listing every missing or mismatched object. |
@@ -1121,6 +1296,10 @@ Specific example and edge tests cover:
 - an unknown tool status, Goal label, transformation, Escape Hatch declaration, and schema field;
 - one-sided Track results and one-sided Solver Sweep populations;
 - every Pre-start refusal code and Gate reason;
+- supported and unsupported macOS release/architecture pairs, dependency diagnostics, and endpoint redaction;
+- case-folding and Unicode-normalization collisions, POSIX path violations, Linux-incompatible names, and executable-bit round trips;
+- worker comparability precedence, unknown-fact reporting, timing input projection, and cross-Tool worker pairing;
+- worker protocol schema-version, identity, authorization, replay, hash, Evidence Manifest, cancellation, and reconciliation failures;
 - task-error, signal, timeout, partial artifact, and test-continue behavior.
 
 ### Property-based tests
@@ -1134,6 +1313,14 @@ Every test includes a comment in this exact form:
 ```
 
 The suite sets `@settings(max_examples=100)` or higher for every property. Parsers, canonicalizers, goal matchers, mutation rewriters, correction chains, aggregators, and export codecs use recursive generators that include Unicode, empty collections, large integers within schema bounds, reordered maps, nested source structures, malformed neighboring inputs, and boundary timestamps. Failing examples remain in Hypothesis's example database and are promoted to regression tests.
+
+### macOS controller and worker protocol tests
+
+Platform-independent tests use a fake macOS host probe, fake local-worker provider, fake authenticated worker, in-memory operations journal, and fake endpoint clients. They cover diagnostics, controller-only process-role denial, path portability, byte-identical local/remote plans, worker authorization, plan/input/evidence/output hash binding, cancellation, lease expiry, heartbeat ordering, idempotent reconciliation, conflict rejection, comparability classification, timing projection, and reproduction worker selection.
+
+macOS integration tests run on declared supported arm64 and x86_64 hosts when available. Podman machine tests are marked `podman_machine` and skip with an exact missing release/architecture/provider/capability reason. They exercise create/start/stop/inspect/connect; path, bind-mount, executable-bit, Unicode and case round trips; guest monotonic clock; cgroup/resource controls; native platform and configured Apple Silicon amd64 emulation. Remote-worker tests are marked `remote_worker` and use short-lived test certificates to verify mutual authentication, authorization, rotation/revocation references, replay rejection, interrupted transport, and terminal evidence verification. Secrets exist only in test fixtures' temporary credential stores and never in asserted records.
+
+Fault-injection tests restart the local VM or sever worker connectivity after dispatch, then verify reconciliation by Worker Execution ID and plan hash, one terminal record, and rejection of conflicting evidence. Transport tests corrupt each object after send and verify receiver-side hash rejection. Reproduction tests change the available-worker set and current defaults, then assert record-driven settings, complete missing-capability refusal evidence, recorded worker differences, and Requirement 52 timing comparability.
 
 ### Adapter golden-file tests
 
@@ -1170,7 +1357,7 @@ The current online documentation cannot establish `.spark` compatibility, so the
 
 ### Store, archive, and fault-injection tests
 
-A disposable PostgreSQL instance tests database privileges, fixed security-definer `search_path`, rollback-safe sequence allocation, concurrent append serialization, idempotency keys, verbatim canonical payload bytes, payload and binary-envelope hashes, UUIDv7 generation on supported server versions, correction chains, snapshots, and attempted update/delete/truncate operations. Artifact tests use filesystem and S3-compatible backends and inject short writes, duplicate uploads, permission errors, missing objects, bit corruption, manifest corruption, Parquet detail-object corruption, and worker interruption between object upload and record append.
+A disposable PostgreSQL instance tests database privileges, fixed security-definer `search_path`, rollback-safe sequence allocation, concurrent append serialization, idempotency keys, verbatim canonical payload bytes, payload and binary-envelope hashes, UUIDv7 generation on supported server versions, correction chains, snapshots, and attempted update/delete/truncate operations. The operations-schema suite tests durable Worker Execution IDs and plan hashes, monotonic heartbeat/lease state, terminal-evidence digest uniqueness, restart reconciliation, and conflicting-evidence quarantine. Artifact tests use filesystem and S3-compatible backends and inject short writes, duplicate uploads, permission errors, missing objects, bit corruption, manifest corruption, Parquet detail-object corruption, worker interruption between object upload and record append, and receiver-side transport corruption.
 
 A model-based test compares the real store with a simple in-memory append/correction model across generated operations. Backup/restore tests verify that record hashes, sequence checkpoints, and artifact manifests survive restoration.
 
@@ -1186,4 +1373,6 @@ Report rendering has structural tests for required tables and accessibility test
 
 End-to-end tests exercise one small Task per relevant Track through registration, Sign-Off, frozen-spec enforcement, Participant assignment, a normal Run, Solver Sweep, Mutation series, Change Request, performance measurement, report/export, integrity check, and reproduction. Negative scenarios combine multiple Pre-start failures to verify complete diagnostics and no process launch.
 
-The production study runs a Pilot before main-study collection. Pilot results validate adapter capabilities and configuration choices but do not replace automated integration tests and cannot enter main-study metrics.
+A macOS-controller end-to-end scenario performs corpus and protocol operations locally, validates a portable source snapshot, dispatches the same plan through local and remote fake Linux workers, interrupts and reconciles one execution, verifies non-comparable timing filtering, and reproduces the Run on a different compatible worker. No scientific executable is available in the Controller process namespace, so an accidental local launch fails the scenario immediately.
+
+The production study runs a Pilot before main-study collection. Pilot results validate adapter, provider, protocol, path-portability, and configuration choices but do not replace automated integration tests and cannot enter main-study metrics.
